@@ -15,7 +15,6 @@
  */
 
 package cron4s.expr
-import cats.syntax.all._
 
 /**
   * Representation of a valid CRON expression as an AST

@@ -16,8 +16,6 @@
 
 package cron4s.expr
 
-import cats.implicits._
-
 final case class DateCronExpr(
     daysOfMonth: DaysOfMonthNode,
     months: MonthsNode,
