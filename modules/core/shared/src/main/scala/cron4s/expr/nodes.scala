@@ -211,9 +211,7 @@ object BetweenNode {
   implicit def betweenNodeShow[F <: CronField]: Show[BetweenNode[F]] =
     Show.fromToString[BetweenNode[F]]
 
-  implicit def betweenNodeInstance[F <: CronField](implicit
-      elemExpr: FieldExpr[ConstNode, F]
-  ): FieldExpr[BetweenNode, F] =
+  implicit def betweenNodeInstance[F <: CronField]: FieldExpr[BetweenNode, F] =
     new FieldExpr[BetweenNode, F] {
       def unit(node: BetweenNode[F]): CronUnit[F] = node.unit
 
