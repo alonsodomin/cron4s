@@ -16,7 +16,6 @@
 
 package cron4s.expr
 
-import cats.syntax.all._
 import cron4s.CronField
 
 /**
