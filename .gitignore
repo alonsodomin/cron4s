@@ -99,3 +99,11 @@ build
 .bloop/
 .bsp/
 metals.sbt
+
+# VSCode #
+##########
+.vscode/
+
+# Direnv #
+##########
+.direnv/
