@@ -1,5 +1,11 @@
 # Cron4s Change Log
 
+## 0.9.0
+
+Breaking changes:
+
+* Drop Scala 2 support.
+
 ## 0.8.0
 
 Breaking changes:
