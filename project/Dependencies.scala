@@ -12,11 +12,9 @@ object Dependencies {
     val atto = "0.9.5"
 
     object cats {
-      val main      = "2.13.0"
-      val scalatest = "2.1.5"
+      val main = "2.13.0"
     }
 
-    val shapeless  = "2.3.13"
     val discipline = "2.3.0"
     val decline    = "2.6.2"
     val circe      = "0.14.17"
@@ -35,10 +33,7 @@ object Dependencies {
   lazy val core = Def.settings(
     libraryDependencies ++= Seq(
       "org.typelevel" %%% "cats-core" % version.cats.main
-    ),
-    libraryDependencies ++= (if (scalaVersion.value.startsWith("2."))
-                               Seq("com.chuusai" %%% "shapeless" % version.shapeless)
-                             else Seq.empty)
+    )
   )
 
   lazy val parserc = Def.settings {

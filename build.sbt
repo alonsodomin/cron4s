@@ -66,7 +66,7 @@ val commonSettings = Def.settings(
     "-Wunused:privates"
   ),
   Compile / console / scalacOptions := scalacOptions.value.filterNot(
-    Set("-Xlint:-unused,_", "-Werror")
+    Set("-Werror")
   ),
   Test / console / scalacOptions := (Compile / console / scalacOptions).value,
   apiURL                         := Some(url("https://alonsodomin.github.io/cron4s/api/")),
