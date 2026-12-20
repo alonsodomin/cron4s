@@ -29,7 +29,7 @@ sealed trait FieldSelector[A, F <: CronField] {
   type Out[X <: CronField]
 
   // format: off
-  val hlistSelect: (expr:Raw) => Out[F]
+  val hlistSelect: (expr: Raw) => Out[F]
   // format: on
   def selectFrom(expr: A): Out[F]
 }
@@ -96,22 +96,22 @@ object FieldSelector {
 
   // Base classes adding type refinements for the typeclass instances
 
-  private[this] abstract class FieldNodeSelector[A, F <: CronField] extends FieldSelector[A, F] {
+  private abstract class FieldNodeSelector[A, F <: CronField] extends FieldSelector[A, F] {
     type Out[X <: CronField] = FieldNode[X]
   }
-  private[this] abstract class FullCronFieldNodeSelector[F <: CronField]
+  private abstract class FullCronFieldNodeSelector[F <: CronField]
       extends FieldNodeSelector[CronExpr, F] {
     type Raw = RawCronExpr
 
     def selectFrom(expr: CronExpr): FieldNode[F] = hlistSelect(expr.raw)
   }
-  private[this] abstract class TimeCronFieldNodeSelector[F <: CronField]
+  private abstract class TimeCronFieldNodeSelector[F <: CronField]
       extends FieldNodeSelector[TimeCronExpr, F] {
     type Raw = RawTimeCronExpr
 
     def selectFrom(expr: TimeCronExpr): FieldNode[F] = hlistSelect(expr.raw)
   }
-  private[this] abstract class DateCronFieldNodeSelector[F <: CronField]
+  private abstract class DateCronFieldNodeSelector[F <: CronField]
       extends FieldNodeSelector[DateCronExpr, F] {
     type Raw = RawDateCronExpr
 
@@ -119,17 +119,16 @@ object FieldSelector {
 
   }
 
-  private[this] abstract class FieldNodeWithAnySelector[A, F <: CronField]
-      extends FieldSelector[A, F] {
+  private abstract class FieldNodeWithAnySelector[A, F <: CronField] extends FieldSelector[A, F] {
     type Out[X <: CronField] = FieldNodeWithAny[X]
   }
-  private[this] abstract class FullCronFieldNodeWithAnySelector[F <: CronField]
+  private abstract class FullCronFieldNodeWithAnySelector[F <: CronField]
       extends FieldNodeWithAnySelector[CronExpr, F] {
     type Raw = RawCronExpr
 
     def selectFrom(expr: CronExpr): FieldNodeWithAny[F] = hlistSelect(expr.raw)
   }
-  private[this] abstract class DateCronFieldNodeWithAnySelector[F <: CronField]
+  private abstract class DateCronFieldNodeWithAnySelector[F <: CronField]
       extends FieldNodeWithAnySelector[DateCronExpr, F] {
     type Raw = RawDateCronExpr
 

@@ -17,14 +17,14 @@
 package cron4s.testkit.discipline
 
 import cats.Foldable
-import cats.laws.discipline._
-import cats.implicits._
+import cats.laws.discipline.*
+import cats.implicits.*
 
 import cron4s.base.Predicate
 import cron4s.testkit.laws.PredicateLaws
 
 import org.scalacheck.Arbitrary
-import org.scalacheck.Prop._
+import org.scalacheck.Prop.*
 
 import org.typelevel.discipline.Laws
 
@@ -40,11 +40,11 @@ object PredicateTests extends Laws {
     new DefaultRuleSet(
       name = "Predicate",
       parent = None,
-      "negation"    -> forAll(PredicateLaws.negation[A] _),
-      "conjunction" -> forAll(PredicateLaws.conjuction[A] _),
-      "disjunction" -> forAll(PredicateLaws.disjunction[A] _),
-      "noMatch"     -> forAll(PredicateLaws.noMatch[F, A] _),
-      "someMatch"   -> forAll(PredicateLaws.someMatch[F, A] _),
-      "allMatch"    -> forAll(PredicateLaws.allMatch[F, A] _)
+      "negation"    -> forAll(PredicateLaws.negation[A]),
+      "conjunction" -> forAll(PredicateLaws.conjuction[A]),
+      "disjunction" -> forAll(PredicateLaws.disjunction[A]),
+      "noMatch"     -> forAll(PredicateLaws.noMatch[F, A]),
+      "someMatch"   -> forAll(PredicateLaws.someMatch[F, A]),
+      "allMatch"    -> forAll(PredicateLaws.allMatch[F, A])
     )
 }

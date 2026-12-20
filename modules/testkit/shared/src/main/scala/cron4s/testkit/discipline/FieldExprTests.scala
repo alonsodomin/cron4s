@@ -16,15 +16,15 @@
 
 package cron4s.testkit.discipline
 
-import cats.laws.discipline._
-import cats.implicits._
+import cats.laws.discipline.*
+import cats.implicits.*
 
 import cron4s.CronField
 import cron4s.expr.FieldExpr
 import cron4s.testkit.laws.FieldExprLaws
 
 import org.scalacheck.Arbitrary
-import org.scalacheck.Prop._
+import org.scalacheck.Prop.*
 
 /**
   * Created by alonsodomin on 28/08/2016.
@@ -41,9 +41,9 @@ trait FieldExprTests[E[_ <: CronField], F <: CronField] extends EnumeratedTests[
     new DefaultRuleSet(
       name = "expr",
       parent = Some(enumerated),
-      "matchable"              -> forAll(laws.matchable _),
-      "implicationCommutative" -> forAll(laws.implicationCommutative[EE] _),
-      "implicationEquivalence" -> forAll(laws.implicationEquivalence[EE] _)
+      "matchable"              -> forAll(laws.matchable),
+      "implicationCommutative" -> forAll(laws.implicationCommutative[EE]),
+      "implicationEquivalence" -> forAll(laws.implicationEquivalence[EE])
     )
 }
 

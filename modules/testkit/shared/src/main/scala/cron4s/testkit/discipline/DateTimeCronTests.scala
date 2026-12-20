@@ -17,14 +17,14 @@
 package cron4s.testkit.discipline
 
 import cats.Eq
-import cats.laws.discipline._
-import cats.implicits._
+import cats.laws.discipline.*
+import cats.implicits.*
 
 import cron4s.datetime.{IsDateTime, DateTimeCron}
 import cron4s.testkit.laws.DateTimeCronLaws
 
-import org.scalacheck.Prop._
-import org.scalacheck._
+import org.scalacheck.Prop.*
+import org.scalacheck.*
 
 import org.typelevel.discipline.Laws
 
@@ -42,11 +42,11 @@ trait DateTimeCronTests[E, DateTime] extends Laws {
     new DefaultRuleSet(
       name = "dateTimeCron",
       parent = None,
-      "matchAll"        -> forAll(laws.matchAll _),
-      "matchAny"        -> forAll(laws.matchAny _),
-      "forwards"        -> forAll(laws.forwards _),
-      "backwards"       -> forAll(laws.backwards _),
-      "supportedFields" -> forAll(laws.supportedFieldsEquality _)
+      "matchAll"        -> forAll(laws.matchAll),
+      "matchAny"        -> forAll(laws.matchAny),
+      "forwards"        -> forAll(laws.forwards),
+      "backwards"       -> forAll(laws.backwards),
+      "supportedFields" -> forAll(laws.supportedFieldsEquality)
     )
 }
 

@@ -17,16 +17,16 @@
 package cron4s.testkit.discipline
 
 import cats.Eq
-import cats.laws.discipline._
-import cats.implicits._
+import cats.laws.discipline.*
+import cats.implicits.*
 
 import cron4s.CronField
 import cron4s.datetime.IsDateTime
 import cron4s.testkit.CronFieldValue
 import cron4s.testkit.laws.IsDateTimeLaws
 
-import org.scalacheck._
-import Prop._
+import org.scalacheck.*
+import Prop.*
 
 import org.typelevel.discipline.Laws
 
@@ -44,9 +44,9 @@ trait IsDateTimeTests[DateTime] extends Laws {
     new DefaultRuleSet(
       name = "dateTime",
       parent = None,
-      "gettable"     -> forAll(laws.gettable[F] _),
-      "immutability" -> forAll(laws.immutability[F] _),
-      "settable"     -> forAll(laws.settable[F] _)
+      "gettable"     -> forAll(laws.gettable[F]),
+      "immutability" -> forAll(laws.immutability[F]),
+      "settable"     -> forAll(laws.settable[F])
     )
 }
 

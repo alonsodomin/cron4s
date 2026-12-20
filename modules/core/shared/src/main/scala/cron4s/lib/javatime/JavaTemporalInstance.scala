@@ -32,7 +32,7 @@ private[javatime] final class JavaTemporalInstance[DT <: Temporal] extends IsDat
   import CronField._
   import DateTimeUnit._
 
-  private[this] def asTemporalField(field: CronField): TemporalField =
+  private def asTemporalField(field: CronField): TemporalField =
     field match {
       case Second     => ChronoField.SECOND_OF_MINUTE
       case Minute     => ChronoField.MINUTE_OF_HOUR
@@ -42,7 +42,7 @@ private[javatime] final class JavaTemporalInstance[DT <: Temporal] extends IsDat
       case DayOfWeek  => ChronoField.DAY_OF_WEEK
     }
 
-  private[this] def asTemporalUnit[F <: CronField](unit: DateTimeUnit): TemporalUnit =
+  private def asTemporalUnit[F <: CronField](unit: DateTimeUnit): TemporalUnit =
     unit match {
       case Seconds => ChronoUnit.SECONDS
       case Minutes => ChronoUnit.MINUTES

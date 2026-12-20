@@ -90,7 +90,7 @@ package parser {
           second: EnumerableNode,
           tail: EnumerableNode*
       ): SeveralNode =
-        new SeveralNode(first, NonEmptyList.of(second, tail: _*))
+        new SeveralNode(first, NonEmptyList.of(second, tail*))
 
       def fromSeq(xs: Seq[EnumerableNode]): Option[SeveralNode] = {
         def splitSeq(
@@ -100,7 +100,7 @@ package parser {
           else Some((xs.head, xs.tail.head, xs.tail.tail))
 
         splitSeq(xs).map {
-          case (first, second, tail) => SeveralNode(first, second, tail: _*)
+          case (first, second, tail) => SeveralNode(first, second, tail*)
         }
       }
 

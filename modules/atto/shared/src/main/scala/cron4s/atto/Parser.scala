@@ -17,8 +17,8 @@
 package cron4s.atto
 
 import _root_.atto.{Parser => AttoParser, _}
-import atto.Atto._
-import cats.implicits._
+import atto.Atto.*
+import cats.implicits.*
 
 import java.util.Locale
 
@@ -79,10 +79,10 @@ object Parser extends cron4s.parser.Parser {
 
   // Months
 
-  private[this] val numericMonths: AttoParser[ConstNode] =
+  private val numericMonths: AttoParser[ConstNode] =
     oneOrTwoDigitsPositiveInt.filter(x => (x >= 0) && (x <= 12)).map(ConstNode(_))
 
-  private[this] val textualMonths: AttoParser[ConstNode] =
+  private val textualMonths: AttoParser[ConstNode] =
     literal.filter(Months.textValues.contains).map { value =>
       val index = Months.textValues.indexOf(value)
       ConstNode(index + 1, Some(value))
@@ -93,10 +93,10 @@ object Parser extends cron4s.parser.Parser {
 
   // Days Of Week
 
-  private[this] val numericDaysOfWeek: AttoParser[ConstNode] =
+  private val numericDaysOfWeek: AttoParser[ConstNode] =
     oneOrTwoDigitsPositiveInt.filter(x => (x >= 0) && (x <= 6)).map(ConstNode(_))
 
-  private[this] val textualDaysOfWeek: AttoParser[ConstNode] =
+  private val textualDaysOfWeek: AttoParser[ConstNode] =
     literal.map(_.toLowerCase(Locale.US)).filter(DaysOfWeek.textValues.contains).map { value =>
       val index = DaysOfWeek.textValues.indexOf(value)
       ConstNode(index, Some(value))
@@ -123,7 +123,7 @@ object Parser extends cron4s.parser.Parser {
     def compose(b: => AttoParser[EnumerableNode]) =
       sepBy(b, comma)
         .collect {
-          case first :: second :: tail => SeveralNode(first, second, tail: _*)
+          case first :: second :: tail => SeveralNode(first, second, tail*)
         }
 
     compose(between(base) | base)

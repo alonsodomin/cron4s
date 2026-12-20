@@ -30,7 +30,7 @@ trait FieldExpr[E[_ <: CronField], F <: CronField] extends Enumerated[E[F]] {
   final def impliedBy[EE[_ <: CronField]](e: E[F])(ee: EE[F])(implicit
       EE: FieldExpr[EE, F]
   ): Boolean =
-    EE.implies(ee)(e)(this)
+    EE.implies(ee)(e)(using this)
 
   def unit(e: E[F]): CronUnit[F]
 }

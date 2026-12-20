@@ -27,7 +27,7 @@ import cron4s.syntax.all.toEnumeratedOps
   * Created by alonsodomin on 28/08/2016.
   */
 trait NodeGenerators extends ArbitraryCronUnits with NodeConversions {
-  private[this] def filterImpliedElems[F <: CronField](
+  private def filterImpliedElems[F <: CronField](
       xs: List[EnumerableNode[F]]
   ): List[EnumerableNode[F]] =
     xs.foldRight(List.empty[EnumerableNode[F]]) { (node, result) =>
@@ -94,7 +94,7 @@ trait NodeGenerators extends ArbitraryCronUnits with NodeConversions {
       invalidBetweenGen[F].map(between2Enumerable)
     )
 
-  private[this] def severalGen0[F <: CronField](memberGen: Gen[EnumerableNode[F]])(
+  private def severalGen0[F <: CronField](memberGen: Gen[EnumerableNode[F]])(
       inspectElements: List[EnumerableNode[F]] => List[EnumerableNode[F]]
   )(implicit
       unit: CronUnit[F]
@@ -127,7 +127,7 @@ trait NodeGenerators extends ArbitraryCronUnits with NodeConversions {
       severalGen[F].map(several2Divisible)
     )
 
-  private[this] def everyGen0[F <: CronField](
+  private def everyGen0[F <: CronField](
       baseGen: Gen[DivisibleNode[F]]
   )(implicit unit: CronUnit[F]): Gen[EveryNode[F]] =
     for {

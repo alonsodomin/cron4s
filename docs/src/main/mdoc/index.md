@@ -32,8 +32,6 @@ Or in ScalaJS:
 libraryDependencies += "com.github.alonsodomin.cron4s" %%% "cron4s-core" % "{{site.cron4sVersion}}"
 ```
 
-**cron4s** is cross compiled for Scala 2.12 and Scala 2.13. Java 8 or later is required when using it in the JVM. 
-
 ## Limitations
 
 Before delving into the user guide, is preferred to understand that the library at this given moment has some limitations

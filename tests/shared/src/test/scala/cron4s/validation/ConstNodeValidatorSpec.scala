@@ -27,7 +27,7 @@ import cron4s.testkit.Cron4sPropSpec
 class ConstNodeValidatorSpec extends Cron4sPropSpec with ValidatorPropSpec {
   import CronField._
 
-  private[this] def check[F <: CronField](implicit
+  private def check[F <: CronField](implicit
       unit: CronUnit[F],
       ev: Enumerated[CronUnit[F]]
   ): Unit = {

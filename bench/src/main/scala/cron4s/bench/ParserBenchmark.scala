@@ -17,10 +17,11 @@
 package cron4s.bench
 
 import java.util.concurrent.TimeUnit
-import cron4s._
-import org.openjdk.jmh.annotations._
+import cron4s.*
+import org.openjdk.jmh.annotations.*
 
 import scala.annotation.nowarn
+import scala.compiletime.uninitialized
 
 @State(Scope.Thread)
 @BenchmarkMode(Array(Mode.AverageTime))
@@ -35,7 +36,7 @@ class ParserBenchmark {
       "*/30 10,20,40 5-15,25-35/4 ? 1,3,7,oct-dec sun"
     )
   )
-  var cronString: String = _
+  var cronString: String = uninitialized
 
   @nowarn("cat=deprecation")
   @Benchmark

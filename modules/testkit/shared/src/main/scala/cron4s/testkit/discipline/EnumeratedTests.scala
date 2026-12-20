@@ -16,14 +16,14 @@
 
 package cron4s.testkit.discipline
 
-import cats.laws.discipline._
-import cats.implicits._
+import cats.laws.discipline.*
+import cats.implicits.*
 
 import cron4s.testkit.laws.EnumeratedLaws
 import cron4s.base.Enumerated
 
 import org.scalacheck.Arbitrary
-import org.scalacheck.Prop._
+import org.scalacheck.Prop.*
 import org.typelevel.discipline.Laws
 
 /**
@@ -36,16 +36,16 @@ trait EnumeratedTests[A] extends Laws {
     new DefaultRuleSet(
       name = "enumerated",
       parent = None,
-      "min"                   -> forAll(laws.min _),
-      "max"                   -> forAll(laws.max _),
-      "forward"               -> forAll(laws.forward _),
-      "backwards"             -> forAll(laws.backwards _),
-      "fromMinToMinForwards"  -> forAll(laws.fromMinToMinForwards _),
-      "fromMaxToMaxForwards"  -> forAll(laws.fromMaxToMaxForwards _),
-      "fromMinToMaxForwards"  -> forAll(laws.fromMinToMaxForwards _),
-      "fromMinToMaxBackwards" -> forAll(laws.fromMinToMaxBackwards _),
-      "fromMaxToMinForwards"  -> forAll(laws.fromMaxToMinForwards _),
-      "fromMaxToMinBackwards" -> forAll(laws.fromMaxToMinBackwards _)
+      "min"                   -> forAll(laws.min),
+      "max"                   -> forAll(laws.max),
+      "forward"               -> forAll(laws.forward),
+      "backwards"             -> forAll(laws.backwards),
+      "fromMinToMinForwards"  -> forAll(laws.fromMinToMinForwards),
+      "fromMaxToMaxForwards"  -> forAll(laws.fromMaxToMaxForwards),
+      "fromMinToMaxForwards"  -> forAll(laws.fromMinToMaxForwards),
+      "fromMinToMaxBackwards" -> forAll(laws.fromMinToMaxBackwards),
+      "fromMaxToMinForwards"  -> forAll(laws.fromMaxToMinForwards),
+      "fromMaxToMinBackwards" -> forAll(laws.fromMaxToMinBackwards)
     )
 }
 

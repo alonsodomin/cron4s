@@ -71,9 +71,9 @@ object CronParser extends Parsers with BaseParser {
 
   // Months
 
-  private[this] val numericMonths = decimal.filter(_ <= 12).map(ConstNode(_))
+  private val numericMonths = decimal.filter(_ <= 12).map(ConstNode(_))
 
-  private[this] val textualMonths =
+  private val textualMonths =
     literal.filter(Months.textValues.contains).map { value =>
       val index = Months.textValues.indexOf(value)
       ConstNode(index + 1, Some(value))
@@ -84,10 +84,10 @@ object CronParser extends Parsers with BaseParser {
 
   // Days Of Week
 
-  private[this] val numericDaysOfWeek =
+  private val numericDaysOfWeek =
     decimal.filter(_ < 7).map(ConstNode(_))
 
-  private[this] val textualDaysOfWeek =
+  private val textualDaysOfWeek =
     literal.map(_.toLowerCase(Locale.US)).filter(DaysOfWeek.textValues.contains).map { value =>
       val index = DaysOfWeek.textValues.indexOf(value)
       ConstNode(index, Some(value))

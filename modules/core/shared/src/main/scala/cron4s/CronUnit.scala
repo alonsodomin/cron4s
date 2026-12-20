@@ -48,7 +48,7 @@ object CronUnit extends CronUnitInstances {
   @inline def apply[F <: CronField](implicit unit: CronUnit[F]): CronUnit[F] =
     unit
 
-  final val All: List[CronUnit[_ <: CronField]] =
+  final val All: List[CronUnit[? <: CronField]] =
     List(Seconds, Minutes, Hours, DaysOfMonth, Months, DaysOfWeek)
 }
 
@@ -97,7 +97,7 @@ private[cron4s] trait CronUnits {
 }
 
 private[cron4s] trait CronUnitInstances extends CronUnits {
-  private[this] def enumerated[F <: CronField](unit: CronUnit[F]): Enumerated[CronUnit[F]] =
+  private def enumerated[F <: CronField](unit: CronUnit[F]): Enumerated[CronUnit[F]] =
     new Enumerated[CronUnit[F]] {
       override def range(fL: CronUnit[F]): IndexedSeq[Int] = unit.range
     }

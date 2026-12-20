@@ -20,7 +20,7 @@ import cats.MonoidK
 
 import cron4s.CronField
 import cron4s.base.{Predicate, Step}
-import cron4s.expr._
+import cron4s.expr.*
 
 /**
   * Created by alonsodomin on 14/01/2017.
@@ -31,10 +31,10 @@ trait DateTimeCron[T] {
   ): Predicate[DateTime]
 
   def allOf[DateTime](expr: T, dt: IsDateTime[DateTime]): Predicate[DateTime] =
-    matches(expr, dt)(Predicate.conjunction.monoidK)
+    matches(expr, dt)(using Predicate.conjunction.monoidK)
 
   def anyOf[DateTime](expr: T, dt: IsDateTime[DateTime]): Predicate[DateTime] =
-    matches(expr, dt)(Predicate.disjunction.monoidK)
+    matches(expr, dt)(using Predicate.disjunction.monoidK)
 
   @inline
   def next[DateTime](expr: T, dt: IsDateTime[DateTime])(from: DateTime): Option[DateTime] =

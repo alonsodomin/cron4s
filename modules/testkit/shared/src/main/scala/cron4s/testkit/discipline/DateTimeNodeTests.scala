@@ -17,16 +17,16 @@
 package cron4s.testkit.discipline
 
 import cats.Eq
-import cats.laws.discipline._
-import cats.implicits._
+import cats.laws.discipline.*
+import cats.implicits.*
 
 import cron4s.CronField
 import cron4s.datetime.IsDateTime
 import cron4s.expr.FieldExpr
 import cron4s.testkit.laws.DateTimeNodeLaws
 
-import org.scalacheck.Prop._
-import org.scalacheck._
+import org.scalacheck.Prop.*
+import org.scalacheck.*
 import org.typelevel.discipline.Laws
 
 /**
@@ -43,9 +43,9 @@ trait DateTimeNodeTests[E[_ <: CronField], F <: CronField, DateTime] extends Law
     new DefaultRuleSet(
       name = "dateTimeNode",
       parent = None,
-      "forward"   -> forAll(laws.forward _),
-      "backwards" -> forAll(laws.backwards _),
-      "matchable" -> forAll(laws.matchable _)
+      "forward"   -> forAll(laws.forward),
+      "backwards" -> forAll(laws.backwards),
+      "matchable" -> forAll(laws.matchable)
     )
 }
 

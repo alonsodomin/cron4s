@@ -61,8 +61,6 @@ parsed.toOption
 invalid.toOption
 ```
 
-**_Note:_** _In Scala 2.12 you can avoid importing `cats.syntax.either._` to be able to make the conversion._
-
 `Cron(expr)` is just a short-hand for `Cron.parse(expr)`. This object provides also with additional methods for parsing
 that return different types. In the first place we have `Cron.tryParse(expr)` which will return a `Try[CronExpr]` instead:
 

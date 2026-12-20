@@ -37,19 +37,6 @@ jekyll serve
 
 Then make your browser point to <http://127.0.0.1:4000/cron4s> and that's all.
 
-### Cross building
-
-`cron4s` is cross-built and published for several versions of Scala. The different set of versions are configured in the [`build.sbt`](https://github.com/alonsodomin/cron4s/blob/master/build.sbt) file in the `crossScalaVersions` setting. We use the [SBT Github Actions](https://github.com/sbt/sbt-github-actions) plugin to generate Github Actions workflows that are in sync with what has been specified in the `build.sbt` file.
-
-
-Supporting additional Scala versions is a matter of adding a new version to that setting and then make the codebase compile against it whilst preserving backwards compatibility. The easiest way to check that compatibility is triggering a cross build with SBT:
-
-```bash
-sbt +test
-```
-
-When making changes to the `build.sbt` file, it is highly recommended to run the `sbt githubWorkflowGenerate` command to ensure that the Github Actions workflows are based on the latest updates.
-
 ### Repository Automation
 
 There is some sort of automation configured in this repository to ease the management of some _tedious or repetitive_ tasks:
