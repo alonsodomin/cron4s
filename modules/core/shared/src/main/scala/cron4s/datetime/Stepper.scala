@@ -30,8 +30,8 @@ private[datetime] final class Stepper[DateTime](DT: IsDateTime[DateTime]) {
 
   private val identityReset: ResetPrevFn = Some(_)
 
-  private def stepNode[N[_ <: CronField], F <: CronField](stepState: StepST, node: N[F])(
-      implicit expr: FieldExpr[N, F]
+  private def stepNode[N[_ <: CronField], F <: CronField](stepState: StepST, node: N[F])(implicit
+      expr: FieldExpr[N, F]
   ): StepST = {
     def attemptSet(
         dt: DateTime,

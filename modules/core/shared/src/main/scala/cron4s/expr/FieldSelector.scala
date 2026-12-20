@@ -119,8 +119,7 @@ object FieldSelector {
 
   }
 
-  private abstract class FieldNodeWithAnySelector[A, F <: CronField]
-      extends FieldSelector[A, F] {
+  private abstract class FieldNodeWithAnySelector[A, F <: CronField] extends FieldSelector[A, F] {
     type Out[X <: CronField] = FieldNodeWithAny[X]
   }
   private abstract class FullCronFieldNodeWithAnySelector[F <: CronField]
