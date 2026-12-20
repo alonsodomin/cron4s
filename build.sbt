@@ -19,7 +19,7 @@ inThisBuild(
     organizationName   := "Antonio Alonso Dominguez",
     description        := "CRON expression parser for Scala",
     startYear          := Some(2017),
-    crossScalaVersions := Seq("3.3.8", "2.13.18"),
+    crossScalaVersions := Seq("3.10.0", "2.13.18"),
     scalaVersion       := crossScalaVersions.value.head,
     homepage           := Some(url("https://github.com/alonsodomin/cron4s")),
     licenses += ("Apache-2.0", url("https://www.apache.org/licenses/LICENSE-2.0.txt")),
