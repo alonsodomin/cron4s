@@ -103,3 +103,7 @@ metals.sbt
 # VSCode #
 ##########
 .vscode/
+
+# Direnv #
+##########
+.direnv/
