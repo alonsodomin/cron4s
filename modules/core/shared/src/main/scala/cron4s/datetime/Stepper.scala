@@ -22,8 +22,6 @@ import cron4s._
 import cron4s.base.{Direction, Step}
 import cron4s.expr._
 
-import shapeless._
-
 import scala.annotation.tailrec
 
 private[datetime] final class Stepper[DateTime](DT: IsDateTime[DateTime]) {
@@ -32,7 +30,7 @@ private[datetime] final class Stepper[DateTime](DT: IsDateTime[DateTime]) {
 
   private val identityReset: ResetPrevFn = Some(_)
 
-  private[this] def stepNode[N[_ <: CronField], F <: CronField](stepState: StepST, node: N[F])(
+  private def stepNode[N[_ <: CronField], F <: CronField](stepState: StepST, node: N[F])(
       implicit expr: FieldExpr[N, F]
   ): StepST = {
     def attemptSet(
@@ -83,54 +81,54 @@ private[datetime] final class Stepper[DateTime](DT: IsDateTime[DateTime]) {
     }
   }
 
-  private[this] def stepOverMonth(prev: StepST, expr: MonthsNode): StepST =
+  private def stepOverMonth(prev: StepST, expr: MonthsNode): StepST =
     for {
       (_, dt, s @ Step(carryOver, dir)) <- stepNode(prev, expr)
       newDateTime <- DT.plus(dt, carryOver * 12 * dir.sign, DateTimeUnit.Months)
     } yield (identityReset, newDateTime, s.copy(amount = 0))
 
-  private[this] def stepOverDayOfWeek(prev: StepST, expr: DaysOfWeekNode): StepST =
+  private def stepOverDayOfWeek(prev: StepST, expr: DaysOfWeekNode): StepST =
     for {
       (_, dt, s @ Step(carryOver, dir)) <- stepNode(prev, expr)
       newDateTime                       <- DT.plus(dt, carryOver * dir.sign, DateTimeUnit.Weeks)
     } yield (identityReset, newDateTime, s.copy(amount = 0))
 
-  object stepPerNode extends Poly2 {
-    implicit def caseSeconds: Case.Aux[StepST, SecondsNode, StepST] =
-      at[StepST, SecondsNode]((step, node) => stepNode(step, node))
-    implicit def caseMinutes: Case.Aux[StepST, MinutesNode, StepST] =
-      at[StepST, MinutesNode]((step, node) => stepNode(step, node))
-    implicit def caseHours: Case.Aux[StepST, HoursNode, StepST] =
-      at[StepST, HoursNode]((step, node) => stepNode(step, node))
-    implicit def caseDaysOfMonth: Case.Aux[StepST, DaysOfMonthNode, StepST] =
-      at[StepST, DaysOfMonthNode]((step, node) => stepNode(step, node))
-    implicit def caseMonths: Case.Aux[StepST, MonthsNode, StepST] =
-      at[StepST, MonthsNode](stepOverMonth)
-    implicit def caseDaysOfWeek: Case.Aux[StepST, DaysOfWeekNode, StepST] =
-      at[StepST, DaysOfWeekNode](stepOverDayOfWeek)
-  }
+  type FoldInternalExprable = CronExpr | DateCronExpr | TimeCronExpr
+  def foldInternalExpr(
+      stepSt: StepST,
+      expr: FoldInternalExprable
+  ): Option[(ResetPrevFn, DateTime, Step)] = expr match {
+    case expr: CronExpr =>
+      val (dom, mt)              = expr.datePart.raw.take(2)
+      val (_, _, daysOfWeekNode) = expr.datePart.raw
 
-  object foldInternalExpr extends Poly2 {
-    implicit def caseFullExpr: Case.Aux[StepST, CronExpr, Option[(ResetPrevFn, DateTime, Step)]] =
-      at[StepST, CronExpr] { (stepSt, expr) =>
-        val dateWithoutDOW = expr.datePart.raw.take(2)
-        val daysOfWeekNode = expr.datePart.raw.select[DaysOfWeekNode]
-
-        for {
-          st @ (resetTime, _, _) <-
-            expr.timePart.raw
-              .foldLeft(stepSt)(stepPerNode)
-          (_, dt, step) <- dateWithoutDOW.foldLeft(Some(st): StepST)(stepPerNode)
-          result        <- stepOverDayOfWeek(Some((resetTime, dt, step)), daysOfWeekNode)
-        } yield result
+      for {
+        st @ (resetTime, _, _) <- foldInternalExpr(stepSt, expr.timePart)
+        (_, dt, step)          <-
+          List(
+            (step: StepST) => stepNode(step, dom),
+            (step: StepST) => stepOverMonth(step, mt)
+          ).foldLeft(Some(st): StepST) { case (step, f) => f(step) }
+        result <- stepOverDayOfWeek(Some((resetTime, dt, step)), daysOfWeekNode)
+      } yield result
+    case expr: DateCronExpr =>
+      expr.raw match {
+        case (daysOfMonth, month, daysOfWeek) =>
+          List(
+            (step: StepST) => stepNode(step, daysOfMonth),
+            (step: StepST) => stepOverMonth(step, month),
+            (step: StepST) => stepOverDayOfWeek(step, daysOfWeek)
+          ).foldLeft(stepSt) { case (step, f) => f(step) }
       }
-    implicit def caseDateExpr
-        : Case.Aux[StepST, DateCronExpr, Option[(DateTime => Option[DateTime], DateTime, Step)]] =
-      at[StepST, DateCronExpr]((stepSt, expr) => expr.raw.foldLeft(stepSt)(stepPerNode))
-    implicit def caseTimeExpr
-        : Case.Aux[StepST, TimeCronExpr, Option[(DateTime => Option[DateTime], DateTime, Step)]] =
-      at[StepST, TimeCronExpr]((stepSt, expr) => expr.raw.foldLeft(stepSt)(stepPerNode))
-
+    case expr: TimeCronExpr =>
+      expr.raw match {
+        case (seconds, minutes, hours) =>
+          List(
+            (step: StepST) => stepNode(step, seconds),
+            (step: StepST) => stepNode(step, minutes),
+            (step: StepST) => stepNode(step, hours)
+          ).foldLeft(stepSt) { case (step, f) => f(step) }
+      }
   }
 
   def run(cron: AnyCron, from: DateTime, step: Step): Option[DateTime] = {
@@ -141,10 +139,9 @@ private[datetime] final class Stepper[DateTime](DT: IsDateTime[DateTime]) {
     def go(stepSt: StepST, iteration: Int): StepST =
       if (iteration == step.amount) stepSt
       else
-        cron.foldLeft(stepSt)(foldInternalExpr) match {
+        foldInternalExpr(stepSt, cron) match {
           case Some((_, dt, _)) =>
             go(initial(dt), iteration + 1)
-
           case None => None
         }
 

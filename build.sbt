@@ -15,13 +15,12 @@ Global / onChangedBuildSource := ReloadOnSourceChanges
 
 inThisBuild(
   Seq(
-    organization       := "com.github.alonsodomin.cron4s",
-    organizationName   := "Antonio Alonso Dominguez",
-    description        := "CRON expression parser for Scala",
-    startYear          := Some(2017),
-    crossScalaVersions := Seq("3.10.0", "2.13.18"),
-    scalaVersion       := crossScalaVersions.value.head,
-    homepage           := Some(url("https://github.com/alonsodomin/cron4s")),
+    organization     := "com.github.alonsodomin.cron4s",
+    organizationName := "Antonio Alonso Dominguez",
+    description      := "CRON expression parser for Scala",
+    startYear        := Some(2017),
+    scalaVersion     := "3.10.0",
+    homepage         := Some(url("https://github.com/alonsodomin/cron4s")),
     licenses += ("Apache-2.0", url("https://www.apache.org/licenses/LICENSE-2.0.txt")),
     scmInfo := Some(
       ScmInfo(
@@ -56,42 +55,28 @@ val commonSettings = Def.settings(
     "-unchecked",
     "-deprecation",
     "-explaintypes",
-    "-Xfatal-warnings",
     "-language:postfixOps",
     "-language:implicitConversions",
     "-language:higherKinds",
-    "-language:existentials"
+    "-language:existentials",
+    "-Werror",
+    "-Wunused:imports",
+    "-Wunused:locals",
+    "-Wunused:implicits",
+    "-Wunused:privates"
   ),
-  scalacOptions ++= (if (scalaVersion.value.startsWith("2.")) {
-                       Seq(
-                         "-Xlint:-unused,_"
-                       )
-                     } else
-                       Seq(
-                         "-Wunused:imports",
-                         "-Wunused:locals",
-                         "-Wunused:implicits",
-                         "-Wunused:privates"
-                       )),
-  scalacOptions ++= {
-    CrossVersion.partialVersion(scalaVersion.value) match {
-      case Some((2, _)) =>
-        Seq("-Xlint:-byname-implicit", "-Ymacro-annotations")
-      case _ => Nil
-    }
-  },
   Compile / console / scalacOptions := scalacOptions.value.filterNot(
-    Set("-Xlint:-unused,_", "-Xfatal-warnings")
+    Set("-Xlint:-unused,_", "-Werror")
   ),
   Test / console / scalacOptions := (Compile / console / scalacOptions).value,
   apiURL                         := Some(url("https://alonsodomin.github.io/cron4s/api/")),
   autoAPIMappings                := true,
   Test / parallelExecution       := false,
-  consoleImports                 := Seq("cron4s._"),
+  consoleImports                 := Seq("cron4s.*"),
   console / initialCommands      := consoleImports.value
     .map(s => s"import $s")
     .mkString("\n") + "\n"
-) ++ CompilerPlugins.All
+)
 
 lazy val commonJvmSettings = Seq(
   Test / fork := true
@@ -99,19 +84,8 @@ lazy val commonJvmSettings = Seq(
 
 lazy val commonJsSettings = Seq(
   Global / scalaJSStage := FastOptStage,
-  scalacOptions ++= (if (scalaVersion.value.startsWith("2.")) Seq {
-                       val tagOrHash = {
-                         if (isSnapshot.value)
-                           sys.process.Process("git rev-parse HEAD").lineStream_!.head
-                         else version.value
-                       }
-                       val a = (LocalRootProject / baseDirectory).value.toURI.toString
-                       val g = "https://raw.githubusercontent.com/alonsodomin/cron4s/" + tagOrHash
-                       s"-P:scalajs:mapSourceURI:$a->$g/"
-                     }
-                     else Seq.empty),
-  scalaJSLinkerConfig := scalaJSLinkerConfig.value.withModuleKind(ModuleKind.CommonJSModule),
-  jsEnv               := new org.scalajs.jsenv.nodejs.NodeJSEnv()
+  scalaJSLinkerConfig   := scalaJSLinkerConfig.value.withModuleKind(ModuleKind.CommonJSModule),
+  jsEnv                 := new org.scalajs.jsenv.nodejs.NodeJSEnv()
 )
 
 lazy val consoleSettings = Seq(

@@ -260,7 +260,7 @@ object SeveralNode {
       second: EnumerableNode[F],
       tail: EnumerableNode[F]*
   )(implicit unit: CronUnit[F]): SeveralNode[F] =
-    new SeveralNode(first, NonEmptyList.of(second, tail: _*), unit)
+    new SeveralNode(first, NonEmptyList.of(second, tail*), unit)
 
   def fromSeq[F <: CronField](xs: Seq[EnumerableNode[F]])(implicit
       unit: CronUnit[F]
@@ -272,7 +272,7 @@ object SeveralNode {
       else Some((xs.head, xs.tail.head, xs.tail.tail))
 
     splitSeq(xs).map {
-      case (first, second, tail) => SeveralNode(first, second, tail: _*)
+      case (first, second, tail) => SeveralNode(first, second, tail*)
     }
   }
 

@@ -30,7 +30,7 @@ trait InputGenerators {
   // Generators of valid parsable values
   // --------------------------------------------------------------
 
-  private[this] def withLeadingZero(base: Int): Gen[String] =
+  private def withLeadingZero(base: Int): Gen[String] =
     if (base < 10)
       arbitrary[Boolean].map { doubleDigit =>
         if (doubleDigit)
@@ -39,7 +39,7 @@ trait InputGenerators {
       }
     else base.toString
 
-  private[this] def rangedIntGen(min: Int, max: Int): Gen[(String, (Int, Int))] =
+  private def rangedIntGen(min: Int, max: Int): Gen[(String, (Int, Int))] =
     for {
       start    <- Gen.choose(min, max)
       end      <- Gen.choose(start, max)
@@ -47,7 +47,7 @@ trait InputGenerators {
       endStr   <- withLeadingZero(end)
     } yield (s"$startStr-$endStr", (start, end))
 
-  private[this] def sequencedGen[A](
+  private def sequencedGen[A](
       constGen: Gen[String],
       rangeGen: Gen[(String, (A, A))]
   ): Gen[(String, List[Either[String, (A, A)]])] = {

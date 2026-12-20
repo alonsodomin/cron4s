@@ -18,8 +18,8 @@ package cron4s
 
 private[cron4s] object ParserAdapter {
 
-  import cron4s.parser._
-  import cron4s.parser.Node._
+  import cron4s.parser.*
+  import cron4s.parser.Node.*
 
   def adapt(parser: Parser)(input: String): Either[cron4s.Error, cron4s.CronExpr] =
     parser
@@ -81,7 +81,7 @@ private[cron4s] object ParserAdapter {
   ): cron4s.expr.SeveralNode[F] = cron4s.expr.SeveralNode.apply[F](
     first = mapEnumerable[F](n.head),
     second = mapEnumerable[F](n.tail.head),
-    tail = n.tail.tail.map(node => mapEnumerable[F](node)): _*
+    tail = n.tail.tail.map(node => mapEnumerable[F](node))*
   )
 
   private def mapEnumerable[F <: CronField](enumerable: EnumerableNode)(implicit

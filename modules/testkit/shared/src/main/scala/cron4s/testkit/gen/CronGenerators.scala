@@ -19,23 +19,21 @@ package cron4s.testkit.gen
 import cron4s.CronField
 import cron4s.expr._
 
-import shapeless._
-
 import org.scalacheck._
 
 /**
   * Created by alonsodomin on 29/01/2017.
   */
 trait CronGenerators extends NodeGenerators {
-  private[this] def chooseDaysOfWeek(
+  private def chooseDaysOfWeek(
       daysOfMonth: DaysOfMonthNode
   ): Gen[DaysOfWeekNode] =
     daysOfMonth.raw match {
-      case Inl(_) => nodeGen[CronField.DayOfWeek].map(field2FieldWithAny) // any
-      case _      => anyGen[CronField.DayOfWeek].map(any2FieldWithAny)
+      case a: AnyNode[_] => nodeGen[CronField.DayOfWeek].map(field2FieldWithAny) // any
+      case _             => anyGen[CronField.DayOfWeek].map(any2FieldWithAny)
     }
 
-  private[this] val fullCronGen: Gen[CronExpr] = for {
+  private val fullCronGen: Gen[CronExpr] = for {
     seconds     <- nodeGen[CronField.Second]
     minutes     <- nodeGen[CronField.Minute]
     hours       <- nodeGen[CronField.Hour]
@@ -44,13 +42,13 @@ trait CronGenerators extends NodeGenerators {
     daysOfWeek  <- chooseDaysOfWeek(daysOfMonth)
   } yield CronExpr(seconds, minutes, hours, daysOfMonth, months, daysOfWeek)
 
-  private[this] val timeCronGen: Gen[TimeCronExpr] = for {
+  private val timeCronGen: Gen[TimeCronExpr] = for {
     seconds <- nodeGen[CronField.Second]
     minutes <- nodeGen[CronField.Minute]
     hours   <- nodeGen[CronField.Hour]
   } yield TimeCronExpr(seconds, minutes, hours)
 
-  private[this] val dateCronGen: Gen[DateCronExpr] = for {
+  private val dateCronGen: Gen[DateCronExpr] = for {
     daysOfMonth <- nodeWithAnyGen[CronField.DayOfMonth]
     months      <- nodeGen[CronField.Month]
     daysOfWeek  <- chooseDaysOfWeek(daysOfMonth)

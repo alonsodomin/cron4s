@@ -19,11 +19,11 @@ package cron4s.base
 import cats.Eq
 import cats.laws.discipline.{ContravariantTests, MonoidKTests}
 
-import cron4s.syntax.predicate._
+import cron4s.syntax.predicate.*
 import cron4s.testkit.Cron4sLawSuite
 import cron4s.testkit.discipline.PredicateTests
 
-import org.scalacheck._
+import org.scalacheck.*
 
 /**
   * Created by alonsodomin on 04/08/2016.
@@ -40,11 +40,11 @@ class PredicateSpec extends Cron4sLawSuite {
   checkAll("ContravariantPredicate", ContravariantTests[Predicate].contravariant[Int, Int, Int])
   checkAll(
     "PredicateConjunctionMonoid",
-    MonoidKTests[Predicate](Predicate.conjunction.monoidK).monoidK[Int]
+    MonoidKTests[Predicate](using Predicate.conjunction.monoidK).monoidK[Int]
   )
   checkAll(
     "PredicateDisjunctionMonoid",
-    MonoidKTests[Predicate](Predicate.disjunction.monoidK).monoidK[Int]
+    MonoidKTests[Predicate](using Predicate.disjunction.monoidK).monoidK[Int]
   )
 
   checkAll("Predicate", PredicateTests.predicate[List, Int])
