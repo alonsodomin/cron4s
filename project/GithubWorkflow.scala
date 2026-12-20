@@ -1,7 +1,7 @@
 import sbtghactions.GenerativePlugin.autoImport._
 
 object GithubWorkflow {
-  val DefaultJVM = JavaSpec(JavaSpec.Distribution.Temurin, "17")
+  val DefaultJVM = JavaSpec(JavaSpec.Distribution.Temurin, "25")
 
   val IsJvm    = "matrix.platform == 'jvm'"
   val IsJs     = "matrix.platform == 'js'"
@@ -10,8 +10,8 @@ object GithubWorkflow {
   def settings =
     Seq(
       githubWorkflowJavaVersions := Seq(
-        JavaSpec(JavaSpec.Distribution.Adopt, "8"),
-        JavaSpec(JavaSpec.Distribution.Adopt, "11"),
+        JavaSpec(JavaSpec.Distribution.Temurin, "17"),
+        JavaSpec(JavaSpec.Distribution.Temurin, "21"),
         DefaultJVM
       ),
       githubWorkflowTargetBranches := Seq("master"),
