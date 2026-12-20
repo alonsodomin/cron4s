@@ -19,7 +19,8 @@ inThisBuild(
     organizationName   := "Antonio Alonso Dominguez",
     description        := "CRON expression parser for Scala",
     startYear          := Some(2017),
-    crossScalaVersions := Seq("2.13.18", "2.12.17", "3.3.8"),
+    crossScalaVersions := Seq("3.3.8", "2.13.18"),
+    scalaVersion       := crossScalaVersions.value.head,
     homepage           := Some(url("https://github.com/alonsodomin/cron4s")),
     licenses += ("Apache-2.0", url("https://www.apache.org/licenses/LICENSE-2.0.txt")),
     scmInfo := Some(
@@ -74,8 +75,7 @@ val commonSettings = Def.settings(
                        )),
   scalacOptions ++= {
     CrossVersion.partialVersion(scalaVersion.value) match {
-      case Some((2, n)) if n == 12 => Seq("-Ypartial-unification")
-      case Some((2, n)) if n > 12  =>
+      case Some((2, _)) =>
         Seq("-Xlint:-byname-implicit", "-Ymacro-annotations")
       case _ => Nil
     }
