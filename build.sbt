@@ -400,14 +400,39 @@ lazy val joda = (project in file("modules/joda"))
   .settings(mimaSettings("joda"))
   .dependsOn(core.jvm, testkit.jvm % Test)
 
+lazy val momentjsEnv =
+  taskKey[org.scalajs.jsenv.JSEnv]("Node.js env with moment-timezone installed")
+
 lazy val momentjs = (project in file("modules/momentjs"))
-  .enablePlugins(AutomateHeaderPlugin, ScalaJSPlugin, ScalafmtPlugin, ScalaJSBundlerPlugin)
+  .enablePlugins(AutomateHeaderPlugin, ScalaJSPlugin, ScalafmtPlugin)
   .settings(commonSettings)
   .settings(commonJsSettings)
   .settings(publishSettings)
   .settings(
-    name       := "momentjs",
-    moduleName := "cron4s-momentjs"
+    name        := "momentjs",
+    moduleName  := "cron4s-momentjs",
+    momentjsEnv := {
+      val dir = (Test / crossTarget).value / "npm"
+      val nm  = dir / "node_modules"
+      if (!nm.exists()) {
+        IO.createDirectory(dir)
+        IO.write(
+          dir / "package.json",
+          s"""{"private":true,"dependencies":{"moment-timezone":"${Dependencies.version.momenttz}"}}"""
+        )
+        if (
+          sys.process
+            .Process(Seq("npm", "install", "--silent", "--no-audit", "--no-fund"), dir)
+            .! != 0
+        ) sys.error("npm install failed for momentjs tests")
+      }
+      new org.scalajs.jsenv.nodejs.NodeJSEnv(
+        org.scalajs.jsenv.nodejs.NodeJSEnv
+          .Config()
+          .withEnv(Map("NODE_PATH" -> nm.getAbsolutePath))
+      )
+    },
+    Test / jsEnv := momentjsEnv.value
   )
   .settings(Dependencies.momentjs)
   .dependsOn(core.js, testkit.js % Test)
