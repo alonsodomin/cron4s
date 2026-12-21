@@ -43,8 +43,8 @@ sealed trait CronUnit[+F <: CronField] extends Serializable:
   def range: IndexedSeq[Int]
 
 object CronUnit extends CronUnitInstances:
-  @inline def apply[F <: CronField](using unit: CronUnit[F]): CronUnit[F] =
-    unit
+  def apply[F <: CronField: CronUnit]: CronUnit[F] =
+    summon[CronUnit[F]]
 
   final val All: List[CronUnit[? <: CronField]] =
     List(Seconds, Minutes, Hours, DaysOfMonth, Months, DaysOfWeek)

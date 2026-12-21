@@ -67,10 +67,7 @@ trait DateTimeCronLaws[E, DateTime]:
 end DateTimeCronLaws
 
 object DateTimeCronLaws:
-  def apply[E, DateTime](using
-      dt0: IsDateTime[DateTime],
-      TC0: DateTimeCron[E]
-  ): DateTimeCronLaws[E, DateTime] =
+  def apply[E: DateTimeCron, DateTime: IsDateTime]: DateTimeCronLaws[E, DateTime] =
     new DateTimeCronLaws[E, DateTime]:
-      given DT: IsDateTime[DateTime] = dt0
-      given TC: DateTimeCron[E]      = TC0
+      given DT: IsDateTime[DateTime] = summon[IsDateTime[DateTime]]
+      given TC: DateTimeCron[E]      = summon[DateTimeCron[E]]

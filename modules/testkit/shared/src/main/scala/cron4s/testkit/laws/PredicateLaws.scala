@@ -35,11 +35,11 @@ object PredicateLaws:
   def disjunction[A](self: Predicate[A], other: Predicate[A], value: A): IsEq[Boolean] =
     (self || other)(value) <-> (self(value) || other(value))
 
-  def noMatch[F[_], A](preds: F[Predicate[A]], value: A)(using F: Foldable[F]): IsEq[Boolean] =
+  def noMatch[F[_]: Foldable, A](preds: F[Predicate[A]], value: A): IsEq[Boolean] =
     noneOf(preds).apply(value) <-> not(allOf(preds))(value)
 
-  def someMatch[F[_], A](preds: F[Predicate[A]], value: A)(using F: Foldable[F]): IsEq[Boolean] =
+  def someMatch[F[_]: Foldable, A](preds: F[Predicate[A]], value: A): IsEq[Boolean] =
     anyOf(preds).apply(value) <-> preds.exists(_(value))
 
-  def allMatch[F[_], A](preds: F[Predicate[A]], value: A)(using F: Foldable[F]): IsEq[Boolean] =
+  def allMatch[F[_]: Foldable, A](preds: F[Predicate[A]], value: A): IsEq[Boolean] =
     allOf(preds).apply(value) <-> preds.forall(_(value))

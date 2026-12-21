@@ -35,8 +35,7 @@ private[parsing] abstract class BaseParser extends Parser, NodeConversions:
         )
       case None => ExprTooShort
 
-  protected given functorLift[F[_], A, B](using
-      ev: Functor[F],
+  protected given functorLift[F[_]: Functor, A, B](using
       conv: Conversion[A, B]
   ): Conversion[F[A], F[B]] =
     _.map(conv)

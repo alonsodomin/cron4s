@@ -47,8 +47,7 @@ trait DateTimeNodeTests[E[_ <: CronField], F <: CronField, DateTime] extends Law
     )
 
 object DateTimeNodeTests:
-  def apply[E[_ <: CronField], F <: CronField, DateTime](using
-      dtEv: IsDateTime[DateTime],
+  def apply[E[_ <: CronField], F <: CronField, DateTime: IsDateTime](using
       expr: FieldExpr[E, F]
   ): DateTimeNodeTests[E, F, DateTime] =
     new DateTimeNodeTests[E, F, DateTime]:

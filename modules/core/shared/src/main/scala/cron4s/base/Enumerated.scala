@@ -94,4 +94,4 @@ trait Enumerated[A]:
 end Enumerated
 
 object Enumerated:
-  @inline def apply[A](using ev: Enumerated[A]): Enumerated[A] = ev
+  def apply[A: Enumerated]: Enumerated[A] = summon[Enumerated[A]]

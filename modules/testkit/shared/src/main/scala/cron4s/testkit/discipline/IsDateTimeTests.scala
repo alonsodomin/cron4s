@@ -34,10 +34,9 @@ import Prop.*
 trait IsDateTimeTests[DateTime] extends Laws:
   def laws: IsDateTimeLaws[DateTime]
 
-  def dateTime[F <: CronField](using
+  def dateTime[F <: CronField: Arbitrary](using
       arbDateTime: Arbitrary[DateTime],
-      arbFieldValue: Arbitrary[CronFieldValue[F]],
-      arbField: Arbitrary[F]
+      arbFieldValue: Arbitrary[CronFieldValue[F]]
   ): RuleSet =
     new DefaultRuleSet(
       name = "dateTime",
@@ -48,9 +47,6 @@ trait IsDateTimeTests[DateTime] extends Laws:
     )
 
 object IsDateTimeTests:
-  def apply[DateTime](using
-      dtEv: IsDateTime[DateTime],
-      eqEv: Eq[DateTime]
-  ): IsDateTimeTests[DateTime] =
+  def apply[DateTime: IsDateTime: Eq]: IsDateTimeTests[DateTime] =
     new IsDateTimeTests[DateTime]:
       val laws: IsDateTimeLaws[DateTime] = IsDateTimeLaws[DateTime]

@@ -59,10 +59,7 @@ trait IsDateTimeLaws[DateTime]:
     else Prop.proved
 
 object IsDateTimeLaws:
-  def apply[DateTime](using
-      dtEv: IsDateTime[DateTime],
-      eqEv: Eq[DateTime]
-  ): IsDateTimeLaws[DateTime] =
+  def apply[DateTime: IsDateTime: Eq]: IsDateTimeLaws[DateTime] =
     new IsDateTimeLaws[DateTime]:
-      given eq: Eq[DateTime]         = eqEv
-      given DT: IsDateTime[DateTime] = dtEv
+      given eq: Eq[DateTime]         = summon[Eq[DateTime]]
+      given DT: IsDateTime[DateTime] = summon[IsDateTime[DateTime]]

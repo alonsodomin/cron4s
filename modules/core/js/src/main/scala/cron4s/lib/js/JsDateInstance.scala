@@ -30,7 +30,6 @@ private[js] final class JsDateInstance extends IsDateTime[Date]:
 
   val DaysInWeek = 7
 
-  @inline
   override def supportedFields(dateTime: Date): List[CronField] = CronField.All
 
   override def plus(

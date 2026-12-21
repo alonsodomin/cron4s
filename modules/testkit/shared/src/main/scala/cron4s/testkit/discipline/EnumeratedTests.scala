@@ -47,6 +47,6 @@ trait EnumeratedTests[A] extends Laws:
     )
 
 object EnumeratedTests:
-  def apply[A](using ev: Enumerated[A]): EnumeratedTests[A] =
+  def apply[A: Enumerated]: EnumeratedTests[A] =
     new EnumeratedTests[A]:
       val laws = EnumeratedLaws[A]

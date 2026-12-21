@@ -38,36 +38,32 @@ trait NodeGenerators extends ArbitraryCronUnits with NodeConversions:
       else result
     }
 
-  def anyGen[F <: CronField](using unit: CronUnit[F]): Gen[AnyNode[F]] =
+  def anyGen[F <: CronField: CronUnit]: Gen[AnyNode[F]] =
     Gen.const(AnyNode[F])
 
-  def eachGen[F <: CronField](using unit: CronUnit[F]): Gen[EachNode[F]] =
+  def eachGen[F <: CronField: CronUnit]: Gen[EachNode[F]] =
     Gen.const(EachNode[F])
 
-  def constGen[F <: CronField](using
-      unit: CronUnit[F],
+  def constGen[F <: CronField: CronUnit](using
       ev: Enumerated[CronUnit[F]]
   ): Gen[ConstNode[F]] =
-    for value <- Gen.choose(unit.min, unit.max)
+    for value <- Gen.choose(summon[CronUnit[F]].min, summon[CronUnit[F]].max)
     yield ConstNode(value)
 
-  def invalidConstGen[F <: CronField](using
-      unit: CronUnit[F],
+  def invalidConstGen[F <: CronField: CronUnit](using
       ev: Enumerated[CronUnit[F]]
   ): Gen[ConstNode[F]] =
-    Gen.choose(unit.max + 1, unit.max * 2).map(ConstNode[F](_))
+    Gen.choose(summon[CronUnit[F]].max + 1, summon[CronUnit[F]].max * 2).map(ConstNode[F](_))
 
-  def betweenGen[F <: CronField](using
-      unit: CronUnit[F],
+  def betweenGen[F <: CronField: CronUnit](using
       ev: Enumerated[CronUnit[F]]
   ): Gen[BetweenNode[F]] =
     for
-      min <- Gen.choose(unit.min, (unit.max / 2) - 1)
-      max <- Gen.choose(unit.max / 2, unit.max)
+      min <- Gen.choose(summon[CronUnit[F]].min, (summon[CronUnit[F]].max / 2) - 1)
+      max <- Gen.choose(summon[CronUnit[F]].max / 2, summon[CronUnit[F]].max)
     yield BetweenNode(ConstNode(min), ConstNode(max))
 
-  def invalidBetweenGen[F <: CronField](using
-      unit: CronUnit[F],
+  def invalidBetweenGen[F <: CronField: CronUnit](using
       ev: Enumerated[CronUnit[F]]
   ): Gen[BetweenNode[F]] =
     for
@@ -75,8 +71,7 @@ trait NodeGenerators extends ArbitraryCronUnits with NodeConversions:
       max <- invalidConstGen[F]
     yield BetweenNode(min, max)
 
-  def enumerableGen[F <: CronField](using
-      unit: CronUnit[F],
+  def enumerableGen[F <: CronField: CronUnit](using
       ev: Enumerated[CronUnit[F]]
   ): Gen[EnumerableNode[F]] =
     Gen.oneOf(
@@ -84,8 +79,7 @@ trait NodeGenerators extends ArbitraryCronUnits with NodeConversions:
       betweenGen[F].map(between2Enumerable)
     )
 
-  def invalidEnumerableGen[F <: CronField](using
-      unit: CronUnit[F],
+  def invalidEnumerableGen[F <: CronField: CronUnit](using
       ev: Enumerated[CronUnit[F]]
   ): Gen[EnumerableNode[F]] =
     Gen.oneOf(
@@ -93,10 +87,8 @@ trait NodeGenerators extends ArbitraryCronUnits with NodeConversions:
       invalidBetweenGen[F].map(between2Enumerable)
     )
 
-  private def severalGen0[F <: CronField](memberGen: Gen[EnumerableNode[F]])(
+  private def severalGen0[F <: CronField: CronUnit](memberGen: Gen[EnumerableNode[F]])(
       inspectElements: List[EnumerableNode[F]] => List[EnumerableNode[F]]
-  )(using
-      unit: CronUnit[F]
   ): Gen[SeveralNode[F]] =
     Gen
       .choose(4, 10)
@@ -106,18 +98,15 @@ trait NodeGenerators extends ArbitraryCronUnits with NodeConversions:
       .suchThat(_.nonEmpty)
       .map(_.get)
 
-  def severalGen[F <: CronField](using
-      unit: CronUnit[F],
+  def severalGen[F <: CronField: CronUnit](using
       ev: Enumerated[CronUnit[F]]
   ): Gen[SeveralNode[F]] = severalGen0(enumerableGen[F])(filterImpliedElems)
 
-  def invalidSeveralGen[F <: CronField](using
-      unit: CronUnit[F],
+  def invalidSeveralGen[F <: CronField: CronUnit](using
       ev: Enumerated[CronUnit[F]]
   ): Gen[SeveralNode[F]] = severalGen0(invalidEnumerableGen[F])(identity)
 
-  def divisibleGen[F <: CronField](using
-      unit: CronUnit[F],
+  def divisibleGen[F <: CronField: CronUnit](using
       ev: Enumerated[CronUnit[F]]
   ): Gen[DivisibleNode[F]] =
     Gen.oneOf(
@@ -126,22 +115,20 @@ trait NodeGenerators extends ArbitraryCronUnits with NodeConversions:
       severalGen[F].map(several2Divisible)
     )
 
-  private def everyGen0[F <: CronField](
+  private def everyGen0[F <: CronField: CronUnit](
       baseGen: Gen[DivisibleNode[F]]
-  )(using unit: CronUnit[F]): Gen[EveryNode[F]] =
+  ): Gen[EveryNode[F]] =
     for
       base <- baseGen
       freq <- Gen.choose(1, base.range.length) retryUntil (n => base.range.size % n == 0)
     yield EveryNode(base, freq)
 
-  def everyGen[F <: CronField](using
-      unit: CronUnit[F],
+  def everyGen[F <: CronField: CronUnit](using
       ev: Enumerated[CronUnit[F]]
   ): Gen[EveryNode[F]] =
     everyGen0(divisibleGen[F])
 
-  def nodeGen[F <: CronField](using
-      unit: CronUnit[F],
+  def nodeGen[F <: CronField: CronUnit](using
       ev: Enumerated[CronUnit[F]]
   ): Gen[FieldNode[F]] =
     Gen.oneOf(
@@ -158,8 +145,7 @@ trait NodeGenerators extends ArbitraryCronUnits with NodeConversions:
       }
     )
 
-  def nodeWithAnyGen[F <: CronField](using
-      unit: CronUnit[F],
+  def nodeWithAnyGen[F <: CronField: CronUnit](using
       ev: Enumerated[CronUnit[F]]
   ): Gen[FieldNodeWithAny[F]] =
     Gen.oneOf(

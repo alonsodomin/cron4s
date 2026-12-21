@@ -27,21 +27,22 @@ import cron4s.testkit.SlowCron4sPropSpec
 class SeveralNodeValidatorSpec extends SlowCron4sPropSpec with ValidatorPropSpec:
   import CronField.*
 
-  private def check[F <: CronField](using
-      unit: CronUnit[F],
+  private def check[F <: CronField: CronUnit](using
       ev: Enumerated[CronUnit[F]]
   ): Unit =
     val severalValidator = NodeValidator[SeveralNode[F]]
     val elemValidator    = NodeValidator[EnumerableNode[F]]
 
-    property(s"SeveralNode[${unit.field}] with valid components should pass validation") {
+    property(
+      s"SeveralNode[${summon[CronUnit[F]].field}] with valid components should pass validation"
+    ) {
       forAll(severalGen[F]) { node =>
         severalValidator.validate(node) shouldBe List.empty[InvalidField]
       }
     }
 
     property(
-      s"SeveralNode[${unit.field}] with invalid members should contain the errors of its elements"
+      s"SeveralNode[${summon[CronUnit[F]].field}] with invalid members should contain the errors of its elements"
     ) {
       forAll(invalidSeveralGen[F]) { node =>
         val expectedMemberErrors =

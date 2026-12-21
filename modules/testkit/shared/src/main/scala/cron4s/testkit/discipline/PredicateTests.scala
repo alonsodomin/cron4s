@@ -29,11 +29,9 @@ import org.typelevel.discipline.Laws
   * Created by alonsodomin on 10/04/2017.
   */
 object PredicateTests extends Laws:
-  def predicate[F[_], A](using
-      ev: Foldable[F],
+  def predicate[F[_]: Foldable, A: Arbitrary](using
       arbPred: Arbitrary[Predicate[A]],
-      arbFold: Arbitrary[F[Predicate[A]]],
-      arbA: Arbitrary[A]
+      arbFold: Arbitrary[F[Predicate[A]]]
   ): RuleSet =
     new DefaultRuleSet(
       name = "Predicate",

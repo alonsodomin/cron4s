@@ -47,9 +47,6 @@ trait DateTimeCronTests[E, DateTime] extends Laws:
     )
 
 object DateTimeCronTests:
-  def apply[E, DateTime](using
-      dtEv: IsDateTime[DateTime],
-      cron: DateTimeCron[E]
-  ): DateTimeCronTests[E, DateTime] =
+  def apply[E: DateTimeCron, DateTime: IsDateTime]: DateTimeCronTests[E, DateTime] =
     new DateTimeCronTests[E, DateTime]:
       val laws = DateTimeCronLaws[E, DateTime]

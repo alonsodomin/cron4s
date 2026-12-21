@@ -25,11 +25,10 @@ import org.scalacheck.*
 class EachNodeValidatorSpec extends Cron4sPropSpec with ValidatorPropSpec with ArbitraryEachNode:
   import CronField.*
 
-  private def check[F <: CronField](using
-      unit: CronUnit[F],
+  private def check[F <: CronField: CronUnit](using
       arbNode: Arbitrary[EachNode[F]]
   ): Unit =
-    property(s"EachNode[${unit.field}] should always pass validation") {
+    property(s"EachNode[${summon[CronUnit[F]].field}] should always pass validation") {
       forAll { (node: EachNode[F]) =>
         NodeValidator[EachNode[F]].validate(node) shouldBe List
           .empty[InvalidField]

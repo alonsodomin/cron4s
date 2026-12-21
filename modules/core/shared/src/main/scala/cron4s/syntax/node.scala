@@ -23,19 +23,17 @@ private[syntax] class DateTimeNodeOps[E[_ <: CronField], F <: CronField](
     self: E[F],
     tc: DateTimeNode[E, F]
 ):
-  def matchesIn[DateTime](dt: DateTime)(using DT: IsDateTime[DateTime]): Boolean =
-    tc.matchesIn(self, DT)(dt)
+  def matchesIn[DateTime: IsDateTime](dt: DateTime): Boolean =
+    tc.matchesIn(self, summon[IsDateTime[DateTime]])(dt)
 
-  def nextIn[DateTime](dateTime: DateTime)(using DT: IsDateTime[DateTime]): Option[DateTime] =
-    tc.nextIn(self, DT)(dateTime)
+  def nextIn[DateTime: IsDateTime](dateTime: DateTime): Option[DateTime] =
+    tc.nextIn(self, summon[IsDateTime[DateTime]])(dateTime)
 
-  def prevIn[DateTime](dateTime: DateTime)(using DT: IsDateTime[DateTime]): Option[DateTime] =
-    tc.prevIn(self, DT)(dateTime)
+  def prevIn[DateTime: IsDateTime](dateTime: DateTime): Option[DateTime] =
+    tc.prevIn(self, summon[IsDateTime[DateTime]])(dateTime)
 
-  def stepIn[DateTime](dateTime: DateTime, step: Int)(using
-      DT: IsDateTime[DateTime]
-  ): Option[DateTime] =
-    tc.stepIn(self, DT)(dateTime, step)
+  def stepIn[DateTime: IsDateTime](dateTime: DateTime, step: Int): Option[DateTime] =
+    tc.stepIn(self, summon[IsDateTime[DateTime]])(dateTime, step)
 
 private[syntax] trait DateTimeNodeSyntax:
   given [E[_ <: CronField], F <: CronField](using

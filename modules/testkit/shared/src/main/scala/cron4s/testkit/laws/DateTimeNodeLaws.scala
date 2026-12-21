@@ -41,12 +41,11 @@ trait DateTimeNodeLaws[E[_ <: CronField], F <: CronField, DateTime]:
     e.prevIn(from) <-> e.stepIn(from, -1)
 
 object DateTimeNodeLaws:
-  def apply[E[_ <: CronField], F <: CronField, DateTime](using
-      dt0: IsDateTime[DateTime],
+  def apply[E[_ <: CronField], F <: CronField, DateTime: IsDateTime](using
       expr0: FieldExpr[E, F],
       TC0: DateTimeNode[E, F]
   ): DateTimeNodeLaws[E, F, DateTime] =
     new DateTimeNodeLaws[E, F, DateTime]:
-      given DT: IsDateTime[DateTime] = dt0
+      given DT: IsDateTime[DateTime] = summon[IsDateTime[DateTime]]
       given expr: FieldExpr[E, F]    = expr0
       given TC: DateTimeNode[E, F]   = TC0

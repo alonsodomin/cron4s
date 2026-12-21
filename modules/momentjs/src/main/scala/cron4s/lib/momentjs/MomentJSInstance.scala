@@ -42,7 +42,6 @@ private[momentjs] final class MomentJSInstance extends IsDateTime[Date]:
     * @param dateTime the date time representation
     * @return list of the supported fields
     */
-  @inline
   override def supportedFields(dateTime: Date): List[CronField] = CronField.All
 
   /**

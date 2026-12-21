@@ -33,7 +33,7 @@ private[syntax] class EnumeratedOps[A](self: A, tc: Enumerated[A]):
   def range: IndexedSeq[Int]       = tc.range(self)
 
 private[syntax] trait EnumeratedSyntax:
-  given toEnumeratedOps[A](using tc: Enumerated[A]): Conversion[A, EnumeratedOps[A]] =
-    (target: A) => new EnumeratedOps[A](target, tc)
+  given toEnumeratedOps[A: Enumerated]: Conversion[A, EnumeratedOps[A]] =
+    (target: A) => new EnumeratedOps[A](target, summon[Enumerated[A]])
 
 object enumerated extends EnumeratedSyntax

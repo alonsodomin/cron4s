@@ -35,11 +35,9 @@ trait DateTimeCron[T]:
   def anyOf[DateTime](expr: T, dt: IsDateTime[DateTime]): Predicate[DateTime] =
     matches(expr, dt)(using Predicate.disjunction.monoidK)
 
-  @inline
   def next[DateTime](expr: T, dt: IsDateTime[DateTime])(from: DateTime): Option[DateTime] =
     step(expr, dt)(from, 1)
 
-  @inline
   def prev[DateTime](expr: T, dt: IsDateTime[DateTime])(from: DateTime): Option[DateTime] =
     step(expr, dt)(from, -1)
 
@@ -54,10 +52,9 @@ trait DateTimeCron[T]:
 
   def field[F <: CronField](expr: T)(using selector: FieldSelector[T, F]): selector.Out[F] =
     selector.selectFrom(expr)
-end DateTimeCron
 
 object DateTimeCron:
-  @inline def apply[T](using ev: DateTimeCron[T]): DateTimeCron[T] = ev
+  def apply[T: DateTimeCron]: DateTimeCron[T] = summon[DateTimeCron[T]]
 
   given DateTimeCron[CronExpr]     = new FullCron
   given DateTimeCron[TimeCronExpr] = new TimeCron
@@ -80,7 +77,6 @@ private[datetime] final class FullCron extends DateTimeCron[CronExpr]:
   def ranges(expr: CronExpr): Map[CronField, IndexedSeq[Int]] =
     supportedFields.zip(applyRange(expr)).toMap
 
-  @inline
   val supportedFields: List[CronField] = CronField.All
 
 private[datetime] final class TimeCron extends DateTimeCron[TimeCronExpr]:
@@ -100,7 +96,6 @@ private[datetime] final class TimeCron extends DateTimeCron[TimeCronExpr]:
   def ranges(expr: TimeCronExpr): Map[CronField, IndexedSeq[Int]] =
     supportedFields.zip(applyRange(expr)).toMap
 
-  @inline
   val supportedFields: List[CronField] =
     List(CronField.Second, CronField.Minute, CronField.Hour)
 
@@ -121,6 +116,5 @@ private[datetime] final class DateCron extends DateTimeCron[DateCronExpr]:
   def ranges(expr: DateCronExpr): Map[CronField, IndexedSeq[Int]] =
     supportedFields.zip(applyRange(expr)).toMap
 
-  @inline
   val supportedFields: List[CronField] =
     List(CronField.DayOfMonth, CronField.Month, CronField.DayOfWeek)

@@ -35,6 +35,6 @@ trait FieldExpr[E[_ <: CronField], F <: CronField] extends Enumerated[E[F]]:
   def unit(e: E[F]): CronUnit[F]
 
 object FieldExpr:
-  @inline def apply[E[_ <: CronField], F <: CronField](using
+  def apply[E[_ <: CronField], F <: CronField](using
       ev: FieldExpr[E, F]
   ): FieldExpr[E, F] = ev

@@ -27,11 +27,12 @@ import cron4s.testkit.SlowCron4sPropSpec
 class BetweenNodeValidatorSpec extends SlowCron4sPropSpec with ValidatorPropSpec:
   import CronField.*
 
-  private def check[F <: CronField](using
-      unit: CronUnit[F],
+  private def check[F <: CronField: CronUnit](using
       ev: Enumerated[CronUnit[F]]
   ): Unit =
-    property(s"BetweenNode[${unit.field}] with valid components should pass validation") {
+    property(
+      s"BetweenNode[${summon[CronUnit[F]].field}] with valid components should pass validation"
+    ) {
       forAll(betweenGen[F]) { node =>
         NodeValidator[BetweenNode[F]].validate(node) shouldBe List
           .empty[InvalidField]
@@ -39,7 +40,7 @@ class BetweenNodeValidatorSpec extends SlowCron4sPropSpec with ValidatorPropSpec
     }
 
     property(
-      s"BetweenNode[${unit.field}] with invalid components return the accumulated errors of its components"
+      s"BetweenNode[${summon[CronUnit[F]].field}] with invalid components return the accumulated errors of its components"
     ) {
       forAll(invalidBetweenGen[F]) { node =>
         val constErrors =
@@ -51,7 +52,7 @@ class BetweenNodeValidatorSpec extends SlowCron4sPropSpec with ValidatorPropSpec
           if node.begin.value >= node.end.value then
             List(
               InvalidField(
-                unit.field,
+                summon[CronUnit[F]].field,
                 s"${node.begin.value} should be less than ${node.end.value}"
               )
             )

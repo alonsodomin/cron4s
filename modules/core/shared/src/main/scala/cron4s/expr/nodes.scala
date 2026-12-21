@@ -55,8 +55,8 @@ final class EachNode[F <: CronField] private (val unit: CronUnit[F]) extends Nod
   override val toString = "*"
 
 object EachNode:
-  @inline def apply[F <: CronField](using unit: CronUnit[F]): EachNode[F] =
-    new EachNode(unit)
+  def apply[F <: CronField: CronUnit]: EachNode[F] =
+    new EachNode(summon[CronUnit[F]])
 
   given [F <: CronField]: Eq[EachNode[F]] = Eq.allEqual
 
@@ -91,8 +91,8 @@ final class AnyNode[F <: CronField] private (val unit: CronUnit[F]) extends Node
   override def toString: String = "?"
 
 object AnyNode:
-  @inline def apply[F <: CronField](using unit: CronUnit[F]): AnyNode[F] =
-    new AnyNode(unit)
+  def apply[F <: CronField: CronUnit]: AnyNode[F] =
+    new AnyNode(summon[CronUnit[F]])
 
   given [F <: CronField]: Eq[AnyNode[F]] = Eq.allEqual
 
@@ -132,11 +132,11 @@ final class ConstNode[F <: CronField] private (
     textValue.getOrElse(value.toString)
 
 object ConstNode:
-  @inline def apply[F <: CronField](
+  def apply[F <: CronField: CronUnit](
       value: Int,
       textValue: Option[String] = None
-  )(using unit: CronUnit[F]): ConstNode[F] =
-    new ConstNode(value, textValue, unit)
+  ): ConstNode[F] =
+    new ConstNode(value, textValue, summon[CronUnit[F]])
 
   given [F <: CronField]: Eq[ConstNode[F]] =
     Eq.fromUniversalEquals
@@ -182,10 +182,8 @@ final class BetweenNode[F <: CronField] private (
     s"${begin.show}-${end.show}"
 
 object BetweenNode:
-  @inline def apply[F <: CronField](begin: ConstNode[F], end: ConstNode[F])(using
-      unit: CronUnit[F]
-  ): BetweenNode[F] =
-    new BetweenNode(begin, end, unit)
+  def apply[F <: CronField: CronUnit](begin: ConstNode[F], end: ConstNode[F]): BetweenNode[F] =
+    new BetweenNode(begin, end, summon[CronUnit[F]])
 
   given [F <: CronField]: Eq[BetweenNode[F]] =
     Eq.fromUniversalEquals
@@ -232,16 +230,14 @@ final class SeveralNode[F <: CronField] private (
     values.map(_.show).toList.mkString(",")
 
 object SeveralNode:
-  @inline def apply[F <: CronField](
+  def apply[F <: CronField: CronUnit](
       first: EnumerableNode[F],
       second: EnumerableNode[F],
       tail: EnumerableNode[F]*
-  )(using unit: CronUnit[F]): SeveralNode[F] =
-    new SeveralNode(first, NonEmptyList.of(second, tail*), unit)
+  ): SeveralNode[F] =
+    new SeveralNode(first, NonEmptyList.of(second, tail*), summon[CronUnit[F]])
 
-  def fromSeq[F <: CronField](xs: Seq[EnumerableNode[F]])(using
-      unit: CronUnit[F]
-  ): Option[SeveralNode[F]] =
+  def fromSeq[F <: CronField: CronUnit](xs: Seq[EnumerableNode[F]]): Option[SeveralNode[F]] =
     def splitSeq(
         xs: Seq[EnumerableNode[F]]
     ): Option[(EnumerableNode[F], EnumerableNode[F], Seq[EnumerableNode[F]])] =
@@ -304,10 +300,8 @@ final class EveryNode[F <: CronField] private (
     s"${base.show}/$freq"
 
 object EveryNode:
-  @inline def apply[F <: CronField](base: DivisibleNode[F], freq: Int)(using
-      unit: CronUnit[F]
-  ): EveryNode[F] =
-    new EveryNode(base, freq, unit)
+  def apply[F <: CronField: CronUnit](base: DivisibleNode[F], freq: Int): EveryNode[F] =
+    new EveryNode(base, freq, summon[CronUnit[F]])
 
   given [F <: CronField]: Eq[EveryNode[F]] =
     Eq.fromUniversalEquals

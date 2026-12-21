@@ -43,11 +43,7 @@ object CronDateTimeTestKit:
   // https://github.com/alonsodomin/cron4s/issues/80
   final val AnyDayOfMonth = Cron.unsafeParse("4 31 4 ? * *")
 
-abstract class CronDateTimeTestKit[DateTime](using
-    IsDateTime[DateTime],
-    Eq[DateTime],
-    Show[DateTime]
-) extends AnyFlatSpec:
+abstract class CronDateTimeTestKit[DateTime: IsDateTime: Eq: Show] extends AnyFlatSpec:
   this: DateTimeTestKitBase[DateTime] =>
   import CronDateTimeTestKit.*
 

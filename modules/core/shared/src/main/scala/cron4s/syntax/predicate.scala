@@ -28,20 +28,20 @@ trait PredicateSyntax:
 
   def not[A](m: Predicate[A]): Predicate[A] = Predicate(a => !m(a))
 
-  def equalTo[A](a: A)(using Eq[A]): Predicate[A] = Predicate(b => Eq[A].eqv(a, b))
+  def equalTo[A: Eq](a: A): Predicate[A] = Predicate(b => Eq[A].eqv(a, b))
 
-  def noneOf[C[_], A](c: C[Predicate[A]])(using ev: Foldable[C]): Predicate[A] =
+  def noneOf[C[_]: Foldable, A](c: C[Predicate[A]]): Predicate[A] =
     not(allOf(c))
 
-  def anyOf[C[_], A](c: C[Predicate[A]])(using ev: Foldable[C]): Predicate[A] =
-    Predicate(a => ev.exists(c)(_(a)))
+  def anyOf[C[_]: Foldable, A](c: C[Predicate[A]]): Predicate[A] =
+    Predicate(a => summon[Foldable[C]].exists(c)(_(a)))
 
-  def allOf[C[_], A](c: C[Predicate[A]])(using ev: Foldable[C]): Predicate[A] =
-    Predicate(a => ev.forall(c)(_(a)))
+  def allOf[C[_]: Foldable, A](c: C[Predicate[A]]): Predicate[A] =
+    Predicate(a => summon[Foldable[C]].forall(c)(_(a)))
 
-  def asOf[C[_], A](
+  def asOf[C[_]: Foldable, A](
       c: C[Predicate[A]]
-  )(using ev: Foldable[C], M: MonoidK[Predicate]): Predicate[A] =
+  )(using M: MonoidK[Predicate]): Predicate[A] =
     c.foldLeft(M.empty[A])((a, b) => M.combineK(a, b))
 
 object predicate extends PredicateSyntax

@@ -27,11 +27,12 @@ import cron4s.testkit.Cron4sPropSpec
 class EveryNodeValidatorSpec extends Cron4sPropSpec with ValidatorPropSpec:
   import CronField.*
 
-  private def check[F <: CronField](using
-      unit: CronUnit[F],
+  private def check[F <: CronField: CronUnit](using
       `enum`: Enumerated[CronUnit[F]]
   ): Unit =
-    property(s"EveryNode[${unit.field}] with invalid base returns the invalid errors of its base") {
+    property(
+      s"EveryNode[${summon[CronUnit[F]].field}] with invalid base returns the invalid errors of its base"
+    ) {
       forAll(everyGen[F]) { node =>
         val expectedErrors = NodeValidator[DivisibleNode[F]].validate(node.base)
         val returnedErrors = NodeValidator[EveryNode[F]].validate(node)

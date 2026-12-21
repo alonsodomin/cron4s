@@ -26,7 +26,7 @@ import cron4s.testkit.gen.*
 /**
   * Created by alonsodomin on 04/08/2016.
   */
-abstract class DateTimeNodeTestKit[DateTime](using IsDateTime[DateTime], Eq[DateTime])
+abstract class DateTimeNodeTestKit[DateTime: IsDateTime: Eq]
     extends Cron4sLawSuite
     with DateTimeTestKitBase[DateTime]:
   import CronField.*

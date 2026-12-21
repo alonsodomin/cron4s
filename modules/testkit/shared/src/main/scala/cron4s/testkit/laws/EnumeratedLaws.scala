@@ -60,6 +60,6 @@ trait EnumeratedLaws[A]:
 end EnumeratedLaws
 
 object EnumeratedLaws:
-  def apply[A](using ev: Enumerated[A]) =
+  def apply[A: Enumerated] =
     new EnumeratedLaws[A]:
-      val TC = ev
+      val TC = summon[Enumerated[A]]

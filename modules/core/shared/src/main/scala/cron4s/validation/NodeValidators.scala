@@ -29,8 +29,8 @@ sealed trait NodeValidator[A]:
   def validate(node: A): List[InvalidField]
 
 object NodeValidator extends NodeValidatorInstances:
-  @inline def apply[A](using validator: NodeValidator[A]): NodeValidator[A] =
-    validator
+  def apply[A: NodeValidator]: NodeValidator[A] =
+    summon[NodeValidator[A]]
 
   def alwaysValid[A]: NodeValidator[A] =
     new NodeValidator[A]:

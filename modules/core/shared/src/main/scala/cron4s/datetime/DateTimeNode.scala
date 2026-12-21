@@ -42,7 +42,6 @@ trait DateTimeNode[E[_ <: CronField], F <: CronField]:
     * @param dateTime date-time used as a reference
     * @return the next date-time
     */
-  @inline
   def nextIn[DateTime](expr: E[F], DT: IsDateTime[DateTime])(dateTime: DateTime): Option[DateTime] =
     stepIn(expr, DT)(dateTime, 1)
 
@@ -53,7 +52,6 @@ trait DateTimeNode[E[_ <: CronField], F <: CronField]:
     * @param dateTime date-time used as a reference
     * @return the next date-time
     */
-  @inline
   def prevIn[DateTime](expr: E[F], DT: IsDateTime[DateTime])(dateTime: DateTime): Option[DateTime] =
     stepIn(expr, DT)(dateTime, -1)
 
@@ -78,7 +76,7 @@ trait DateTimeNode[E[_ <: CronField], F <: CronField]:
 end DateTimeNode
 
 object DateTimeNode:
-  @inline def apply[E[_ <: CronField], F <: CronField](using
+  def apply[E[_ <: CronField], F <: CronField](using
       ev: DateTimeNode[E, F]
   ): DateTimeNode[E, F] = ev
 
