@@ -32,7 +32,7 @@ import org.openjdk.jmh.annotations._
 @State(Scope.Benchmark)
 @BenchmarkMode(Array(Mode.AverageTime))
 @OutputTimeUnit(TimeUnit.MICROSECONDS)
-class SeveralNodeValidatorBenchmark {
+class SeveralNodeValidatorBenchmark extends NodeConversions {
   import CronField._
 
   val _simpleValid   = SeveralNode(ConstNode[Second](35), ConstNode[Second](40))

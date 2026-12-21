@@ -31,7 +31,7 @@ import org.openjdk.jmh.annotations._
   * iterations (as a rule of thumb), but the more is better.
   */
 @State(Scope.Benchmark)
-class NodeRangeBenchmark {
+class NodeRangeBenchmark extends NodeConversions {
   import CronField._
   import CronUnit._
 
@@ -49,8 +49,7 @@ class NodeRangeBenchmark {
     val stepSize                             = Minutes.max / 10
     val minutes: Seq[EnumerableNode[Minute]] =
       (Minutes.min to Minutes.max by stepSize)
-        .map(value => ConstNode[Minute](value))
-        .map(const2Enumerable)
+        .map(value => ConstNode[Minute](value): EnumerableNode[Minute])
 
     SeveralNode.fromSeq(minutes).get
   }
