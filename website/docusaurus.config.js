@@ -17,10 +17,10 @@ const config = {
       'classic',
       /** @type {import('@docusaurus/preset-classic').Options} */ ({
         docs: {
-          path: '../docs/target/mdoc',
+          path: '../.docs/target/mdoc',
           routeBasePath: '/',
           sidebarPath: require.resolve('./sidebars.js'),
-          editUrl: 'https://github.com/alonsodomin/cron4s/edit/master/docs/src/main/mdoc/',
+          editUrl: 'https://github.com/alonsodomin/cron4s/edit/master/docs/',
         },
         blog: false,
         theme: {

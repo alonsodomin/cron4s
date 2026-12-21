@@ -1,6 +1,7 @@
 {
   "name": "cron4s-docs",
   "private": true,
+  "packageManager": "yarn@1.22.22",
   "scripts": {
     "start": "docusaurus start",
     "build": "docusaurus build",

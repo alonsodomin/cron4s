@@ -49,10 +49,14 @@ object GithubWorkflow {
             UseRef.Public("actions", "setup-node", "v4"),
             params = Map(
               "node-version"          -> "24",
-              "cache"                 -> "npm",
-              "cache-dependency-path" -> "website/package-lock.json"
+              "cache"                 -> "yarn",
+              "cache-dependency-path" -> "website/yarn.lock"
             ),
             name = Some("Setup Node.js")
+          ),
+          WorkflowStep.Run(
+            List("corepack enable"),
+            name = Some("Enable Corepack")
           ),
           WorkflowStep.Sbt(
             List("docs/docusaurusCreateSite"),

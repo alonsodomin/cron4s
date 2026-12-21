@@ -27,7 +27,7 @@ cd cron4s
 sbt test
 ```
 
-The documentation is built with [mdoc](https://scalameta.org/mdoc/) and [Docusaurus](https://docusaurus.io/) (Node + yarn/npm required). To typecheck the doc examples:
+The documentation is built with [mdoc](https://scalameta.org/mdoc/) and [Docusaurus](https://docusaurus.io/) (Node.js + Yarn required). To typecheck the doc examples:
 
 ```bash
 sbt docs/mdoc
@@ -37,7 +37,7 @@ To preview the site locally:
 
 ```bash
 sbt "docs/mdoc --watch"    # in one terminal
-cd website && npm install && npm run start   # in another
+cd website && yarn install && yarn start     # in another
 ```
 
 To build the static site (including API docs):

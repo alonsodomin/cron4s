@@ -10,6 +10,8 @@ import sbtcrossproject.CrossPlugin.autoImport.{crossProject, CrossType}
 
 import scala.xml.transform.{RewriteRule, RuleTransformer}
 
+import _root_.mdoc.{DocusaurusPlugin, MdocPlugin}
+
 lazy val consoleImports =
   settingKey[Seq[String]]("Base imports in the console")
 
@@ -158,11 +160,8 @@ def mimaSettings(module: String): Seq[Setting[?]] =
 
 lazy val updateChangelog =
   taskKey[Unit]("Generate the changelog page from CHANGELOG.md")
-lazy val docusaurusCreateSite =
-  taskKey[Unit]("Build the Docusaurus site")
 
 lazy val docSettings = Seq(
-  mdocIn        := (Compile / sourceDirectory).value / "mdoc",
   mdocVariables := Map(
     "CRON4S_VERSION"       -> version.value,
     "CIRCE_VERSION"        -> Dependencies.version.circe,
@@ -181,17 +180,12 @@ lazy val docSettings = Seq(
     val dest = mdocIn.value / "changelog.md"
     IO.write(dest, "---\ntitle: Changelog\nsidebar_position: 99\n---\n\n" + IO.read(src))
   },
-  docusaurusCreateSite := Def.task {
-    updateChangelog.value
-    (Compile / unidoc).value
-    mdoc.toTask(" ").value
-    val siteDir = (ThisBuild / baseDirectory).value / "website"
-    val install =
-      scala.sys.process.Process(Seq("npm", "install", "--no-audit", "--no-fund"), siteDir).!
-    if (install != 0) sys.error("npm install failed")
-    val build = scala.sys.process.Process(Seq("npm", "run", "build"), siteDir).!
-    if (build != 0) sys.error("docusaurus build failed")
-  }.value,
+  docusaurusCreateSite := docusaurusCreateSite
+    .dependsOn(
+      Compile / unidoc,
+      updateChangelog
+    )
+    .value,
   ScalaUnidoc / unidoc / unidocProjectFilter := inProjects(
     core.jvm,
     circe.jvm,
@@ -291,8 +285,8 @@ lazy val cron4sNative = (project in file(".native"))
   )
 
 lazy val docs = project
-  .in(file("docs"))
-  .enablePlugins(MdocPlugin, ScalaUnidocPlugin)
+  .in(file(".docs"))
+  .enablePlugins(MdocPlugin, DocusaurusPlugin, ScalaUnidocPlugin)
   .settings(
     moduleName := "cron4s-docs"
   )
