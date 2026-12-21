@@ -97,7 +97,7 @@ lazy val commonJsSettings = Seq(
 )
 
 lazy val consoleSettings = Seq(
-  consoleImports ++= Seq("java.time._", "cron4s.lib.javatime._")
+  consoleImports ++= Seq("java.time.*", "cron4s.lib.javatime.*")
 )
 
 lazy val publishSettings = Seq(
@@ -369,7 +369,7 @@ lazy val joda = (project in file("modules/joda"))
   .settings(
     name       := "joda",
     moduleName := "cron4s-joda",
-    consoleImports ++= Seq("org.joda.time._", "cron4s.lib.joda._")
+    consoleImports ++= Seq("org.joda.time.*", "cron4s.lib.joda.*")
   )
   .settings(commonSettings)
   .settings(commonJvmSettings)
@@ -427,7 +427,7 @@ lazy val circe =
     .settings(
       name       := "circe",
       moduleName := "cron4s-circe",
-      consoleImports ++= Seq("cron4s.circe._", "io.circe._", "io.circe.syntax._")
+      consoleImports ++= Seq("cron4s.circe.*", "io.circe.*", "io.circe.syntax.*")
     )
     .settings(commonSettings)
     .settings(publishSettings)
@@ -447,7 +447,7 @@ lazy val decline =
     .settings(
       name       := "decline",
       moduleName := "cron4s-decline",
-      consoleImports ++= Seq("cron4s.decline._", "com.monovore.decline._")
+      consoleImports ++= Seq("cron4s.decline.*", "com.monovore.decline.*")
     )
     .settings(commonSettings)
     .settings(publishSettings)
@@ -464,7 +464,7 @@ lazy val doobie = (project in file("modules/doobie"))
   .settings(
     name       := "doobie",
     moduleName := "cron4s-doobie",
-    consoleImports ++= Seq("cron4s.doobie._", "doobie._", "doobie.implicits._")
+    consoleImports ++= Seq("cron4s.doobie.*", "doobie.*", "doobie.implicits.*")
   )
   .settings(commonSettings)
   .settings(publishSettings)
@@ -487,6 +487,7 @@ addCommandAlias("testJVM", "cron4sJVM/test")
 addCommandAlias("testJS", "cron4sJS/test")
 addCommandAlias("testNative", "cron4sNative/test")
 addCommandAlias("binCompatCheck", "cron4sJVM/mimaReportBinaryIssues")
+addCommandAlias("validateDocs", "docs/mdoc")
 addCompoundCommandAlias("validateJVM")(
   "coverage",
   "testJVM",
@@ -502,6 +503,7 @@ addCompoundCommandAlias("validate")(
   "validateJVM",
   "validateNative",
   "validateBench",
+  "validateDocs",
   "binCompatCheck"
 )
 addCompoundCommandAlias("rebuild")("clean", "validate")

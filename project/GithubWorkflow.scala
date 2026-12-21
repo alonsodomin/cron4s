@@ -97,6 +97,11 @@ object GithubWorkflow {
           cond = Some(IsNative)
         ),
         WorkflowStep.Sbt(
+          List("validateDocs"),
+          name = Some("Validate documentation examples"),
+          cond = Some(IsJvm)
+        ),
+        WorkflowStep.Sbt(
           List("clean", "binCompatCheck"),
           name = Some("Binary compatibility ${{ matrix.scala }}"),
           cond = Some(IsJvm)
