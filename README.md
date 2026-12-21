@@ -1,15 +1,16 @@
 # Cron4s
 
-[![Join the chat at https://gitter.im/alonsodomin/cron4s](https://badges.gitter.im/alonsodomin/cron4s.svg)](https://gitter.im/alonsodomin/cron4s?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge&utm_content=badge)
-[![License](http://img.shields.io/:license-Apache%202-blue.svg)](http://www.apache.org/licenses/LICENSE-2.0.txt)
 [![Build Status](https://github.com/alonsodomin/cron4s/actions/workflows/ci.yml/badge.svg)](https://github.com/alonsodomin/cron4s/actions)
+[![License](http://img.shields.io/:license-Apache%202-blue.svg)](http://www.apache.org/licenses/LICENSE-2.0.txt)
 
 [![cron4s-core Scala version support](https://index.scala-lang.org/alonsodomin/cron4s/cron4s-core/latest-by-scala-version.svg?platform=jvm)](https://index.scala-lang.org/alonsodomin/cron4s/cron4s-core)
-[![cron4s-core Scala version support](https://index.scala-lang.org/alonsodomin/cron4s/cron4s-core/latest-by-scala-version.svg?platform=sjs1)](https://index.scala-lang.org/alonsodomin/cron4s/cron4s-core)
-[![cron4s-core Scala version support](https://index.scala-lang.org/alonsodomin/cron4s/cron4s-core/latest-by-scala-version.svg?platform=native0.4)](https://index.scala-lang.org/alonsodomin/cron4s/cron4s-core)
 
+[![cron4s-core Scala version support](https://index.scala-lang.org/alonsodomin/cron4s/cron4s-core/latest-by-scala-version.svg?platform=sjs1)](https://index.scala-lang.org/alonsodomin/cron4s/cron4s-core)
+
+[![cron4s-core Scala version support](https://index.scala-lang.org/alonsodomin/cron4s/cron4s-core/latest-by-scala-version.svg?platform=native0.5)](https://index.scala-lang.org/alonsodomin/cron4s/cron4s-core)
+
+[![Scala.js](https://www.scala-js.org/assets/badges/scalajs-1.23.0.svg)](https://www.scala-js.org)
 [![codecov](https://codecov.io/gh/alonsodomin/cron4s/branch/master/graph/badge.svg)](https://codecov.io/gh/alonsodomin/cron4s)
-[![Mergify Status](https://img.shields.io/endpoint.svg?url=https://api.mergify.com/v1/badges/alonsodomin/cron4s)](https://mergify.com)
 
 Idiomatic Cron expression parsing in Scala, Scala.js and Scala Native.
 
@@ -58,7 +59,7 @@ There is some sort of automation configured in this repository to ease the manag
 
 This is a non-exhaustive list of other open source projects and libraries that use or are somewhat related to Cron4s. If you have a library that depends on Cron4s you could add it [here](https://github.com/alonsodomin/cron4s/edit/master/README.md):
 
- * [fs2-cron](https://github.com/fthomas/fs2-cron): Create pure functional streams that emit elements based on a given cron schedule.
+ * [fs2-cron](https://codeberg.org/fthomas/fs2-cron): Create pure functional streams that emit elements based on a given cron schedule.
  * [pureconfig-cron4s](https://github.com/pureconfig/pureconfig/tree/master/modules/cron4s): Cron expression parsing support in configuration files.
 
 ## Code Of Conduct

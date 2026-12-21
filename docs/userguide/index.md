@@ -8,7 +8,7 @@ To start using **cron4s** in your project just include the library as part of yo
 libraryDependencies += "com.github.alonsodomin.cron4s" %% "cron4s-core" % "@CRON4S_VERSION@"
 ```
 
-Or in ScalaJS:
+Or if using SBT 1.x with ScalaJS/Scala Native:
 
 ```scala
 libraryDependencies += "com.github.alonsodomin.cron4s" %%% "cron4s-core" % "@CRON4S_VERSION@"
