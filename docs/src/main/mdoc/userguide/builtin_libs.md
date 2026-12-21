@@ -1,7 +1,5 @@
 ---
-layout: docs
 title: "Built-in libs"
-section: "userguide"
 ---
 
 Cron4s provides support out of box for Java 8 Time in its `cron4s-core` module (even in ScalaJS). The integration is
@@ -18,10 +16,10 @@ Integration with Joda Time is possible by including the `cron4s-joda` module amo
 
 ```scala
 libraryDependencies ++= Seq(
-  "com.github.alonsodomin.cron4s" %% "cron4s-joda" % "{{site.cron4sVersion}}",
+  "com.github.alonsodomin.cron4s" %% "cron4s-joda" % "@CRON4S_VERSION@",
 
-  "joda-time" % "joda-time"    % "{{site.jodaTimeVersion}}",
-  "org.joda"  % "joda-convert" % "{{site.jodaConvertVersion}}"
+  "joda-time" % "joda-time"    % "@JODA_TIME_VERSION@",
+  "org.joda"  % "joda-convert" % "@JODA_CONVERT_VERSION@"
 )
 ```
 
@@ -36,12 +34,12 @@ To be able to use Cron4s with MomentJS you need to include the `cron4s-momentjs`
 
 ```scala
 libraryDependencies ++= Seq(
-  "com.github.alonsodomin.cron4s" %%% "cron4s-momentjs" % "{{site.cron4sVersion}}",
+  "com.github.alonsodomin.cron4s" %%% "cron4s-momentjs" % "@CRON4S_VERSION@",
 
-  "ru.pavkin" %%% "scala-js-momentjs" % "{{site.momentjsVersion}}"
+  "ru.pavkin" %%% "scala-js-momentjs" % "@MOMENTJS_VERSION@"
 )
 
-npmDependencies in Compile += ("moment-timezone" -> "{{site.momenttzVersion}}")
+npmDependencies in Compile += ("moment-timezone" -> "@MOMENTTZ_VERSION@")
 ```
 
 The relevant integration bridge is at package `cron4s.lib.momentjs`.

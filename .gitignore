@@ -66,6 +66,7 @@ node_modules/
 temp/
 .node-xmlhttprequest*
 package-lock.json
+!website/package-lock.json
 yarn.lock
 
 # vagrant artifacts #
@@ -107,3 +108,9 @@ metals.sbt
 # Direnv #
 ##########
 .direnv/
+
+# docs (mdoc + docusaurus)
+website/node_modules/
+website/build/
+website/.docusaurus/
+website/static/api/

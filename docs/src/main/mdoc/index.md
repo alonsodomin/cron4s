@@ -1,8 +1,6 @@
 ---
-layout: home
 title:  "Home"
-section: "home"
-position: 0
+slug: /
 ---
 
 # Cron4s
@@ -16,20 +14,20 @@ position: 0
 [![Codacy Badge](https://api.codacy.com/project/badge/Grade/7580c36bb6ec4f0888d6ac8213340f4d)](https://www.codacy.com/app/alonso-domin/cron4s?utm_source=github.com&amp;utm_medium=referral&amp;utm_content=alonsodomin/cron4s&amp;utm_campaign=Badge_Grade)
 [![codecov](https://codecov.io/gh/alonsodomin/cron4s/branch/master/graph/badge.svg)](https://codecov.io/gh/alonsodomin/cron4s)
 
-Idiomatic Cron expression parsing in Scala and ScalaJS.
+Idiomatic Cron expression parsing in Scala, Scala.js and Scala Native.
 
 ## Setup
 
 To start using **cron4s** in your project just include the library as part of your dependencies:
 
 ```scala
-libraryDependencies += "com.github.alonsodomin.cron4s" %% "cron4s-core" % "{{site.cron4sVersion}}"
+libraryDependencies += "com.github.alonsodomin.cron4s" %% "cron4s-core" % "@CRON4S_VERSION@"
 ```
 
-Or in ScalaJS:
+Or in ScalaJS/Scala Native:
 
 ```scala
-libraryDependencies += "com.github.alonsodomin.cron4s" %%% "cron4s-core" % "{{site.cron4sVersion}}"
+libraryDependencies += "com.github.alonsodomin.cron4s" %%% "cron4s-core" % "@CRON4S_VERSION@"
 ```
 
 ## Limitations

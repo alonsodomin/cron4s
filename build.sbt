@@ -1,6 +1,5 @@
 import com.typesafe.tools.mima.core._
 import com.typesafe.tools.mima.plugin.MimaPlugin.mimaDefaultSettings
-import microsites._
 import sbt.librarymanagement.DependencyResolution
 import sbt.librarymanagement.DependencyResolutionInterface
 import sbt.librarymanagement.ModuleDescriptor
@@ -157,58 +156,42 @@ def mimaSettings(module: String): Seq[Setting[?]] =
     }
   )
 
-lazy val docsMappingsAPIDir =
-  settingKey[String]("Name of subdirectory in site target directory for api docs")
+lazy val updateChangelog =
+  taskKey[Unit]("Generate the changelog page from CHANGELOG.md")
+lazy val docusaurusCreateSite =
+  taskKey[Unit]("Build the Docusaurus site")
 
 lazy val docSettings = Seq(
-  micrositeName                          := "Cron4s",
-  micrositeDescription                   := "Scala CRON Parser",
-  micrositeHighlightTheme                := "atom-one-light",
-  micrositeAuthor                        := "Antonio Alonso Dominguez",
-  micrositeGithubOwner                   := "alonsodomin",
-  micrositeGithubRepo                    := "cron4s",
-  micrositeGitterChannel                 := true,
-  micrositeUrl                           := "https://www.alonsodomin.me",
-  micrositeBaseUrl                       := "/cron4s",
-  micrositeHomepage                      := "https://www.alonsodomin.me/cron4s/",
-  micrositeDocumentationUrl              := "/cron4s/api/cron4s/index.html",
-  micrositeDocumentationLabelDescription := "API Documentation",
-  micrositeExtraMdFiles                  := Map(
-    file("CHANGELOG.md") -> ExtraMdFileConfig(
-      "changelog.md",
-      "page",
-      Map(
-        "title"    -> "Change Log",
-        "section"  -> "changelog",
-        "position" -> "3"
-      )
-    )
+  mdocIn        := (Compile / sourceDirectory).value / "mdoc",
+  mdocVariables := Map(
+    "CRON4S_VERSION"       -> version.value,
+    "CIRCE_VERSION"        -> Dependencies.version.circe,
+    "DOOBIE_VERSION"       -> Dependencies.version.doobie,
+    "DECLINE_VERSION"      -> Dependencies.version.decline,
+    "JODA_TIME_VERSION"    -> Dependencies.version.jodaTime,
+    "JODA_CONVERT_VERSION" -> Dependencies.version.jodaConvert,
+    "MOMENTTZ_VERSION"     -> Dependencies.version.momenttz,
+    "MOMENTJS_VERSION"     -> Dependencies.version.momentjs
   ),
-  micrositePushSiteWith := {
-    if (githubIsWorkflowBuild.value) GitHub4s else GHPagesPlugin
+  Test / fork := true,
+  ScalaUnidoc / unidoc / target := (LocalRootProject / baseDirectory).value / "website" / "static" / "api",
+  cleanFiles += (ScalaUnidoc / unidoc / target).value,
+  updateChangelog := {
+    val src  = (LocalRootProject / baseDirectory).value / "CHANGELOG.md"
+    val dest = mdocIn.value / "changelog.md"
+    IO.write(dest, "---\ntitle: Changelog\nsidebar_position: 99\n---\n\n" + IO.read(src))
   },
-  micrositeGithubToken := sys.env.get("GITHUB_TOKEN"),
-  micrositeConfigYaml  := ConfigYml(
-    yamlCustomProperties = Map(
-      "cron4sVersion"      -> version.value,
-      "circeVersion"       -> Dependencies.version.circe,
-      "doobieVersion"      -> Dependencies.version.doobie,
-      "declineVersion"     -> Dependencies.version.decline,
-      "jodaTimeVersion"    -> Dependencies.version.jodaTime,
-      "jodaConvertVersion" -> Dependencies.version.jodaConvert,
-      "momenttzVersion"    -> Dependencies.version.momenttz,
-      "momentjsVersion"    -> Dependencies.version.momentjs
-    )
-  ),
-  mdocIn             := sourceDirectory.value / "main" / "mdoc",
-  Test / fork        := true,
-  docsMappingsAPIDir := "api",
-  addMappingsToSiteDir(
-    ScalaUnidoc / packageDoc / mappings,
-    docsMappingsAPIDir
-  ),
-  ghpagesNoJekyll                            := false,
-  git.remoteRepo                             := "https://github.com/alonsodomin/cron4s.git",
+  docusaurusCreateSite := Def.task {
+    updateChangelog.value
+    (Compile / unidoc).value
+    mdoc.toTask(" ").value
+    val siteDir = (ThisBuild / baseDirectory).value / "website"
+    val install =
+      scala.sys.process.Process(Seq("npm", "install", "--no-audit", "--no-fund"), siteDir).!
+    if (install != 0) sys.error("npm install failed")
+    val build = scala.sys.process.Process(Seq("npm", "run", "build"), siteDir).!
+    if (build != 0) sys.error("docusaurus build failed")
+  }.value,
   ScalaUnidoc / unidoc / unidocProjectFilter := inProjects(
     core.jvm,
     circe.jvm,
@@ -308,7 +291,8 @@ lazy val cron4sNative = (project in file(".native"))
   )
 
 lazy val docs = project
-  .enablePlugins(MicrositesPlugin, ScalaUnidocPlugin, GhpagesPlugin)
+  .in(file("docs"))
+  .enablePlugins(MdocPlugin, ScalaUnidocPlugin)
   .settings(
     moduleName := "cron4s-docs"
   )

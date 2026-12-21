@@ -1,7 +1,5 @@
 ---
-layout: docs
 title: "Forwards & Backwards in Time"
-section: "userguide"
 ---
 
 ## Forwards & Backwards in Time
@@ -13,7 +11,8 @@ a given one. To see is in action, let's start with our own basic imports:
 ```scala mdoc:silent
 import java.time.*
 import cron4s.*
-import cron4s.lib.javatime.*
+import cron4s.given
+import cron4s.lib.javatime.given
 ```
 
 And an already parsed CRON expression:
@@ -60,6 +59,8 @@ The same type of operations are also available on the individual fields of the C
 expression:
 
 ```scala mdoc
+import cron4s.syntax.node.given
+
 cron.seconds.nextIn(now)
 cron.minutes.prevIn(now)
 ```

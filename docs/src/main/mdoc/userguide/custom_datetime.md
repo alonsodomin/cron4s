@@ -1,7 +1,5 @@
 ---
-layout: docs
 title: "Custom DateTime"
-section: "userguide"
 ---
 
 As already mentioned in [Built-in libs](builtin_libs.md), **cron4s** comes with support for some DateTime libraries
@@ -29,6 +27,7 @@ Now that we have a way of representing time, we need to provide an instance for 
 
 ```scala mdoc:silent
 import cron4s.*
+import cron4s.given
 import cron4s.datetime.*
 
 given IsDateTime[MyTime] = new IsDateTime[MyTime] {
@@ -71,7 +70,7 @@ Running a series of expressions in a REPL is not enough to be 100% confident tha
 To start using it, just include it in your dependencies:
 
 ```scala
-libraryDependencies += "com.github.alonsodomin.cron4s" %% "cron4s-testkit" % "{{site.cron4sVersion}}" % Test
+libraryDependencies += "com.github.alonsodomin.cron4s" %% "cron4s-testkit" % "@CRON4S_VERSION@" % Test
 ```
 
 The first thing to to is to provide an implementation of the `cron4s.testkit.DateTimeTestKitBase` trait, this

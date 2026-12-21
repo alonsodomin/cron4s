@@ -41,7 +41,41 @@ object GithubWorkflow {
           )
         },
       githubWorkflowArtifactUpload := false,
-      githubWorkflowBuild          := Seq(
+      githubWorkflowAddedJobs += WorkflowJob(
+        id = "docs",
+        name = "Publish Docs",
+        steps = githubWorkflowJobSetup.value.toList ++ Seq(
+          WorkflowStep.Use(
+            UseRef.Public("actions", "setup-node", "v4"),
+            params = Map(
+              "node-version"          -> "24",
+              "cache"                 -> "npm",
+              "cache-dependency-path" -> "website/package-lock.json"
+            ),
+            name = Some("Setup Node.js")
+          ),
+          WorkflowStep.Sbt(
+            List("docs/docusaurusCreateSite"),
+            name = Some("Build docs")
+          ),
+          WorkflowStep.Use(
+            UseRef.Public("peaceiris", "actions-gh-pages", "v4"),
+            params = Map(
+              "github_token" -> "${{ secrets.GITHUB_TOKEN }}",
+              "publish_dir"  -> "./website/build"
+            ),
+            name = Some("Publish docs")
+          )
+        ),
+        cond = Some("github.event_name == 'push' && github.ref == 'refs/heads/master'"),
+        permissions = Some(
+          Permissions.Specify(Map(PermissionScope.Contents -> PermissionValue.Write))
+        ),
+        scalas = List(githubWorkflowScalaVersions.value.head),
+        javas = List(DefaultJVM),
+        needs = List("build")
+      ),
+      githubWorkflowBuild := Seq(
         WorkflowStep.Sbt(
           List("lint"),
           name = Some("Lint source code")
