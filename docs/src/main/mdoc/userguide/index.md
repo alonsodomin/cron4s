@@ -26,7 +26,7 @@ libraryDependencies += "com.github.alonsodomin.cron4s" %%% "cron4s-core" % "{{si
  * Hour Of Day
  * Day Of Month (1-31)
  * Month (1-12)
- * Day Of Week (0-6, where 0 is Monday)
+ * Day Of Week (0-6, where 0 is Sunday)
 
 Textual values are also accepted for Month (`"jan"`, `"feb"`, `"mar"`, `"apr"`, `"may"`, `"jun"`, `"jul"`, 
 `"ago"`, `"sep"`, `"oct"`, `"nov"`, `"dec"`) and Day of Week (`"mon"`, `"tue"`, `"wed"`, `"thu"`, `"fri"`, `"sat"`, 

@@ -29,7 +29,8 @@ private[cron4s] object QuartzParser extends BaseParser {
   import CronUnit.*
 
   private val positiveNumber: P[Int] =
-    (digit ~ digit.?).map((left, maybeRight) => maybeRight.map(_ + (left * 10)).getOrElse(left))
+    val num = digit.map(_.asDigit)
+    (num ~ num.?).map((left, maybeRight) => maybeRight.map(_ + (left * 10)).getOrElse(left))
 
   private val hyphen   = P.char('-')
   private val comma    = P.char(',')
@@ -38,7 +39,7 @@ private[cron4s] object QuartzParser extends BaseParser {
   private val question = P.char('?')
   private val blank    = sp
 
-  private val literal: P[String]  = alpha.repUntil(hyphen | comma | slash | blank).map(_.toString())
+  private val literal: P[String]  = alpha.repUntil(hyphen | comma | slash | blank).string
   private val sexagesimal: P[Int] = positiveNumber.filter(x => (x >= 0) && (x < 60))
 
   // ----------------------------------------
@@ -94,27 +95,31 @@ private[cron4s] object QuartzParser extends BaseParser {
     question.as(AnyNode[F])
 
   def between[F <: CronField: CronUnit](base: P[ConstNode[F]]): P[BetweenNode[F]] =
-    for
-      begin <- base <* hyphen
-      `end` <- base
-    yield BetweenNode(begin, `end`)
+    ((base <* hyphen) ~ base).backtrack.map((begin, `end`) => BetweenNode(begin, `end`))
 
   def several[F <: CronField: CronUnit](base: P[ConstNode[F]]): P[SeveralNode[F]] = {
-    def compose(b: P[EnumerableNode[F]]) =
-      b.repSep(2, comma).map(_.toList).collect {
-        case first :: second :: tail => SeveralNode(first, second, tail*)
-      }
+    def build(b: P[EnumerableNode[F]]) =
+      b.repSep(2, comma)
+        .map(_.toList)
+        .collect:
+          case first :: second :: tail => SeveralNode(first, second, tail*)
 
-    compose((between[F](base): P[EnumerableNode[F]]) | base)
+    build(
+      (between[F](base): P[EnumerableNode[F]]) |
+        base
+    ).backtrack
   }
 
   def every[F <: CronField: CronUnit](base: P[ConstNode[F]]): P[EveryNode[F]] = {
-    def compose(b: P[DivisibleNode[F]]) =
-      ((b <* slash) ~ positiveNumber.filter(_ > 0)).map {
-        case (exp, freq) => EveryNode(exp, freq)
-      }
+    def build(b: P[DivisibleNode[F]]) =
+      ((b <* slash) ~ positiveNumber.filter(_ > 0)).map: (exp, freq) =>
+        EveryNode(exp, freq)
 
-    compose((several(base): P[DivisibleNode[F]]) | (between(base): P[DivisibleNode[F]]) | each)
+    build(
+      (several(base): P[DivisibleNode[F]]) |
+        (between(base): P[DivisibleNode[F]]) |
+        each
+    ).backtrack
   }
 
   // ----------------------------------------

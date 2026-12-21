@@ -28,8 +28,6 @@ private[momentjs] final class MomentJSInstance extends IsDateTime[Date] {
   import CronField._
   import DateTimeUnit._
 
-  val DaysInWeek = 7
-
   override def plus(dateTime: Date, amount: Int, unit: DateTimeUnit): Option[Date] =
     Some(unit match {
       case Seconds => dateTime.add(amount, Units.Second)
@@ -64,13 +62,7 @@ private[momentjs] final class MomentJSInstance extends IsDateTime[Date] {
       case Hour       => dateTime.hour()
       case DayOfMonth => dateTime.date()
       case Month      => dateTime.month() + 1
-      case DayOfWeek  =>
-        val dayOfWeek = {
-          val idx = dateTime.day() - 1
-          if (idx < 0) DaysInWeek + idx
-          else idx
-        }
-        dayOfWeek
+      case DayOfWeek  => dateTime.day()
     })
 
   /**
@@ -100,9 +92,7 @@ private[momentjs] final class MomentJSInstance extends IsDateTime[Date] {
         case Hour       => setter(_.hour(value.toDouble))
         case DayOfMonth => setter(_.date(value.toDouble))
         case Month      => setter(_.month((value - 1).toDouble))
-        case DayOfWeek  =>
-          val dayToSet = (value % DaysInWeek) + 1
-          setter(_.day(dayToSet.toDouble))
+        case DayOfWeek  => setter(_.day(value.toDouble))
       }
 
     def assignmentSucceeded(date: Date) =

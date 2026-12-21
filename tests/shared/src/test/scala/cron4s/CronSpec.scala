@@ -96,7 +96,7 @@ object CronSpec extends TableDrivenPropertyChecks {
     "0 0,5,10,15,20,25,30,35,40,45,50,55 * * * *",
     "0 1 2-4 * 4,5,6 */3",
     "1 5 4 * * mon-2,sun",
-    "0 0 * ? * MON-WED,FRI-SUN"
+    "0 0 * ? * MON-WED,FRI-SAT"
   )
 }
 
@@ -134,7 +134,7 @@ trait CronSpec extends Matchers { this: AnyFlatSpec =>
   }
 
   it should "parse complexe day express" in {
-    val value1 = cron("0 0 * ? * MON-WED,FRI-SUN")
+    val value1 = cron("0 0 * ? * MON-WED,FRI-SAT")
     value1 shouldBe Right(
       CronExpr(
         ConstNode[Second](0),
@@ -143,8 +143,8 @@ trait CronSpec extends Matchers { this: AnyFlatSpec =>
         AnyNode[DayOfMonth],
         EachNode[Month],
         SeveralNode(
-          BetweenNode[DayOfWeek](ConstNode(0), ConstNode(2)),
-          BetweenNode[DayOfWeek](ConstNode(4), ConstNode(6))
+          BetweenNode[DayOfWeek](ConstNode(1), ConstNode(3)),
+          BetweenNode[DayOfWeek](ConstNode(5), ConstNode(6))
         )
       )
     )

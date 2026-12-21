@@ -70,6 +70,6 @@ private[cron4s] class CronImpl(parser: Parser = Dialect.Default) {
       case Right(expr) => expr
     }
 
-  def withDialect(parser: Parser): CronImpl =
+  def withParser(parser: Parser): CronImpl =
     CronImpl(parser)
 }
