@@ -404,6 +404,26 @@ ThisBuild / mimaBinaryIssueFilters ++= Seq.concat(
     ),
     ProblemFilters.exclude[IncompatibleMethTypeProblem](
       "cron4s.Cron.withParser(cron4s.parser.Parser)cron4s.CronImpl"
+    ),
+
+    // Scala 3 migration: implicit vals became anonymous givens, dropping the old member names
+    ProblemFilters.exclude[DirectMissingMethodProblem](
+      "cron4s.circe.package.cronExprEncoder()io.circe.Encoder"
+    ),
+    ProblemFilters.exclude[DirectMissingMethodProblem](
+      "cron4s.circe.package.cronExprDecoder()io.circe.Decoder"
+    ),
+    ProblemFilters.exclude[DirectMissingMethodProblem](
+      "cron4s.decline.package.cronExprArgument()com.monovore.decline.Argument"
+    ),
+    ProblemFilters.exclude[DirectMissingMethodProblem](
+      "cron4s.doobie.package.cronExprMeta()doobie.util.meta.Meta"
+    ),
+    ProblemFilters.exclude[DirectMissingMethodProblem](
+      "cron4s.doobie.package.cronExprWrite()doobie.util.Write"
+    ),
+    ProblemFilters.exclude[DirectMissingMethodProblem](
+      "cron4s.doobie.package.cronExprRead()doobie.util.Read"
     )
   )
 )

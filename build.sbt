@@ -1,6 +1,12 @@
 import com.typesafe.tools.mima.core._
 import com.typesafe.tools.mima.plugin.MimaPlugin.mimaDefaultSettings
 import microsites._
+import sbt.librarymanagement.DependencyResolution
+import sbt.librarymanagement.DependencyResolutionInterface
+import sbt.librarymanagement.ModuleDescriptor
+import sbt.librarymanagement.ModuleDescriptorConfiguration
+import sbt.librarymanagement.UnresolvedWarningConfiguration
+import sbt.librarymanagement.UpdateConfiguration
 import sbtcrossproject.CrossPlugin.autoImport.{crossProject, CrossType}
 
 import scala.xml.transform.{RewriteRule, RuleTransformer}
@@ -131,7 +137,24 @@ def mimaSettings(module: String): Seq[Setting[?]] =
   Seq(
     mimaPreviousArtifacts := previousStableVersion.value
       .map(organization.value %% s"cron4s-$module" % _)
-      .toSet
+      .toSet,
+    // The 0.8.2 POMs of some modules depend on cron4s-parserc_3:0.8.2, which was never
+    // published. MiMa only needs the previous artifact's own jar, so tolerate the gap.
+    mimaDependencyResolution := {
+      val resolution = dependencyResolution.value
+      val lenient    = new DependencyResolutionInterface {
+        override def moduleDescriptor(config: ModuleDescriptorConfiguration): ModuleDescriptor =
+          resolution.moduleDescriptor(config)
+        override def update(
+            module: ModuleDescriptor,
+            config: UpdateConfiguration,
+            unresolved: UnresolvedWarningConfiguration,
+            log: sbt.util.Logger
+        ) =
+          resolution.update(module, config.withMissingOk(true), unresolved, log)
+      }
+      DependencyResolution(lenient)
+    }
   )
 
 lazy val docsMappingsAPIDir =
