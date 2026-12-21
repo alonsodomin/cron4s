@@ -25,7 +25,7 @@ object Dependencies {
     val jodaTime    = "2.10.10"
     val jodaConvert = "3.0.1"
 
-    val momentjs      = "0.10.5"
+    val momentjs      = "0.10.11"
     val momenttz      = "0.5.31"
     val scalaJavaTime = "2.11.0"
     val scalacCompat  = "0.1.5"
