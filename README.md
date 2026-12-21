@@ -2,15 +2,10 @@
 
 [![Build Status](https://github.com/alonsodomin/cron4s/actions/workflows/ci.yml/badge.svg)](https://github.com/alonsodomin/cron4s/actions)
 [![License](http://img.shields.io/:license-Apache%202-blue.svg)](http://www.apache.org/licenses/LICENSE-2.0.txt)
-
-[![cron4s-core Scala version support](https://index.scala-lang.org/alonsodomin/cron4s/cron4s-core/latest-by-scala-version.svg?platform=jvm)](https://index.scala-lang.org/alonsodomin/cron4s/cron4s-core)
-
-[![cron4s-core Scala version support](https://index.scala-lang.org/alonsodomin/cron4s/cron4s-core/latest-by-scala-version.svg?platform=sjs1)](https://index.scala-lang.org/alonsodomin/cron4s/cron4s-core)
-
-[![cron4s-core Scala version support](https://index.scala-lang.org/alonsodomin/cron4s/cron4s-core/latest-by-scala-version.svg?platform=native0.5)](https://index.scala-lang.org/alonsodomin/cron4s/cron4s-core)
-
 [![Scala.js](https://www.scala-js.org/assets/badges/scalajs-1.23.0.svg)](https://www.scala-js.org)
 [![codecov](https://codecov.io/gh/alonsodomin/cron4s/branch/master/graph/badge.svg)](https://codecov.io/gh/alonsodomin/cron4s)
+
+[![cron4s-core Scala version support](https://index.scala-lang.org/alonsodomin/cron4s/cron4s-core/latest.svg)](https://index.scala-lang.org/alonsodomin/cron4s/cron4s-core)
 
 Idiomatic Cron expression parsing in Scala, Scala.js and Scala Native.
 
