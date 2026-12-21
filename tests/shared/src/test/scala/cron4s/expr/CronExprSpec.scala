@@ -17,7 +17,7 @@
 package cron4s.expr
 
 import cats.syntax.show.*
-import cron4s.*
+import cron4s.{*, given}
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
 

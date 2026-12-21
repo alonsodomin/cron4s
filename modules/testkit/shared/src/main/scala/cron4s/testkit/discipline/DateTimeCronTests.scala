@@ -31,7 +31,7 @@ import org.typelevel.discipline.Laws
 trait DateTimeCronTests[E, DateTime] extends Laws:
   def laws: DateTimeCronLaws[E, DateTime]
 
-  def dateTimeCron(implicit
+  def dateTimeCron(using
       arbE: Arbitrary[E],
       arbDateTime: Arbitrary[DateTime],
       dateTimeEq: Eq[DateTime]
@@ -47,7 +47,7 @@ trait DateTimeCronTests[E, DateTime] extends Laws:
     )
 
 object DateTimeCronTests:
-  def apply[E, DateTime](implicit
+  def apply[E, DateTime](using
       dtEv: IsDateTime[DateTime],
       cron: DateTimeCron[E]
   ): DateTimeCronTests[E, DateTime] =

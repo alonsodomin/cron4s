@@ -20,13 +20,13 @@ import _root_.doobie.{Meta, Read, Write}
 import _root_.doobie.util.invariant.SecondaryValidationFailed
 
 package object doobie:
-  implicit val cronExprMeta: Meta[CronExpr] =
+  given Meta[CronExpr] =
     Meta[String].imap(parseOrException)(_.toString)
 
-  implicit val cronExprWrite: Write[CronExpr] =
+  given Write[CronExpr] =
     Write[String].contramap(_.toString)
 
-  implicit val cronExprRead: Read[CronExpr] =
+  given Read[CronExpr] =
     Read[String].map(parseOrException)
 
   private def parseOrException(str: String): CronExpr =

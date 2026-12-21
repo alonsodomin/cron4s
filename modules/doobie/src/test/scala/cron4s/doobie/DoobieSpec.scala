@@ -28,7 +28,7 @@ import _root_.doobie.implicits.*
 import _root_.doobie.util.invariant.SecondaryValidationFailed
 
 class DoobieSpec extends AnyFlatSpec with Matchers:
-  implicit val contextShift: ContextShift[IO] =
+  given contextShift: ContextShift[IO] =
     IO.contextShift(ExecutionContext.global)
 
   val xa = Transactor.fromDriverManager[IO](

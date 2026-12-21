@@ -25,9 +25,9 @@ import cron4s.base.{Enumerated, Predicate}
 trait FieldExpr[E[_ <: CronField], F <: CronField] extends Enumerated[E[F]]:
   def matches(e: E[F]): Predicate[Int]
 
-  def implies[EE[_ <: CronField]](e: E[F])(ee: EE[F])(implicit EE: FieldExpr[EE, F]): Boolean
+  def implies[EE[_ <: CronField]](e: E[F])(ee: EE[F])(using EE: FieldExpr[EE, F]): Boolean
 
-  final def impliedBy[EE[_ <: CronField]](e: E[F])(ee: EE[F])(implicit
+  final def impliedBy[EE[_ <: CronField]](e: E[F])(ee: EE[F])(using
       EE: FieldExpr[EE, F]
   ): Boolean =
     EE.implies(ee)(e)(using this)
@@ -35,6 +35,6 @@ trait FieldExpr[E[_ <: CronField], F <: CronField] extends Enumerated[E[F]]:
   def unit(e: E[F]): CronUnit[F]
 
 object FieldExpr:
-  @inline def apply[E[_ <: CronField], F <: CronField](implicit
+  @inline def apply[E[_ <: CronField], F <: CronField](using
       ev: FieldExpr[E, F]
   ): FieldExpr[E, F] = ev

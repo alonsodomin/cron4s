@@ -33,7 +33,7 @@ import org.typelevel.discipline.Laws
 trait DateTimeNodeTests[E[_ <: CronField], F <: CronField, DateTime] extends Laws:
   def laws: DateTimeNodeLaws[E, F, DateTime]
 
-  def dateTime(implicit
+  def dateTime(using
       arbNode: Arbitrary[E[F]],
       arbDateTime: Arbitrary[DateTime],
       dateTimeEq: Eq[DateTime]
@@ -47,7 +47,7 @@ trait DateTimeNodeTests[E[_ <: CronField], F <: CronField, DateTime] extends Law
     )
 
 object DateTimeNodeTests:
-  def apply[E[_ <: CronField], F <: CronField, DateTime](implicit
+  def apply[E[_ <: CronField], F <: CronField, DateTime](using
       dtEv: IsDateTime[DateTime],
       expr: FieldExpr[E, F]
   ): DateTimeNodeTests[E, F, DateTime] =

@@ -25,7 +25,7 @@ import cron4s.CronField
   * Created by alonsodomin on 14/01/2017.
   */
 trait DateTimeCron[T]:
-  protected def matches[DateTime](expr: T, dt: IsDateTime[DateTime])(implicit
+  protected def matches[DateTime](expr: T, dt: IsDateTime[DateTime])(using
       M: MonoidK[Predicate]
   ): Predicate[DateTime]
 
@@ -52,19 +52,19 @@ trait DateTimeCron[T]:
 
   def supportedFields: List[CronField]
 
-  def field[F <: CronField](expr: T)(implicit selector: FieldSelector[T, F]): selector.Out[F] =
+  def field[F <: CronField](expr: T)(using selector: FieldSelector[T, F]): selector.Out[F] =
     selector.selectFrom(expr)
 end DateTimeCron
 
 object DateTimeCron:
-  @inline def apply[T](implicit ev: DateTimeCron[T]): DateTimeCron[T] = ev
+  @inline def apply[T](using ev: DateTimeCron[T]): DateTimeCron[T] = ev
 
-  implicit val fullCronInstance: DateTimeCron[CronExpr]     = new FullCron
-  implicit val timeCronInstance: DateTimeCron[TimeCronExpr] = new TimeCron
-  implicit val dateCronInstance: DateTimeCron[DateCronExpr] = new DateCron
+  given DateTimeCron[CronExpr]     = new FullCron
+  given DateTimeCron[TimeCronExpr] = new TimeCron
+  given DateTimeCron[DateCronExpr] = new DateCron
 
 private[datetime] final class FullCron extends DateTimeCron[CronExpr]:
-  protected def matches[DateTime](expr: CronExpr, dt: IsDateTime[DateTime])(implicit
+  protected def matches[DateTime](expr: CronExpr, dt: IsDateTime[DateTime])(using
       M: MonoidK[Predicate]
   ): Predicate[DateTime] =
     val reducer = new PredicateReducer[DateTime](dt)
@@ -84,7 +84,7 @@ private[datetime] final class FullCron extends DateTimeCron[CronExpr]:
   val supportedFields: List[CronField] = CronField.All
 
 private[datetime] final class TimeCron extends DateTimeCron[TimeCronExpr]:
-  protected def matches[DateTime](expr: TimeCronExpr, dt: IsDateTime[DateTime])(implicit
+  protected def matches[DateTime](expr: TimeCronExpr, dt: IsDateTime[DateTime])(using
       M: MonoidK[Predicate]
   ): Predicate[DateTime] =
     val reducer = new PredicateReducer[DateTime](dt)
@@ -105,7 +105,7 @@ private[datetime] final class TimeCron extends DateTimeCron[TimeCronExpr]:
     List(CronField.Second, CronField.Minute, CronField.Hour)
 
 private[datetime] final class DateCron extends DateTimeCron[DateCronExpr]:
-  protected def matches[DateTime](expr: DateCronExpr, dt: IsDateTime[DateTime])(implicit
+  protected def matches[DateTime](expr: DateCronExpr, dt: IsDateTime[DateTime])(using
       M: MonoidK[Predicate]
   ): Predicate[DateTime] =
     val reducer = new PredicateReducer[DateTime](dt)

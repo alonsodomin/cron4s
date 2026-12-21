@@ -25,7 +25,7 @@ import org.scalacheck.*
 class EachNodeValidatorSpec extends Cron4sPropSpec with ValidatorPropSpec with ArbitraryEachNode:
   import CronField.*
 
-  private def check[F <: CronField](implicit
+  private def check[F <: CronField](using
       unit: CronUnit[F],
       arbNode: Arbitrary[EachNode[F]]
   ): Unit =

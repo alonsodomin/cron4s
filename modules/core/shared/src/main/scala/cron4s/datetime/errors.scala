@@ -21,7 +21,7 @@ import cron4s.CronField
 
 sealed abstract class DateTimeError(msg: String) extends Exception(msg)
 object DateTimeError:
-  implicit val dateTimeErrorEq: Eq[DateTimeError] = Eq.fromUniversalEquals
+  given Eq[DateTimeError] = Eq.fromUniversalEquals
 
 final case class UnsupportedField(field: CronField)
     extends DateTimeError(s"Field $field is not supported")

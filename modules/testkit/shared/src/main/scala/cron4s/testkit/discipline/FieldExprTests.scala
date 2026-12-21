@@ -30,7 +30,7 @@ import org.scalacheck.Prop.*
 trait FieldExprTests[E[_ <: CronField], F <: CronField] extends EnumeratedTests[E[F]]:
   def laws: FieldExprLaws[E, F]
 
-  def expr[EE[_ <: CronField]](implicit
+  def expr[EE[_ <: CronField]](using
       arbEF: Arbitrary[E[F]],
       arbEEF: Arbitrary[EE[F]],
       arbFrom: Arbitrary[Int],
@@ -45,6 +45,6 @@ trait FieldExprTests[E[_ <: CronField], F <: CronField] extends EnumeratedTests[
     )
 
 object FieldExprTests:
-  def apply[E[_ <: CronField], F <: CronField](implicit ev: FieldExpr[E, F]): FieldExprTests[E, F] =
+  def apply[E[_ <: CronField], F <: CronField](using ev: FieldExpr[E, F]): FieldExprTests[E, F] =
     new FieldExprTests[E, F]:
       val laws = FieldExprLaws[E, F]

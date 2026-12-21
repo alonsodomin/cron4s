@@ -26,10 +26,10 @@ import cron4s.CronField
 /**
   * Created by domingueza on 29/07/2016.
   */
-private[datetime] final class PredicateReducer[DateTime](DT: IsDateTime[DateTime])(implicit
+private[datetime] final class PredicateReducer[DateTime](DT: IsDateTime[DateTime])(using
     M: MonoidK[Predicate]
 ):
-  private def predicateFor[N[_ <: CronField], F <: CronField](field: F, node: N[F])(implicit
+  private def predicateFor[N[_ <: CronField], F <: CronField](field: F, node: N[F])(using
       expr: FieldExpr[N, F]
   ): Predicate[DateTime] =
     Predicate { dt =>

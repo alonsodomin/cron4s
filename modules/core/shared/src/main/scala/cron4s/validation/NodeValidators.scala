@@ -29,7 +29,7 @@ sealed trait NodeValidator[A]:
   def validate(node: A): List[InvalidField]
 
 object NodeValidator extends NodeValidatorInstances:
-  @inline def apply[A](implicit validator: NodeValidator[A]): NodeValidator[A] =
+  @inline def apply[A](using validator: NodeValidator[A]): NodeValidator[A] =
     validator
 
   def alwaysValid[A]: NodeValidator[A] =
@@ -37,13 +37,13 @@ object NodeValidator extends NodeValidatorInstances:
       def validate(node: A): List[InvalidField] = List.empty
 
 private[validation] trait NodeValidatorInstances extends LowPriorityNodeValidatorInstances:
-  implicit def eachValidator[F <: CronField]: NodeValidator[EachNode[F]] =
+  given [F <: CronField]: NodeValidator[EachNode[F]] =
     NodeValidator.alwaysValid[EachNode[F]]
 
-  implicit def anyValidator[F <: CronField]: NodeValidator[AnyNode[F]] =
+  given [F <: CronField]: NodeValidator[AnyNode[F]] =
     NodeValidator.alwaysValid[AnyNode[F]]
 
-  implicit def constValidator[F <: CronField](implicit
+  given [F <: CronField](using
       ev: Enumerated[CronUnit[F]]
   ): NodeValidator[ConstNode[F]] =
     new NodeValidator[ConstNode[F]]:
@@ -60,7 +60,7 @@ private[validation] trait NodeValidatorInstances extends LowPriorityNodeValidato
           )
         else List.empty
 
-  implicit def betweenValidator[F <: CronField](implicit
+  given [F <: CronField](using
       ev: Enumerated[CronUnit[F]]
   ): NodeValidator[BetweenNode[F]] =
     new NodeValidator[BetweenNode[F]]:
@@ -80,7 +80,7 @@ private[validation] trait NodeValidatorInstances extends LowPriorityNodeValidato
           error :: baseErrors
         else baseErrors
 
-  implicit def severalValidator[F <: CronField](implicit
+  given severalValidator[F <: CronField](using
       ev: Enumerated[CronUnit[F]]
   ): NodeValidator[SeveralNode[F]] =
     new NodeValidator[SeveralNode[F]]:
@@ -120,7 +120,7 @@ private[validation] trait NodeValidatorInstances extends LowPriorityNodeValidato
         }
         validation.map(_.flatten).runEmptyA.value
 
-  implicit def everyValidator[F <: CronField](implicit
+  given [F <: CronField](using
       ev: Enumerated[CronUnit[F]]
   ): NodeValidator[EveryNode[F]] =
     new NodeValidator[EveryNode[F]]:
@@ -129,28 +129,28 @@ private[validation] trait NodeValidatorInstances extends LowPriorityNodeValidato
 end NodeValidatorInstances
 
 private[validation] trait LowPriorityNodeValidatorInstances:
-  implicit def enumerableNodeValidator[F <: CronField](implicit
+  given [F <: CronField](using
       ev: Enumerated[CronUnit[F]]
   ): NodeValidator[EnumerableNode[F]] =
     new NodeValidator[EnumerableNode[F]]:
       def validate(node: EnumerableNode[F]): List[InvalidField] =
         _root_.cron4s.validation.ops.validate(node.raw)
 
-  implicit def divisibleNodeValidator[F <: CronField](implicit
+  given [F <: CronField](using
       ev: Enumerated[CronUnit[F]]
   ): NodeValidator[DivisibleNode[F]] =
     new NodeValidator[DivisibleNode[F]]:
       def validate(node: DivisibleNode[F]): List[InvalidField] =
         _root_.cron4s.validation.ops.validate(node.raw)
 
-  implicit def fieldNodeValidator[F <: CronField](implicit
+  given [F <: CronField](using
       ev: Enumerated[CronUnit[F]]
   ): NodeValidator[FieldNode[F]] =
     new NodeValidator[FieldNode[F]]:
       def validate(node: FieldNode[F]): List[InvalidField] =
         _root_.cron4s.validation.ops.validate(node.raw)
 
-  implicit def fieldNodeWithAnyValidator[F <: CronField](implicit
+  given [F <: CronField](using
       ev: Enumerated[CronUnit[F]]
   ): NodeValidator[FieldNodeWithAny[F]] =
     new NodeValidator[FieldNodeWithAny[F]]:

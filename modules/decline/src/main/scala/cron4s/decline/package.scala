@@ -21,7 +21,7 @@ import cats.implicits.*
 import com.monovore.decline.Argument
 
 package object decline:
-  implicit val cronExprArgument: Argument[CronExpr] = new Argument[CronExpr]:
+  given Argument[CronExpr] = new Argument[CronExpr]:
     def defaultMetavar: String = "cron-expr"
 
     def read(str: String): ValidatedNel[String, CronExpr] =

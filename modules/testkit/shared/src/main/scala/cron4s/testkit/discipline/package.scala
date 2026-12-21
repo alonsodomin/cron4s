@@ -25,5 +25,5 @@ import org.scalacheck.{Arbitrary, Gen}
 package object discipline:
   private[cron4s] val directionGen: Gen[Direction] =
     Gen.oneOf(Direction.Forward, Direction.Backwards)
-  private[cron4s] implicit lazy val arbitraryDirection: Arbitrary[Direction] =
+  private[cron4s] given Arbitrary[Direction] =
     Arbitrary(directionGen)

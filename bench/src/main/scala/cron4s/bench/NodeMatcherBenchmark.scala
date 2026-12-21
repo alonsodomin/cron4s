@@ -16,7 +16,7 @@
 
 package cron4s.bench
 
-import cron4s.*
+import cron4s.{*, given}
 import cron4s.expr.*
 import org.openjdk.jmh.annotations.*
 

@@ -24,13 +24,13 @@ import org.scalacheck.Arbitrary
   * Created by alonsodomin on 28/08/2016.
   */
 trait ArbitraryEveryNode extends NodeGenerators:
-  implicit lazy val arbitraryEverySecond: Arbitrary[EveryNode[Second]] = Arbitrary(everyGen[Second])
-  implicit lazy val arbitraryEveryMinute: Arbitrary[EveryNode[Minute]] = Arbitrary(everyGen[Minute])
-  implicit lazy val arbitraryEveryHour: Arbitrary[EveryNode[Hour]]     = Arbitrary(everyGen[Hour])
-  implicit lazy val arbitraryEveryDayOfMonth: Arbitrary[EveryNode[DayOfMonth]] = Arbitrary(
+  given arbitraryEverySecond: Arbitrary[EveryNode[Second]]         = Arbitrary(everyGen[Second])
+  given arbitraryEveryMinute: Arbitrary[EveryNode[Minute]]         = Arbitrary(everyGen[Minute])
+  given arbitraryEveryHour: Arbitrary[EveryNode[Hour]]             = Arbitrary(everyGen[Hour])
+  given arbitraryEveryDayOfMonth: Arbitrary[EveryNode[DayOfMonth]] = Arbitrary(
     everyGen[DayOfMonth]
   )
-  implicit lazy val arbitraryEveryMonth: Arbitrary[EveryNode[Month]] = Arbitrary(everyGen[Month])
-  implicit lazy val arbitraryEveryDayOfWeek: Arbitrary[EveryNode[DayOfWeek]] = Arbitrary(
+  given arbitraryEveryMonth: Arbitrary[EveryNode[Month]]         = Arbitrary(everyGen[Month])
+  given arbitraryEveryDayOfWeek: Arbitrary[EveryNode[DayOfWeek]] = Arbitrary(
     everyGen[DayOfWeek]
   )

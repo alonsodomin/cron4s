@@ -16,7 +16,7 @@
 
 package cron4s.datetime
 
-import cron4s.lib.javatime.*
+import cron4s.lib.javatime.{*, given}
 import cron4s.testkit.DateTimeCronTestKit
 
 import java.time.LocalDateTime

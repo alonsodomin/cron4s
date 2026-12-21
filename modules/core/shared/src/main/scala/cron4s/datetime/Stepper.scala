@@ -20,6 +20,7 @@ import cats.syntax.either.*
 import cron4s.*
 import cron4s.base.{Direction, Step}
 import cron4s.expr.*
+import cron4s.given
 
 import scala.annotation.tailrec
 
@@ -29,7 +30,7 @@ private[datetime] final class Stepper[DateTime](DT: IsDateTime[DateTime]):
 
   private val identityReset: ResetPrevFn = Some(_)
 
-  private def stepNode[N[_ <: CronField], F <: CronField](stepState: StepST, node: N[F])(implicit
+  private def stepNode[N[_ <: CronField], F <: CronField](stepState: StepST, node: N[F])(using
       expr: FieldExpr[N, F]
   ): StepST =
     def attemptSet(

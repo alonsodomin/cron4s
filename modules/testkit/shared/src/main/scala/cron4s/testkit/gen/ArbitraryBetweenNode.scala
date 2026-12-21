@@ -24,19 +24,19 @@ import org.scalacheck.Arbitrary
   * Created by alonsodomin on 28/08/2016.
   */
 trait ArbitraryBetweenNode extends NodeGenerators:
-  implicit lazy val arbitraryBetweenSecond: Arbitrary[BetweenNode[Second]] = Arbitrary(
+  given arbitraryBetweenSecond: Arbitrary[BetweenNode[Second]] = Arbitrary(
     betweenGen[Second]
   )
-  implicit lazy val arbitraryBetweenMinute: Arbitrary[BetweenNode[Minute]] = Arbitrary(
+  given arbitraryBetweenMinute: Arbitrary[BetweenNode[Minute]] = Arbitrary(
     betweenGen[Minute]
   )
-  implicit lazy val arbitraryBetweenHour: Arbitrary[BetweenNode[Hour]] = Arbitrary(betweenGen[Hour])
-  implicit lazy val arbitraryBetweenDayOfMonth: Arbitrary[BetweenNode[DayOfMonth]] = Arbitrary(
+  given arbitraryBetweenHour: Arbitrary[BetweenNode[Hour]]             = Arbitrary(betweenGen[Hour])
+  given arbitraryBetweenDayOfMonth: Arbitrary[BetweenNode[DayOfMonth]] = Arbitrary(
     betweenGen[DayOfMonth]
   )
-  implicit lazy val arbitraryBetweenMonth: Arbitrary[BetweenNode[Month]] = Arbitrary(
+  given arbitraryBetweenMonth: Arbitrary[BetweenNode[Month]] = Arbitrary(
     betweenGen[Month]
   )
-  implicit lazy val arbitraryBetweenDayOfWeek: Arbitrary[BetweenNode[DayOfWeek]] = Arbitrary(
+  given arbitraryBetweenDayOfWeek: Arbitrary[BetweenNode[DayOfWeek]] = Arbitrary(
     betweenGen[DayOfWeek]
   )

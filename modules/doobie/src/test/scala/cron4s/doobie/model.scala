@@ -21,13 +21,13 @@ import _root_.doobie.{Meta, Read, Write}
 
 final case class MeetingId(value: Long) extends AnyVal
 object MeetingId:
-  implicit val meetingIdRead: Read[MeetingId] =
+  given Read[MeetingId] =
     Read[Long].map(MeetingId(_))
 
-  implicit val meetingIdWrite: Write[MeetingId] =
+  given Write[MeetingId] =
     Write[Long].contramap(_.value)
 
-  implicit val meetingIdMeta: Meta[MeetingId] =
+  given Meta[MeetingId] =
     Meta[Long].imap(MeetingId(_))(_.value)
 
 final case class Meeting(subject: String, description: String, frequency: CronExpr)

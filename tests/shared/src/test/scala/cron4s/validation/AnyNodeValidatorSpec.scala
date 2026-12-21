@@ -28,7 +28,7 @@ import org.scalacheck.Arbitrary
 class AnyNodeValidatorSpec extends Cron4sPropSpec with ValidatorPropSpec with ArbitratyAnyNode:
   import CronField.*
 
-  private def check[F <: CronField](implicit
+  private def check[F <: CronField](using
       unit: CronUnit[F],
       arbNode: Arbitrary[AnyNode[F]]
   ): Unit =

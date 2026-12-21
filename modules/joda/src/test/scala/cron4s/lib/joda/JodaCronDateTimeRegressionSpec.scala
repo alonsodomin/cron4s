@@ -16,7 +16,7 @@
 
 package cron4s.lib.joda
 
-import cron4s.*
+import cron4s.{*, given}
 import org.joda.time.{LocalDateTime, Seconds}
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers

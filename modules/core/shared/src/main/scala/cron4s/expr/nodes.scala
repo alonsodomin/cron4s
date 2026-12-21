@@ -23,7 +23,7 @@ import cats.syntax.eq.*
 import cats.syntax.show.*
 import cron4s.{CronField, CronUnit}
 import cron4s.base.*
-import cron4s.syntax.field.*
+import cron4s.syntax.field.given
 import cron4s.syntax.predicate.*
 
 import scala.collection.immutable.LazyList
@@ -55,19 +55,19 @@ final class EachNode[F <: CronField] private (val unit: CronUnit[F]) extends Nod
   override val toString = "*"
 
 object EachNode:
-  @inline def apply[F <: CronField](implicit unit: CronUnit[F]): EachNode[F] =
+  @inline def apply[F <: CronField](using unit: CronUnit[F]): EachNode[F] =
     new EachNode(unit)
 
-  implicit def eachNodeEq[F <: CronField]: Eq[EachNode[F]] = Eq.allEqual
+  given [F <: CronField]: Eq[EachNode[F]] = Eq.allEqual
 
-  implicit def eachNodeShow[F <: CronField]: Show[EachNode[F]] =
+  given [F <: CronField]: Show[EachNode[F]] =
     Show.fromToString[EachNode[F]]
 
-  implicit def eachNodeInstance[F <: CronField]: FieldExpr[EachNode, F] =
+  given [F <: CronField]: FieldExpr[EachNode, F] =
     new FieldExpr[EachNode, F]:
       def unit(node: EachNode[F]): CronUnit[F] = node.unit
 
-      def implies[EE[_ <: CronField]](node: EachNode[F])(ee: EE[F])(implicit
+      def implies[EE[_ <: CronField]](node: EachNode[F])(ee: EE[F])(using
           EE: FieldExpr[EE, F]
       ): Boolean = true
 
@@ -91,19 +91,19 @@ final class AnyNode[F <: CronField] private (val unit: CronUnit[F]) extends Node
   override def toString: String = "?"
 
 object AnyNode:
-  @inline def apply[F <: CronField](implicit unit: CronUnit[F]): AnyNode[F] =
+  @inline def apply[F <: CronField](using unit: CronUnit[F]): AnyNode[F] =
     new AnyNode(unit)
 
-  implicit def anyNodeEq[F <: CronField]: Eq[AnyNode[F]] = Eq.allEqual
+  given [F <: CronField]: Eq[AnyNode[F]] = Eq.allEqual
 
-  implicit def anyNodeShow[F <: CronField]: Show[AnyNode[F]] =
+  given [F <: CronField]: Show[AnyNode[F]] =
     Show.fromToString[AnyNode[F]]
 
-  implicit def anyNodeInstance[F <: CronField]: FieldExpr[AnyNode, F] =
+  given [F <: CronField]: FieldExpr[AnyNode, F] =
     new FieldExpr[AnyNode, F]:
       def unit(node: AnyNode[F]): CronUnit[F] = node.unit
 
-      def implies[EE[_ <: CronField]](node: AnyNode[F])(ee: EE[F])(implicit
+      def implies[EE[_ <: CronField]](node: AnyNode[F])(ee: EE[F])(using
           EE: FieldExpr[EE, F]
       ): Boolean = true
 
@@ -135,16 +135,16 @@ object ConstNode:
   @inline def apply[F <: CronField](
       value: Int,
       textValue: Option[String] = None
-  )(implicit unit: CronUnit[F]): ConstNode[F] =
+  )(using unit: CronUnit[F]): ConstNode[F] =
     new ConstNode(value, textValue, unit)
 
-  implicit def constNodeEq[F <: CronField]: Eq[ConstNode[F]] =
+  given [F <: CronField]: Eq[ConstNode[F]] =
     Eq.fromUniversalEquals
 
-  implicit def constNodeShow[F <: CronField]: Show[ConstNode[F]] =
+  given [F <: CronField]: Show[ConstNode[F]] =
     Show.fromToString[ConstNode[F]]
 
-  implicit def constNodeInstance[F <: CronField]: FieldExpr[ConstNode, F] =
+  given [F <: CronField]: FieldExpr[ConstNode, F] =
     new FieldExpr[ConstNode, F]:
       def unit(node: ConstNode[F]): CronUnit[F] = node.unit
 
@@ -152,7 +152,7 @@ object ConstNode:
 
       def implies[EE[_ <: CronField]](
           node: ConstNode[F]
-      )(ee: EE[F])(implicit EE: FieldExpr[EE, F]): Boolean =
+      )(ee: EE[F])(using EE: FieldExpr[EE, F]): Boolean =
         val range = ee.range
         (range.size == 1) && range.contains(node.value)
 
@@ -182,18 +182,18 @@ final class BetweenNode[F <: CronField] private (
     s"${begin.show}-${end.show}"
 
 object BetweenNode:
-  @inline def apply[F <: CronField](begin: ConstNode[F], end: ConstNode[F])(implicit
+  @inline def apply[F <: CronField](begin: ConstNode[F], end: ConstNode[F])(using
       unit: CronUnit[F]
   ): BetweenNode[F] =
     new BetweenNode(begin, end, unit)
 
-  implicit def betweenNodeEq[F <: CronField]: Eq[BetweenNode[F]] =
+  given [F <: CronField]: Eq[BetweenNode[F]] =
     Eq.fromUniversalEquals
 
-  implicit def betweenNodeShow[F <: CronField]: Show[BetweenNode[F]] =
+  given [F <: CronField]: Show[BetweenNode[F]] =
     Show.fromToString[BetweenNode[F]]
 
-  implicit def betweenNodeInstance[F <: CronField]: FieldExpr[BetweenNode, F] =
+  given [F <: CronField]: FieldExpr[BetweenNode, F] =
     new FieldExpr[BetweenNode, F]:
       def unit(node: BetweenNode[F]): CronUnit[F] = node.unit
 
@@ -205,7 +205,7 @@ object BetweenNode:
 
       def implies[EE[_ <: CronField]](
           node: BetweenNode[F]
-      )(ee: EE[F])(implicit EE: FieldExpr[EE, F]): Boolean =
+      )(ee: EE[F])(using EE: FieldExpr[EE, F]): Boolean =
         (min(node) <= ee.min) && (max(node) >= ee.max)
 
       def range(node: BetweenNode[F]): IndexedSeq[Int] = node.range
@@ -236,10 +236,10 @@ object SeveralNode:
       first: EnumerableNode[F],
       second: EnumerableNode[F],
       tail: EnumerableNode[F]*
-  )(implicit unit: CronUnit[F]): SeveralNode[F] =
+  )(using unit: CronUnit[F]): SeveralNode[F] =
     new SeveralNode(first, NonEmptyList.of(second, tail*), unit)
 
-  def fromSeq[F <: CronField](xs: Seq[EnumerableNode[F]])(implicit
+  def fromSeq[F <: CronField](xs: Seq[EnumerableNode[F]])(using
       unit: CronUnit[F]
   ): Option[SeveralNode[F]] =
     def splitSeq(
@@ -252,13 +252,13 @@ object SeveralNode:
       case (first, second, tail) => SeveralNode(first, second, tail*)
     }
 
-  implicit def severalNodeEq[F <: CronField]: Eq[SeveralNode[F]] =
+  given [F <: CronField]: Eq[SeveralNode[F]] =
     Eq.fromUniversalEquals
 
-  implicit def severalNodeShow[F <: CronField]: Show[SeveralNode[F]] =
+  given [F <: CronField]: Show[SeveralNode[F]] =
     Show.fromToString[SeveralNode[F]]
 
-  implicit def severalNodeInstance[F <: CronField](implicit
+  given [F <: CronField](using
       elemExpr: FieldExpr[EnumerableNode, F]
   ): FieldExpr[SeveralNode, F] =
     new FieldExpr[SeveralNode, F]:
@@ -269,7 +269,7 @@ object SeveralNode:
 
       def implies[EE[_ <: CronField]](
           node: SeveralNode[F]
-      )(ee: EE[F])(implicit EE: FieldExpr[EE, F]): Boolean =
+      )(ee: EE[F])(using EE: FieldExpr[EE, F]): Boolean =
         range(node).containsSlice(ee.range)
 
       def range(node: SeveralNode[F]): IndexedSeq[Int] = node.range
@@ -304,18 +304,18 @@ final class EveryNode[F <: CronField] private (
     s"${base.show}/$freq"
 
 object EveryNode:
-  @inline def apply[F <: CronField](base: DivisibleNode[F], freq: Int)(implicit
+  @inline def apply[F <: CronField](base: DivisibleNode[F], freq: Int)(using
       unit: CronUnit[F]
   ): EveryNode[F] =
     new EveryNode(base, freq, unit)
 
-  implicit def everyNodeEq[F <: CronField]: Eq[EveryNode[F]] =
+  given [F <: CronField]: Eq[EveryNode[F]] =
     Eq.fromUniversalEquals
 
-  implicit def everyNodeShow[F <: CronField]: Show[EveryNode[F]] =
+  given [F <: CronField]: Show[EveryNode[F]] =
     Show.fromToString[EveryNode[F]]
 
-  implicit def everyNodeInstance[F <: CronField]: FieldExpr[EveryNode, F] =
+  given [F <: CronField]: FieldExpr[EveryNode, F] =
     new FieldExpr[EveryNode, F]:
       def unit(node: EveryNode[F]): CronUnit[F] = node.unit
 
@@ -324,7 +324,7 @@ object EveryNode:
 
       def implies[EE[_ <: CronField]](
           node: EveryNode[F]
-      )(ee: EE[F])(implicit EE: FieldExpr[EE, F]): Boolean =
+      )(ee: EE[F])(using EE: FieldExpr[EE, F]): Boolean =
         range(node).containsSlice(ee.range)
 
       def range(node: EveryNode[F]): IndexedSeq[Int] = node.range

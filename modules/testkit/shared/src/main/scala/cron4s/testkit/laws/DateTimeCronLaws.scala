@@ -18,15 +18,15 @@ package cron4s.testkit.laws
 
 import cats.laws.*
 import cron4s.datetime.{DateTimeCron, IsDateTime}
-import cron4s.syntax.cron.*
+import cron4s.syntax.cron.{*, given}
 import cron4s.CronField
 
 /**
   * Created by alonsodomin on 29/01/2017.
   */
 trait DateTimeCronLaws[E, DateTime]:
-  implicit def DT: IsDateTime[DateTime]
-  implicit def TC: DateTimeCron[E]
+  given DT: IsDateTime[DateTime]
+  given TC: DateTimeCron[E]
 
   def matchAny(e: E, dt: DateTime): IsEq[Boolean] =
     val fieldValues =
@@ -67,10 +67,10 @@ trait DateTimeCronLaws[E, DateTime]:
 end DateTimeCronLaws
 
 object DateTimeCronLaws:
-  def apply[E, DateTime](implicit
+  def apply[E, DateTime](using
       dt0: IsDateTime[DateTime],
       TC0: DateTimeCron[E]
   ): DateTimeCronLaws[E, DateTime] =
     new DateTimeCronLaws[E, DateTime]:
-      implicit def DT: IsDateTime[DateTime] = dt0
-      implicit def TC: DateTimeCron[E]      = TC0
+      given DT: IsDateTime[DateTime] = dt0
+      given TC: DateTimeCron[E]      = TC0

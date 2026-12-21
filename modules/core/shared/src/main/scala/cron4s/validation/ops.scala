@@ -37,8 +37,8 @@ private[validation] object ops extends NodeValidatorInstances:
     case field: AnyNode[F]          => summon[NodeValidator[AnyNode[F]]].validate(field)
     case field: ConstNode[F]        => summon[NodeValidator[ConstNode[F]]].validate(field)
     case field: BetweenNode[F]      => summon[NodeValidator[BetweenNode[F]]].validate(field)
-    case field: SeveralNode[F]      => implicitly[NodeValidator[SeveralNode[F]]].validate(field)
-    case field: EveryNode[F]        => implicitly[NodeValidator[EveryNode[F]]].validate(field)
-    case field: FieldNode[F]        => implicitly[NodeValidator[FieldNode[F]]].validate(field)
+    case field: SeveralNode[F]      => summon[NodeValidator[SeveralNode[F]]].validate(field)
+    case field: EveryNode[F]        => summon[NodeValidator[EveryNode[F]]].validate(field)
+    case field: FieldNode[F]        => summon[NodeValidator[FieldNode[F]]].validate(field)
     case field: FieldNodeWithAny[F] =>
-      implicitly[NodeValidator[FieldNodeWithAny[F]]].validate(field)
+      summon[NodeValidator[FieldNodeWithAny[F]]].validate(field)

@@ -30,7 +30,7 @@ import org.typelevel.discipline.Laws
 trait EnumeratedTests[A] extends Laws:
   def laws: EnumeratedLaws[A]
 
-  def enumerated(implicit arbAF: Arbitrary[A], arbFrom: Arbitrary[Int]): RuleSet =
+  def enumerated(using arbAF: Arbitrary[A], arbFrom: Arbitrary[Int]): RuleSet =
     new DefaultRuleSet(
       name = "enumerated",
       parent = None,
@@ -47,6 +47,6 @@ trait EnumeratedTests[A] extends Laws:
     )
 
 object EnumeratedTests:
-  def apply[A](implicit ev: Enumerated[A]): EnumeratedTests[A] =
+  def apply[A](using ev: Enumerated[A]): EnumeratedTests[A] =
     new EnumeratedTests[A]:
       val laws = EnumeratedLaws[A]

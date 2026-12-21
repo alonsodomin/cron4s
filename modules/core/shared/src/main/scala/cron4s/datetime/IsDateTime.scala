@@ -62,4 +62,4 @@ trait IsDateTime[DateTime]:
 end IsDateTime
 
 object IsDateTime:
-  @inline def apply[DateTime](implicit ev: IsDateTime[DateTime]): IsDateTime[DateTime] = ev
+  @inline def apply[DateTime](using ev: IsDateTime[DateTime]): IsDateTime[DateTime] = ev

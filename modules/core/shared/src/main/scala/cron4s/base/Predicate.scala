@@ -41,22 +41,22 @@ object Predicate:
     new Predicate[A]:
       def apply(a: A): Boolean = f(a)
 
-  implicit val contravariant: Contravariant[Predicate] = new Contravariant[Predicate]:
+  given contravariant: Contravariant[Predicate] = new Contravariant[Predicate]:
     def contramap[A, B](fa: Predicate[A])(f: B => A): Predicate[B] =
       Predicate(b => fa(f(b)))
 
   object conjunction:
-    implicit val monoidK: MonoidK[Predicate] = new MonoidK[Predicate]:
+    given monoidK: MonoidK[Predicate] = new MonoidK[Predicate]:
       def empty[A]: Predicate[A] = always(true)
 
       def combineK[A](x: Predicate[A], y: Predicate[A]): Predicate[A] = x && y
 
-    implicit def monoid[A]: Monoid[Predicate[A]] = monoidK.algebra[A]
+    given monoid[A]: Monoid[Predicate[A]] = monoidK.algebra[A]
 
   object disjunction:
-    implicit val monoidK: MonoidK[Predicate] = new MonoidK[Predicate]:
+    given monoidK: MonoidK[Predicate] = new MonoidK[Predicate]:
       def empty[A]: Predicate[A] = always(false)
 
       def combineK[A](x: Predicate[A], y: Predicate[A]): Predicate[A] = x || y
 
-    implicit def monoid[A]: Monoid[Predicate[A]] = monoidK.algebra[A]
+    given monoid[A]: Monoid[Predicate[A]] = monoidK.algebra[A]

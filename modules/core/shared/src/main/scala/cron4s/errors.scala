@@ -26,7 +26,7 @@ import cats.Show
 sealed abstract class Error(description: String) extends Exception(description)
 
 object Error:
-  implicit val errorShow: Show[Error] = Show.show(_.getMessage)
+  given Show[Error] = Show.show(_.getMessage)
 
 case object ExprTooShort extends Error("The provided expression was too short")
 
@@ -43,7 +43,7 @@ object ParseFailed:
 
 sealed trait ValidationError
 object ValidationError:
-  implicit val validationErrorShow: Show[ValidationError] = Show.show {
+  given Show[ValidationError] = Show.show {
     case e: InvalidField            => e.show
     case e: InvalidFieldCombination => e.show
   }
@@ -53,11 +53,11 @@ final case class InvalidCron(reason: NonEmptyList[ValidationError])
 
 final case class InvalidField(field: CronField, msg: String) extends ValidationError
 object InvalidField:
-  implicit val invalidFieldShow: Show[InvalidField] = Show.show { err =>
+  given Show[InvalidField] = Show.show { err =>
     s"${err.field}: ${err.msg}"
   }
 
 final case class InvalidFieldCombination(msg: String) extends ValidationError
 object InvalidFieldCombination:
-  implicit val invalidFieldCombinationShow: Show[InvalidFieldCombination] =
+  given Show[InvalidFieldCombination] =
     Show.show(_.msg)

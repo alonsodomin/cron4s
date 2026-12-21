@@ -19,16 +19,16 @@ package cron4s.testkit.laws
 import cats.laws.*
 import cron4s.datetime.{DateTimeNode, IsDateTime}
 import cron4s.expr.FieldExpr
-import cron4s.syntax.node.*
+import cron4s.syntax.node.given
 import cron4s.CronField
 
 /**
   * Created by alonsodomin on 28/08/2016.
   */
 trait DateTimeNodeLaws[E[_ <: CronField], F <: CronField, DateTime]:
-  implicit def DT: IsDateTime[DateTime]
-  implicit def expr: FieldExpr[E, F]
-  implicit def TC: DateTimeNode[E, F]
+  given DT: IsDateTime[DateTime]
+  given expr: FieldExpr[E, F]
+  given TC: DateTimeNode[E, F]
 
   def matchable(e: E[F], dt: DateTime): IsEq[Boolean] =
     val fieldVal = DT.get(dt, expr.unit(e).field).toOption
@@ -41,12 +41,12 @@ trait DateTimeNodeLaws[E[_ <: CronField], F <: CronField, DateTime]:
     e.prevIn(from) <-> e.stepIn(from, -1)
 
 object DateTimeNodeLaws:
-  def apply[E[_ <: CronField], F <: CronField, DateTime](implicit
+  def apply[E[_ <: CronField], F <: CronField, DateTime](using
       dt0: IsDateTime[DateTime],
       expr0: FieldExpr[E, F],
       TC0: DateTimeNode[E, F]
   ): DateTimeNodeLaws[E, F, DateTime] =
     new DateTimeNodeLaws[E, F, DateTime]:
-      implicit def DT: IsDateTime[DateTime] = dt0
-      implicit def expr: FieldExpr[E, F]    = expr0
-      implicit def TC: DateTimeNode[E, F]   = TC0
+      given DT: IsDateTime[DateTime] = dt0
+      given expr: FieldExpr[E, F]    = expr0
+      given TC: DateTimeNode[E, F]   = TC0

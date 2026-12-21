@@ -29,11 +29,11 @@ import org.scalacheck.*
 class PredicateSpec extends Cron4sLawSuite:
   import Arbitrary.*
 
-  implicit lazy val arbitraryPredicate: Arbitrary[Predicate[Int]] = Arbitrary[Predicate[Int]] {
+  given Arbitrary[Predicate[Int]] = Arbitrary[Predicate[Int]] {
     for x <- arbitrary[Int] yield equalTo(x)
   }
 
-  implicit val predicateEq: Eq[Predicate[Int]] = Eq.by[Predicate[Int], Boolean](_.apply(0))
+  given Eq[Predicate[Int]] = Eq.by[Predicate[Int], Boolean](_.apply(0))
 
   checkAll("ContravariantPredicate", ContravariantTests[Predicate].contravariant[Int, Int, Int])
   checkAll(

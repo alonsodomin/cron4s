@@ -131,36 +131,7 @@ def mimaSettings(module: String): Seq[Setting[?]] =
   Seq(
     mimaPreviousArtifacts := previousStableVersion.value
       .map(organization.value %% s"cron4s-$module" % _)
-      .toSet,
-    mimaBinaryIssueFilters ++= Seq(
-      // Core Exclusions
-      ProblemFilters.exclude[DirectMissingMethodProblem]("cron4s.ParseFailed.expected"),
-      ProblemFilters.exclude[MissingClassProblem]("cron4s.parser$"),
-      ProblemFilters.exclude[MissingClassProblem]("cron4s.parser"),
-      ProblemFilters.exclude[MissingClassProblem]("cron4s.CronInterpolator$"),
-      ProblemFilters.exclude[DirectMissingMethodProblem]("cron4s.package.Cron4sStringContext"),
-      ProblemFilters.exclude[MissingClassProblem]("cron4s.package$Cron4sStringContext"),
-      ProblemFilters.exclude[MissingClassProblem]("cron4s.CronInterpolator"),
-      ProblemFilters.exclude[InheritedNewAbstractMethodProblem](
-        "cron4s.syntax.AllSyntax.toCronStringInterpolator"
-      ),
-      ProblemFilters
-        .exclude[InheritedNewAbstractMethodProblem]("cron4s.syntax.AllSyntax.embedCronStrings"),
-      ProblemFilters.exclude[InheritedNewAbstractMethodProblem](
-        "cron4s.syntax.AllSyntax.cron4s$syntax$CronStringSyntax$_setter_$embedCronStrings_="
-      ),
-      ProblemFilters.exclude[MissingTypesProblem]("cron4s.ParseFailed$"),
-      ProblemFilters.exclude[DirectMissingMethodProblem]("cron4s.ParseFailed.tupled"),
-      ProblemFilters.exclude[DirectMissingMethodProblem]("cron4s.ParseFailed.curried"),
-      ProblemFilters.exclude[DirectMissingMethodProblem]("cron4s.ParseFailed.msg"),
-      ProblemFilters.exclude[IncompatibleMethTypeProblem]("cron4s.ParseFailed.*"),
-      ProblemFilters.exclude[IncompatibleResultTypeProblem]("cron4s.ParseFailed.*"),
-      ProblemFilters.exclude[IncompatibleResultTypeProblem]("cron4s.parsing.*.handleError"),
-      // Doobie exclusions
-      ProblemFilters.exclude[IncompatibleResultTypeProblem]("cron4s.doobie.package.cronExprMeta"),
-      // Exclussions due to changes in scalatest and cats-testkit
-      ProblemFilters.exclude[Problem]("cron4s.testkit.*")
-    )
+      .toSet
   )
 
 lazy val docsMappingsAPIDir =

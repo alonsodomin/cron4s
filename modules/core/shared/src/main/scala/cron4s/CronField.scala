@@ -47,6 +47,6 @@ object CronField       extends CronFieldInstances:
     List(Second, Minute, Hour, DayOfMonth, Month, DayOfWeek)
 
 private[cron4s] trait CronFieldInstances:
-  implicit val cronFieldEq: Eq[CronField] = Eq.fromUniversalEquals[CronField]
+  given Eq[CronField] = Eq.fromUniversalEquals[CronField]
 
-  implicit val cronFieldShow: Show[CronField] = Show.fromToString
+  given Show[CronField] = Show.fromToString

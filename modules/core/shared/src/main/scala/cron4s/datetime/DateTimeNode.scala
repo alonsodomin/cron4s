@@ -18,11 +18,11 @@ package cron4s.datetime
 
 import cron4s.base.*
 import cron4s.expr.FieldExpr
-import cron4s.syntax.field.*
+import cron4s.syntax.field.given
 import cron4s.CronField
 
 trait DateTimeNode[E[_ <: CronField], F <: CronField]:
-  implicit def E: FieldExpr[E, F]
+  given E: FieldExpr[E, F]
 
   /**
     * Tests if this field expressions matches in the given date-time
@@ -78,12 +78,12 @@ trait DateTimeNode[E[_ <: CronField], F <: CronField]:
 end DateTimeNode
 
 object DateTimeNode:
-  @inline def apply[E[_ <: CronField], F <: CronField](implicit
+  @inline def apply[E[_ <: CronField], F <: CronField](using
       ev: DateTimeNode[E, F]
   ): DateTimeNode[E, F] = ev
 
-  implicit def derive[E[_ <: CronField], F <: CronField](implicit
+  given [E[_ <: CronField], F <: CronField](using
       E0: FieldExpr[E, F]
   ): DateTimeNode[E, F] =
     new DateTimeNode[E, F]:
-      implicit val E: FieldExpr[E, F] = E0
+      given E: FieldExpr[E, F] = E0

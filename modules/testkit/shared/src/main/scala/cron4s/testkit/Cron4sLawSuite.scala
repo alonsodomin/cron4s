@@ -48,17 +48,20 @@ trait Cron4sLawSuite
     with TestSettings
     with AllInstances
     with AllSyntax:
-  implicit override val generatorDrivenConfig: PropertyCheckConfiguration =
+  override val generatorDrivenConfig: PropertyCheckConfiguration =
     defaultPropertyCheckConfig
+  given PropertyCheckConfiguration = generatorDrivenConfig
 
 trait SlowCron4sLawSuite extends Cron4sLawSuite:
-  implicit override val generatorDrivenConfig: PropertyCheckConfiguration =
+  override val generatorDrivenConfig: PropertyCheckConfiguration =
     slowPropertyCheckConfig
 
 abstract class Cron4sPropSpec extends AnyPropSpec with TestSettings:
-  override implicit val generatorDrivenConfig: PropertyCheckConfiguration =
+  override val generatorDrivenConfig: PropertyCheckConfiguration =
     defaultPropertyCheckConfig
+  given PropertyCheckConfiguration = generatorDrivenConfig
 
 abstract class SlowCron4sPropSpec extends AnyPropSpec with TestSettings:
-  override implicit val generatorDrivenConfig: PropertyCheckConfiguration =
+  override val generatorDrivenConfig: PropertyCheckConfiguration =
     slowPropertyCheckConfig
+  given PropertyCheckConfiguration = generatorDrivenConfig

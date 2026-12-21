@@ -34,7 +34,7 @@ trait DateTimeTestKitBase[DateTime]:
     dayOfMonth <- Gen.choose(DaysOfMonth.min, yearMonth.lengthOfMonth())
   yield createDateTime(second, minute, hour, dayOfMonth, yearMonth.getMonthValue, year)
 
-  implicit final lazy val arbitraryDateTime: Arbitrary[DateTime] = Arbitrary(genDateTime)
+  given Arbitrary[DateTime] = Arbitrary(genDateTime)
 
   protected def createDateTime(
       seconds: Int,

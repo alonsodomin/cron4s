@@ -27,7 +27,7 @@ import cron4s.testkit.SlowCron4sPropSpec
 class SeveralNodeValidatorSpec extends SlowCron4sPropSpec with ValidatorPropSpec:
   import CronField.*
 
-  private def check[F <: CronField](implicit
+  private def check[F <: CronField](using
       unit: CronUnit[F],
       ev: Enumerated[CronUnit[F]]
   ): Unit =

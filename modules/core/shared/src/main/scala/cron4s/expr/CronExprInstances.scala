@@ -20,7 +20,7 @@ import cats.{Eq, Show}
 import cats.implicits.*
 
 private[cron4s] trait Cron4sInstances:
-  implicit val CronExprEq: Eq[CronExpr] =
+  given Eq[CronExpr] =
     Eq.instance { (lhs, rhs) =>
       lhs.seconds === rhs.seconds &&
       lhs.minutes === rhs.minutes &&
@@ -30,5 +30,5 @@ private[cron4s] trait Cron4sInstances:
       lhs.daysOfWeek === rhs.daysOfWeek
     }
 
-  implicit val CronExprShow: Show[CronExpr] =
+  given Show[CronExpr] =
     Show.fromToString[CronExpr]

@@ -52,10 +52,10 @@ trait CronGenerators extends NodeGenerators:
     daysOfWeek  <- chooseDaysOfWeek(daysOfMonth)
   yield DateCronExpr(daysOfMonth, months, daysOfWeek)
 
-  implicit lazy val arbitraryFullCron: Arbitrary[CronExpr] =
+  given arbitraryFullCron: Arbitrary[CronExpr] =
     Arbitrary(fullCronGen)
-  implicit lazy val arbitraryTimeCron: Arbitrary[TimeCronExpr] =
+  given arbitraryTimeCron: Arbitrary[TimeCronExpr] =
     Arbitrary(timeCronGen)
-  implicit lazy val arbitraryDateCron: Arbitrary[DateCronExpr] =
+  given arbitraryDateCron: Arbitrary[DateCronExpr] =
     Arbitrary(dateCronGen)
 end CronGenerators

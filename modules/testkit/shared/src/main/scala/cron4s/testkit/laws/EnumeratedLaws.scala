@@ -18,13 +18,13 @@ package cron4s.testkit.laws
 
 import cats.laws.*
 import cron4s.base.Enumerated
-import cron4s.syntax.enumerated.*
+import cron4s.syntax.enumerated.given
 
 /**
   * Created by alonsodomin on 27/08/2016.
   */
 trait EnumeratedLaws[A]:
-  implicit def TC: Enumerated[A]
+  given TC: Enumerated[A]
 
   def min(a: A): IsEq[Int] =
     a.min <-> a.range.min
@@ -60,6 +60,6 @@ trait EnumeratedLaws[A]:
 end EnumeratedLaws
 
 object EnumeratedLaws:
-  def apply[A](implicit ev: Enumerated[A]) =
+  def apply[A](using ev: Enumerated[A]) =
     new EnumeratedLaws[A]:
       val TC = ev

@@ -25,7 +25,7 @@ import scala.scalajs.js.Date
   * Created by alonsodomin on 11/12/2016.
   */
 package object js:
-  implicit val jsDateEq: Eq[Date] = Eq.instance { (lhs, rhs) =>
+  given Eq[Date] = Eq.instance { (lhs, rhs) =>
     lhs.getUTCFullYear() == rhs.getUTCFullYear() &&
     lhs.getUTCMonth() == rhs.getUTCMonth() &&
     lhs.getUTCDate() == rhs.getUTCDate() &&
@@ -35,7 +35,7 @@ package object js:
     lhs.getUTCMilliseconds() == rhs.getUTCMilliseconds()
   }
 
-  implicit val jsDateShow: Show[Date] =
+  given Show[Date] =
     Show.show(_.toUTCString())
 
-  implicit val jsDateInstance: IsDateTime[Date] = new JsDateInstance
+  given IsDateTime[Date] = new JsDateInstance

@@ -25,7 +25,7 @@ import cron4s.CronField
 /**
   * Created by alonsodomin on 29/08/2016.
   */
-abstract class IsDateTimeTestKit[DateTime: IsDateTime: Eq](name: String)
+abstract class IsDateTimeTestKit[DateTime](name: String)(using IsDateTime[DateTime], Eq[DateTime])
     extends Cron4sLawSuite
     with ArbitraryCronFieldValues
     with ArbitraryCronField

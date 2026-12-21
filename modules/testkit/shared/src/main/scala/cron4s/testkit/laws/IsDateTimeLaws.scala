@@ -30,8 +30,8 @@ import Prop.*
   * Created by alonsodomin on 29/08/2016.
   */
 trait IsDateTimeLaws[DateTime]:
-  implicit def DT: IsDateTime[DateTime]
-  implicit def eq: Eq[DateTime]
+  given DT: IsDateTime[DateTime]
+  given eq: Eq[DateTime]
 
   def gettable[F <: CronField](dt: DateTime, field: F): IsEq[Boolean] =
     DT.get(dt, field).isRight <-> DT.supportedFields(dt).contains(field)
@@ -59,10 +59,10 @@ trait IsDateTimeLaws[DateTime]:
     else Prop.proved
 
 object IsDateTimeLaws:
-  def apply[DateTime](implicit
+  def apply[DateTime](using
       dtEv: IsDateTime[DateTime],
       eqEv: Eq[DateTime]
   ): IsDateTimeLaws[DateTime] =
     new IsDateTimeLaws[DateTime]:
-      implicit val eq: Eq[DateTime]         = eqEv
-      implicit val DT: IsDateTime[DateTime] = dtEv
+      given eq: Eq[DateTime]         = eqEv
+      given DT: IsDateTime[DateTime] = dtEv

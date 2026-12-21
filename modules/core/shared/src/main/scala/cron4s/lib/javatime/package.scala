@@ -27,25 +27,25 @@ import java.time.temporal.Temporal
   */
 package object javatime:
 
-  implicit lazy val javaLocalDateEq: Eq[LocalDate] =
+  given Eq[LocalDate] =
     Eq.fromUniversalEquals[LocalDate]
-  implicit lazy val javaLocalTimeEq: Eq[LocalTime] =
+  given Eq[LocalTime] =
     Eq.fromUniversalEquals[LocalTime]
-  implicit lazy val javaLocalDateTimeEq: Eq[LocalDateTime] =
+  given Eq[LocalDateTime] =
     Eq.fromUniversalEquals[LocalDateTime]
-  implicit lazy val javaZonedDateTimeEq: Eq[ZonedDateTime] =
+  given Eq[ZonedDateTime] =
     Eq.fromUniversalEquals[ZonedDateTime]
-  implicit lazy val javaOffsetDateTimeEq: Eq[OffsetDateTime] =
+  given Eq[OffsetDateTime] =
     Eq.fromUniversalEquals[OffsetDateTime]
 
-  implicit lazy val javaLocalDateShow: Show[LocalDate]         = Show.fromToString
-  implicit lazy val javaLocalTimeShow: Show[LocalTime]         = Show.fromToString
-  implicit lazy val javaLocalDateTimeShow: Show[LocalDateTime] =
+  given Show[LocalDate]     = Show.fromToString
+  given Show[LocalTime]     = Show.fromToString
+  given Show[LocalDateTime] =
     Show.fromToString
-  implicit lazy val javaZonedDateTimeShow: Show[ZonedDateTime] =
+  given Show[ZonedDateTime] =
     Show.fromToString
-  implicit lazy val javaOffsetDateTimeShow: Show[OffsetDateTime] =
+  given Show[OffsetDateTime] =
     Show.fromToString
 
-  implicit def javaTemporalInstance[DT <: Temporal]: IsDateTime[DT] =
+  given [DT <: Temporal]: IsDateTime[DT] =
     new JavaTemporalInstance[DT]
