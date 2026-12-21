@@ -23,7 +23,7 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-latest]
-        scala: [3.10.0]
+        scala: [3.10.1]
         java: [temurin@17, temurin@21, temurin@25]
         platform: [jvm, js, native]
         exclude:
@@ -94,7 +94,7 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-latest]
-        scala: [3.10.0]
+        scala: [3.10.1]
         java: [temurin@17]
     runs-on: ${{ matrix.os }}
     steps:
