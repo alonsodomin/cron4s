@@ -255,8 +255,6 @@ lazy val cron4sJS = (project in file(".js"))
   .aggregate(core.js, momentjs, circe.js, decline.js, testkit.js, tests.js)
   .dependsOn(
     core.js,
-    // parser.js,
-    // atto.js,
     momentjs,
     circe.js,
     decline.js,
@@ -274,9 +272,7 @@ lazy val cron4sJVM = (project in file(".jvm"))
   .settings(consoleSettings)
   .settings(noPublishSettings)
   .aggregate(
-    // parser.jvm,
     core.jvm,
-    // atto.jvm,
     joda,
     doobie,
     circe.jvm,
@@ -330,23 +326,6 @@ lazy val docs = project
 // Main modules
 // =================================================================================
 
-// lazy val parser = (crossProject(JSPlatform, JVMPlatform, NativePlatform) in file("modules/parser"))
-//   .enablePlugins(AutomateHeaderPlugin, ScalafmtPlugin, MimaPlugin)
-//   .settings(
-//     name       := "parser",
-//     moduleName := "cron4s-parser"
-//   )
-//   .settings(commonSettings)
-//   .settings(publishSettings)
-//   .settings(Dependencies.core)
-//   .jsSettings(commonJsSettings)
-//   .jsSettings(Dependencies.coreJS)
-//   .jvmSettings(commonJvmSettings)
-//   .jvmSettings(consoleSettings)
-//   .jvmSettings(Dependencies.coreJVM)
-//   .jvmSettings(mimaSettings("parser"))
-//   .nativeSettings(Dependencies.coreNative)
-
 lazy val core = (crossProject(JSPlatform, JVMPlatform, NativePlatform) in file("modules/core"))
   .enablePlugins(AutomateHeaderPlugin, ScalafmtPlugin, MimaPlugin)
   .settings(
@@ -358,47 +337,11 @@ lazy val core = (crossProject(JSPlatform, JVMPlatform, NativePlatform) in file("
   .settings(Dependencies.core)
   .jsSettings(commonJsSettings)
   .jsSettings(Dependencies.coreJS)
-  // .jsConfigure(_.dependsOn(atto.js))
   .jvmSettings(commonJvmSettings)
   .jvmSettings(consoleSettings)
   .jvmSettings(Dependencies.coreJVM)
   .jvmSettings(mimaSettings("core"))
-  // .jvmConfigure(_.dependsOn(atto.jvm))
   .nativeSettings(Dependencies.coreNative)
-// .nativeConfigure(_.dependsOn(parserc.native))
-// .dependsOn(parser)
-
-// lazy val parserc =
-//   (crossProject(JSPlatform, JVMPlatform, NativePlatform) in file("modules/parserc"))
-//     .enablePlugins(AutomateHeaderPlugin, ScalafmtPlugin, MimaPlugin)
-//     .settings(
-//       name       := "parserc",
-//       moduleName := "cron4s-parserc"
-//     )
-//     .settings(commonSettings)
-//     .settings(publishSettings)
-//     .settings(Dependencies.parserc)
-//     .jsSettings(commonJsSettings)
-//     .jsSettings(Dependencies.coreJS)
-//     .jvmSettings(commonJvmSettings)
-//     .jvmSettings(Dependencies.coreJVM)
-//     .nativeSettings(Dependencies.coreNative)
-//     .dependsOn(parser)
-
-// lazy val atto = (crossProject(JSPlatform, JVMPlatform) in file("modules/atto"))
-//   .enablePlugins(AutomateHeaderPlugin, ScalafmtPlugin, MimaPlugin)
-//   .settings(
-//     name       := "atto",
-//     moduleName := "cron4s-atto"
-//   )
-//   .settings(commonSettings)
-//   .settings(publishSettings)
-//   .settings(Dependencies.atto)
-//   .jsSettings(commonJsSettings)
-//   .jsSettings(Dependencies.coreJS)
-//   .jvmSettings(commonJvmSettings)
-//   .jvmSettings(Dependencies.coreJVM)
-//   .dependsOn(parser)
 
 lazy val testkit =
   (crossProject(JSPlatform, JVMPlatform, NativePlatform) in file("modules/testkit"))
