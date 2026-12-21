@@ -16,12 +16,10 @@
 
 package cron4s.testkit.discipline
 
-import cats.laws.discipline.*
 import cats.implicits.*
-
-import cron4s.testkit.laws.EnumeratedLaws
+import cats.laws.discipline.*
 import cron4s.base.Enumerated
-
+import cron4s.testkit.laws.EnumeratedLaws
 import org.scalacheck.Arbitrary
 import org.scalacheck.Prop.*
 import org.typelevel.discipline.Laws
@@ -29,10 +27,10 @@ import org.typelevel.discipline.Laws
 /**
   * Created by alonsodomin on 27/08/2016.
   */
-trait EnumeratedTests[A] extends Laws {
+trait EnumeratedTests[A] extends Laws:
   def laws: EnumeratedLaws[A]
 
-  def enumerated(implicit arbAF: Arbitrary[A], arbFrom: Arbitrary[Int]): RuleSet =
+  def enumerated(using arbAF: Arbitrary[A], arbFrom: Arbitrary[Int]): RuleSet =
     new DefaultRuleSet(
       name = "enumerated",
       parent = None,
@@ -47,9 +45,8 @@ trait EnumeratedTests[A] extends Laws {
       "fromMaxToMinForwards"  -> forAll(laws.fromMaxToMinForwards),
       "fromMaxToMinBackwards" -> forAll(laws.fromMaxToMinBackwards)
     )
-}
 
-object EnumeratedTests {
-  def apply[A](implicit ev: Enumerated[A]): EnumeratedTests[A] =
-    new EnumeratedTests[A] { val laws = EnumeratedLaws[A] }
-}
+object EnumeratedTests:
+  def apply[A: Enumerated]: EnumeratedTests[A] =
+    new EnumeratedTests[A]:
+      val laws = EnumeratedLaws[A]

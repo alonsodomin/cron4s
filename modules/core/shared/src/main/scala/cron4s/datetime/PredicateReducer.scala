@@ -16,20 +16,20 @@
 
 package cron4s.datetime
 
+import cats.instances.list.*
 import cats.MonoidK
-import cats.instances.list._
+import cron4s.base.*
+import cron4s.expr.*
+import cron4s.syntax.predicate.*
 import cron4s.CronField
-import cron4s.base._
-import cron4s.expr._
-import cron4s.syntax.predicate._
 
 /**
   * Created by domingueza on 29/07/2016.
   */
-private[datetime] final class PredicateReducer[DateTime](DT: IsDateTime[DateTime])(implicit
+private[datetime] final class PredicateReducer[DateTime](DT: IsDateTime[DateTime])(using
     M: MonoidK[Predicate]
-) {
-  private def predicateFor[N[_ <: CronField], F <: CronField](field: F, node: N[F])(implicit
+):
+  private def predicateFor[N[_ <: CronField], F <: CronField](field: F, node: N[F])(using
       expr: FieldExpr[N, F]
   ): Predicate[DateTime] =
     Predicate { dt =>
@@ -41,10 +41,10 @@ private[datetime] final class PredicateReducer[DateTime](DT: IsDateTime[DateTime
     SecondsNode | MinutesNode | HoursNode | DaysOfMonthNode | MonthsNode | DaysOfWeekNode
 
   type FromRawable = CronExpr | DateCronExpr | TimeCronExpr
-  import CronField._
-  def fromRaw(t: FromRawable): List[Predicate[DateTime]] = t match {
+  import CronField.*
+  def fromRaw(t: FromRawable): List[Predicate[DateTime]] = t match
     case t: CronExpr =>
-      t.raw match {
+      t.raw match
         case (seconds, minutes, hours, daysOfMonth, months, daysOfWeek) =>
           List(
             predicateFor(Second, seconds),
@@ -54,27 +54,23 @@ private[datetime] final class PredicateReducer[DateTime](DT: IsDateTime[DateTime
             predicateFor(Month, months),
             predicateFor(DayOfWeek, daysOfWeek)
           )
-      }
     case t: DateCronExpr =>
-      t.raw match {
+      t.raw match
         case (daysOfMonth, months, daysOfWeek) =>
           List(
             predicateFor(DayOfMonth, daysOfMonth),
             predicateFor(Month, months),
             predicateFor(DayOfWeek, daysOfWeek)
           )
-      }
     case t: TimeCronExpr =>
-      t.raw match {
+      t.raw match
         case (seconds, minutes, hours) =>
           List(
             predicateFor(Second, seconds),
             predicateFor(Minute, minutes),
             predicateFor(Hour, hours)
           )
-      }
-  }
 
   def run(cron: AnyCron): Predicate[DateTime] =
     asOf(fromRaw(cron))
-}
+end PredicateReducer

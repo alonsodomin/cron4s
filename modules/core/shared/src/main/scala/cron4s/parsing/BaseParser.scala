@@ -17,16 +17,16 @@
 package cron4s
 package parsing
 
-import cron4s.expr.NodeConversions
-import cats.Functor
 import cats.parse.Parser as CatsParser
 import cats.syntax.all.*
+import cats.Functor
+import cron4s.expr.NodeConversions
 
-private[parsing] abstract class BaseParser extends Parser, NodeConversions {
+private[parsing] abstract class BaseParser extends Parser, NodeConversions:
 
-  protected final def handleError(err: CatsParser.Error, remaining: Option[String]): Error = {
+  protected final def handleError(err: CatsParser.Error, remaining: Option[String]): Error =
     val rest = remaining.orElse(err.input.map(_.drop(err.failedAtOffset))).filter(_.nonEmpty)
-    rest match {
+    rest match
       case Some(rest) =>
         ParseFailed(
           err.expected.toList.map(_.show).mkString(", "),
@@ -34,12 +34,8 @@ private[parsing] abstract class BaseParser extends Parser, NodeConversions {
           Some(rest.take(1))
         )
       case None => ExprTooShort
-    }
-  }
 
   protected given functorLift[F[_]: Functor, A, B](using
       conv: Conversion[A, B]
   ): Conversion[F[A], F[B]] =
     _.map(conv)
-
-}

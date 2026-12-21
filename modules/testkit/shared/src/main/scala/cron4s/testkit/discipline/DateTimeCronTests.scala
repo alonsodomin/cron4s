@@ -16,25 +16,22 @@
 
 package cron4s.testkit.discipline
 
-import cats.Eq
-import cats.laws.discipline.*
 import cats.implicits.*
-
-import cron4s.datetime.{IsDateTime, DateTimeCron}
+import cats.laws.discipline.*
+import cats.Eq
+import cron4s.datetime.{DateTimeCron, IsDateTime}
 import cron4s.testkit.laws.DateTimeCronLaws
-
-import org.scalacheck.Prop.*
 import org.scalacheck.*
-
+import org.scalacheck.Prop.*
 import org.typelevel.discipline.Laws
 
 /**
   * Created by alonsodomin on 29/01/2017.
   */
-trait DateTimeCronTests[E, DateTime] extends Laws {
+trait DateTimeCronTests[E, DateTime] extends Laws:
   def laws: DateTimeCronLaws[E, DateTime]
 
-  def dateTimeCron(implicit
+  def dateTimeCron(using
       arbE: Arbitrary[E],
       arbDateTime: Arbitrary[DateTime],
       dateTimeEq: Eq[DateTime]
@@ -48,14 +45,8 @@ trait DateTimeCronTests[E, DateTime] extends Laws {
       "backwards"       -> forAll(laws.backwards),
       "supportedFields" -> forAll(laws.supportedFieldsEquality)
     )
-}
 
-object DateTimeCronTests {
-  def apply[E, DateTime](implicit
-      dtEv: IsDateTime[DateTime],
-      cron: DateTimeCron[E]
-  ): DateTimeCronTests[E, DateTime] =
-    new DateTimeCronTests[E, DateTime] {
+object DateTimeCronTests:
+  def apply[E: DateTimeCron, DateTime: IsDateTime]: DateTimeCronTests[E, DateTime] =
+    new DateTimeCronTests[E, DateTime]:
       val laws = DateTimeCronLaws[E, DateTime]
-    }
-}

@@ -16,15 +16,15 @@
 
 package cron4s.lib.joda
 
-import cron4s._
+import cron4s.{*, given}
 import org.joda.time.{LocalDateTime, Seconds}
-import org.scalatest.matchers.should.Matchers
 import org.scalatest.flatspec.AnyFlatSpec
+import org.scalatest.matchers.should.Matchers
 
 /**
   * Created by alonsodomin on 24/02/2017.
   */
-class JodaCronDateTimeRegressionSpec extends AnyFlatSpec with Matchers {
+class JodaCronDateTimeRegressionSpec extends AnyFlatSpec, Matchers:
   "Cron" should "not advance to the next day" in {
     val from = LocalDateTime.parse("2017-02-18T16:39:42.541")
 
@@ -42,4 +42,3 @@ class JodaCronDateTimeRegressionSpec extends AnyFlatSpec with Matchers {
 
     next.getMillisOfSecond shouldBe 0
   }
-}

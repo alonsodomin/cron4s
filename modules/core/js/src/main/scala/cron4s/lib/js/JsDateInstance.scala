@@ -16,35 +16,33 @@
 
 package cron4s.lib.js
 
-import cron4s.CronField
 import cron4s.datetime.{DateTimeError, DateTimeUnit, InvalidFieldValue, IsDateTime}
+import cron4s.CronField
 
 import scala.scalajs.js.Date
 
 /**
   * Created by alonsodomin on 30/01/2017.
   */
-private[js] final class JsDateInstance extends IsDateTime[Date] {
-  import CronField._
-  import DateTimeUnit._
+private[js] final class JsDateInstance extends IsDateTime[Date]:
+  import CronField.*
+  import DateTimeUnit.*
 
   val DaysInWeek = 7
 
-  @inline
   override def supportedFields(dateTime: Date): List[CronField] = CronField.All
 
   override def plus(
       dateTime: Date,
       amount: Int,
       unit: DateTimeUnit
-  ): Option[Date] = {
-    def setter(set: Date => Unit): Date = {
+  ): Option[Date] =
+    def setter(set: Date => Unit): Date =
       val newDateTime = new Date(dateTime.getTime())
       set(newDateTime)
       newDateTime
-    }
 
-    unit match {
+    unit match
       case Seconds =>
         Some(setter(d => d.setUTCSeconds(d.getUTCSeconds() + amount)))
       case Minutes =>
@@ -54,35 +52,30 @@ private[js] final class JsDateInstance extends IsDateTime[Date] {
       case Months => Some(setter(d => d.setUTCMonth(d.getUTCMonth() + amount)))
       case Weeks  =>
         Some(setter(d => d.setUTCDate(d.getUTCDate() + (amount * DaysInWeek))))
-    }
-  }
 
-  override def get[F <: CronField](dateTime: Date, field: F): Either[DateTimeError, Int] = {
-    val value = field match {
+  override def get[F <: CronField](dateTime: Date, field: F): Either[DateTimeError, Int] =
+    val value = field match
       case Second     => dateTime.getUTCSeconds()
       case Minute     => dateTime.getUTCMinutes()
       case Hour       => dateTime.getUTCHours()
       case DayOfMonth => dateTime.getUTCDate()
       case Month      => dateTime.getUTCMonth() + 1
       case DayOfWeek  => dateTime.getUTCDay()
-    }
 
     Right(value.toInt)
-  }
 
   override def set[F <: CronField](
       dateTime: Date,
       field: F,
       value: Int
-  ): Either[DateTimeError, Date] = {
-    def setter(setter: Date => Unit): Date = {
+  ): Either[DateTimeError, Date] =
+    def setter(setter: Date => Unit): Date =
       val newDateTime = new Date(dateTime.getTime())
       setter(newDateTime)
       newDateTime
-    }
 
     def assignFieldValue: Date =
-      field match {
+      field match
         case Second     => setter(_.setUTCSeconds(value, 0))
         case Minute     => setter(_.setUTCMinutes(value))
         case Hour       => setter(_.setUTCHours(value))
@@ -93,13 +86,11 @@ private[js] final class JsDateInstance extends IsDateTime[Date] {
         case DayOfWeek =>
           val offset = value - dateTime.getUTCDay()
           setter(d => d.setUTCDate(d.getUTCDate() + offset))
-      }
 
     def assignmentSucceeded(date: Date) =
       get[F](date, field).toOption.contains(value)
 
     val modifiedDate = assignFieldValue
-    if (assignmentSucceeded(modifiedDate)) Right(modifiedDate)
+    if assignmentSucceeded(modifiedDate) then Right(modifiedDate)
     else Left(InvalidFieldValue(field, value))
-  }
-}
+end JsDateInstance

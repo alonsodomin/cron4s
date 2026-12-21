@@ -16,16 +16,16 @@
 
 package cron4s.expr
 
-import cron4s.CronField
-import cron4s.testkit.SlowCron4sLawSuite
 import cron4s.testkit.discipline.FieldExprTests
 import cron4s.testkit.gen.ArbitraryEveryNode
+import cron4s.testkit.SlowCron4sLawSuite
+import cron4s.CronField
 
 /**
   * Created by alonsodomin on 01/08/2016.
   */
-class EveryNodeSpec extends SlowCron4sLawSuite with ArbitraryEveryNode {
-  import CronField._
+class EveryNodeSpec extends SlowCron4sLawSuite, ArbitraryEveryNode:
+  import CronField.*
 
   checkAll("Every[Second]", FieldExprTests[EveryNode, Second].expr)
   checkAll("Every[Minute]", FieldExprTests[EveryNode, Minute].expr)
@@ -33,4 +33,3 @@ class EveryNodeSpec extends SlowCron4sLawSuite with ArbitraryEveryNode {
   checkAll("Every[DayOfMonth]", FieldExprTests[EveryNode, DayOfMonth].expr)
   checkAll("Every[Month]", FieldExprTests[EveryNode, Month].expr)
   checkAll("Every[DayOfWeek]", FieldExprTests[EveryNode, DayOfWeek].expr)
-}

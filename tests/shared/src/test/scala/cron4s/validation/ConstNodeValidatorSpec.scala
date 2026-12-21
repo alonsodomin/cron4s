@@ -17,37 +17,39 @@
 package cron4s.validation
 
 import cron4s.{CronField, CronUnit, InvalidField}
-import cron4s.expr.ConstNode
 import cron4s.base.Enumerated
+import cron4s.expr.ConstNode
 import cron4s.testkit.Cron4sPropSpec
 
 /**
   * Created by alonsodomin on 29/12/2016.
   */
-class ConstNodeValidatorSpec extends Cron4sPropSpec with ValidatorPropSpec {
-  import CronField._
+class ConstNodeValidatorSpec extends Cron4sPropSpec, ValidatorPropSpec:
+  import CronField.*
 
-  private def check[F <: CronField](implicit
-      unit: CronUnit[F],
+  private def check[F <: CronField: CronUnit](using
       ev: Enumerated[CronUnit[F]]
-  ): Unit = {
-    property(s"ConstNode[${unit.field}] with value within range should pass validation") {
+  ): Unit =
+    property(
+      s"ConstNode[${summon[CronUnit[F]].field}] with value within range should pass validation"
+    ) {
       forAll(constGen[F]) { node =>
         NodeValidator[ConstNode[F]].validate(node) shouldBe List
           .empty[InvalidField]
       }
     }
 
-    property(s"ConstNode[${unit.field}] with value outside range should return a field error") {
+    property(
+      s"ConstNode[${summon[CronUnit[F]].field}] with value outside range should return a field error"
+    ) {
       forAll(invalidConstGen[F]) { node =>
         val expectedError = InvalidField(
-          unit.field,
-          s"Value ${node.value} is out of bounds for field: ${unit.field}"
+          summon[CronUnit[F]].field,
+          s"Value ${node.value} is out of bounds for field: ${summon[CronUnit[F]].field}"
         )
         NodeValidator[ConstNode[F]].validate(node) shouldBe List(expectedError)
       }
     }
-  }
 
   check[Second]
   check[Minute]
@@ -55,4 +57,4 @@ class ConstNodeValidatorSpec extends Cron4sPropSpec with ValidatorPropSpec {
   check[DayOfMonth]
   check[Month]
   check[DayOfWeek]
-}
+end ConstNodeValidatorSpec

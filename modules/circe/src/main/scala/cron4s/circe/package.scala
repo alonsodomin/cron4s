@@ -16,14 +16,12 @@
 
 package cron4s
 
-import cats.syntax.either._
+import cats.syntax.either.*
+import io.circe.{Decoder, Encoder}
 
-import io.circe.{Encoder, Decoder}
-
-package object circe {
-  implicit val cronExprEncoder: Encoder[CronExpr] =
+package object circe:
+  given Encoder[CronExpr] =
     Encoder[String].contramap(_.toString)
 
-  implicit val cronExprDecoder: Decoder[CronExpr] =
+  given Decoder[CronExpr] =
     Decoder[String].emap(Cron.parse(_).leftMap(_.getMessage))
-}

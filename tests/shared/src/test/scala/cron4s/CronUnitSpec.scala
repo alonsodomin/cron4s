@@ -16,12 +16,12 @@
 
 package cron4s
 
-import cron4s.testkit.Cron4sLawSuite
 import cron4s.testkit.discipline.EnumeratedTests
 import cron4s.testkit.gen.ArbitraryCronUnits
+import cron4s.testkit.Cron4sLawSuite
 
-class CronUnitSpec extends Cron4sLawSuite with ArbitraryCronUnits {
-  import CronField._
+class CronUnitSpec extends Cron4sLawSuite, ArbitraryCronUnits:
+  import CronField.*
 
   checkAll("CronUnit[Second]", EnumeratedTests[CronUnit[Second]].enumerated)
   checkAll("CronUnit[Minute]", EnumeratedTests[CronUnit[Minute]].enumerated)
@@ -29,4 +29,3 @@ class CronUnitSpec extends Cron4sLawSuite with ArbitraryCronUnits {
   checkAll("CronUnit[DayOfMonth]", EnumeratedTests[CronUnit[DayOfMonth]].enumerated)
   checkAll("CronUnit[Month]", EnumeratedTests[CronUnit[Month]].enumerated)
   checkAll("CronUnit[DayOfWeek]", EnumeratedTests[CronUnit[DayOfWeek]].enumerated)
-}

@@ -16,16 +16,15 @@
 
 package cron4s.testkit.laws
 
-import cats.laws._
-
+import cats.laws.*
 import cron4s.base.Enumerated
-import cron4s.syntax.enumerated._
+import cron4s.syntax.enumerated.given
 
 /**
   * Created by alonsodomin on 27/08/2016.
   */
-trait EnumeratedLaws[A] {
-  implicit def TC: Enumerated[A]
+trait EnumeratedLaws[A]:
+  given TC: Enumerated[A]
 
   def min(a: A): IsEq[Int] =
     a.min <-> a.range.min
@@ -45,10 +44,9 @@ trait EnumeratedLaws[A] {
   def fromMaxToMaxForwards(a: A): IsEq[Option[(Int, Int)]] =
     a.step(a.max, a.range.size) <-> Some(a.max -> 1)
 
-  def fromMinToMaxForwards(a: A): IsEq[Option[(Int, Int)]] = {
-    val expected = if (a.range.size == 1) None else Some(a.max -> 0)
+  def fromMinToMaxForwards(a: A): IsEq[Option[(Int, Int)]] =
+    val expected = if a.range.size == 1 then None else Some(a.max -> 0)
     a.step(a.min, a.range.size - 1) <-> expected
-  }
 
   def fromMinToMaxBackwards(a: A): IsEq[Option[(Int, Int)]] =
     a.step(a.min, -1) <-> Some(a.max -> -1)
@@ -56,15 +54,12 @@ trait EnumeratedLaws[A] {
   def fromMaxToMinForwards(a: A): IsEq[Option[(Int, Int)]] =
     a.step(a.max, 1) <-> Some(a.min -> 1)
 
-  def fromMaxToMinBackwards(a: A): IsEq[Option[(Int, Int)]] = {
-    val expected = if (a.range.size == 1) None else Some(a.min -> 0)
+  def fromMaxToMinBackwards(a: A): IsEq[Option[(Int, Int)]] =
+    val expected = if a.range.size == 1 then None else Some(a.min -> 0)
     a.step(a.max, -(a.range.size - 1)) <-> expected
-  }
-}
+end EnumeratedLaws
 
-object EnumeratedLaws {
-  def apply[A](implicit ev: Enumerated[A]) =
-    new EnumeratedLaws[A] {
-      val TC = ev
-    }
-}
+object EnumeratedLaws:
+  def apply[A: Enumerated] =
+    new EnumeratedLaws[A]:
+      val TC = summon[Enumerated[A]]

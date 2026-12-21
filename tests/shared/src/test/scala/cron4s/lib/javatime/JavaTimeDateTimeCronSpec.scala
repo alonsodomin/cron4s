@@ -16,18 +16,21 @@
 
 package cron4s.lib.javatime
 
-import java.time._
-
 import cron4s.testkit.DateTimeCronTestKit
+
+import java.time.*
 
 /**
   * Created by alonsodomin on 29/01/2017.
   */
-class JavaLocalDateCronSpec extends DateTimeCronTestKit[LocalDate] with JavaLocalDateTestBase
-class JavaLocalTimeCronSpec extends DateTimeCronTestKit[LocalTime] with JavaLocalTimeTestBase
+class JavaLocalDateCronSpec extends DateTimeCronTestKit[LocalDate], JavaLocalDateTestBase
+class JavaLocalTimeCronSpec extends DateTimeCronTestKit[LocalTime], JavaLocalTimeTestBase
 class JavaLocalDateTimeCronSpec
-    extends DateTimeCronTestKit[LocalDateTime] with JavaLocalDateTimeTestBase
+    extends DateTimeCronTestKit[LocalDateTime],
+      JavaLocalDateTimeTestBase
 class JavaZonedDateTimeCronSpec
-    extends DateTimeCronTestKit[ZonedDateTime] with JavaZonedDateTimeTestBase
+    extends DateTimeCronTestKit[ZonedDateTime],
+      JavaZonedDateTimeTestBase
 class JavaOffsetDateTimeCronSpec
-    extends DateTimeCronTestKit[OffsetDateTime] with JavaOffsetDateTimeTestBase
+    extends DateTimeCronTestKit[OffsetDateTime],
+      JavaOffsetDateTimeTestBase

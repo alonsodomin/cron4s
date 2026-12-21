@@ -16,19 +16,17 @@
 
 package cron4s.validation
 
-import cats.syntax.show._
-
-import cron4s._
-import cron4s.expr._
-
-import org.scalatest.matchers.should.Matchers
+import cats.syntax.show.*
+import cron4s.*
+import cron4s.expr.*
 import org.scalatest.flatspec.AnyFlatSpec
+import org.scalatest.matchers.should.Matchers
 
 /**
   * Created by alonsodomin on 05/08/2016.
   */
-class SeveralNodeValidatorRegressionSpec extends AnyFlatSpec, Matchers, NodeConversions {
-  import CronField._
+class SeveralNodeValidatorRegressionSpec extends AnyFlatSpec, Matchers, NodeConversions:
+  import CronField.*
 
   "A series of nodes" should "not be valid if any of them implies the other" in {
     val node1       = ConstNode[Minute](23)
@@ -94,4 +92,4 @@ class SeveralNodeValidatorRegressionSpec extends AnyFlatSpec, Matchers, NodeConv
       InvalidField(Second, s"Value ${node2.end.show} is out of bounds for field: Second")
     )
   }
-}
+end SeveralNodeValidatorRegressionSpec

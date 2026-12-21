@@ -17,17 +17,16 @@
 package cron4s.testkit
 
 import cats.{Eq, Show}
-import cats.implicits._
-
-import cron4s.Cron
+import cats.implicits.*
 import cron4s.datetime.IsDateTime
 import cron4s.syntax.all.toDateTimeCronOps
+import cron4s.Cron
 import org.scalatest.flatspec.AnyFlatSpec
 
 /**
   * Created by alonsodomin on 29/08/2016.
   */
-object CronDateTimeTestKit {
+object CronDateTimeTestKit:
   final val OnlyTuesdaysAt12     = Cron.unsafeParse("0 0 12 ? * 2")
   final val EachMinutesOnSundays = Cron.unsafeParse("0 * * ? * 0")
 
@@ -43,11 +42,10 @@ object CronDateTimeTestKit {
 
   // https://github.com/alonsodomin/cron4s/issues/80
   final val AnyDayOfMonth = Cron.unsafeParse("4 31 4 ? * *")
-}
 
-abstract class CronDateTimeTestKit[DateTime: IsDateTime: Eq: Show] extends AnyFlatSpec {
+abstract class CronDateTimeTestKit[DateTime: IsDateTime: Eq: Show] extends AnyFlatSpec:
   this: DateTimeTestKitBase[DateTime] =>
-  import CronDateTimeTestKit._
+  import CronDateTimeTestKit.*
 
   lazy val samples = Seq(
     // ("expr",           "from",                              "stepSize", "expected"),
@@ -99,7 +97,7 @@ abstract class CronDateTimeTestKit[DateTime: IsDateTime: Eq: Show] extends AnyFl
   "Cron.step" should "match expected result" in {
     val test = Eq[DateTime]
 
-    for ((expr, initial, stepSize, expected) <- samples) {
+    for (expr, initial, stepSize, expected) <- samples do
       val returnedDateTime = expr.step(initial, stepSize).get
       val matchesExpected  = test.eqv(returnedDateTime, expected)
 
@@ -107,6 +105,5 @@ abstract class CronDateTimeTestKit[DateTime: IsDateTime: Eq: Show] extends AnyFl
         matchesExpected,
         s"[${expr.show}]: (${initial.show}, $stepSize) => ${returnedDateTime.show} != ${expected.show}"
       )
-    }
   }
-}
+end CronDateTimeTestKit

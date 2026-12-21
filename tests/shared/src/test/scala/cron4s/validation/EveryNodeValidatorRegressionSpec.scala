@@ -16,18 +16,17 @@
 
 package cron4s.validation
 
-import cron4s._
+import cron4s.*
 import cron4s.expr.{EachNode, EveryNode}
-
-import org.scalatest.matchers.should.Matchers
-import org.scalatest.flatspec.AnyFlatSpec
 import cron4s.expr.NodeConversions
+import org.scalatest.flatspec.AnyFlatSpec
+import org.scalatest.matchers.should.Matchers
 
 /**
   * Created by alonsodomin on 31/12/2016.
   */
-class EveryNodeValidatorRegressionSpec extends AnyFlatSpec, Matchers, NodeConversions {
-  import CronField._
+class EveryNodeValidatorRegressionSpec extends AnyFlatSpec, Matchers, NodeConversions:
+  import CronField.*
 
   "An Every node" should "pass validation if it's evenly divided" in {
     val eachNode  = EachNode[Second]
@@ -44,4 +43,3 @@ class EveryNodeValidatorRegressionSpec extends AnyFlatSpec, Matchers, NodeConver
     val returnedErrors = NodeValidator[EveryNode[Second]].validate(everyNode)
     returnedErrors shouldBe List.empty[InvalidField]
   }
-}

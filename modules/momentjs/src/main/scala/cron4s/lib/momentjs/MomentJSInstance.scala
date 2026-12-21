@@ -16,27 +16,25 @@
 
 package cron4s.lib.momentjs
 
-import cron4s.CronField
 import cron4s.datetime.{DateTimeError, DateTimeUnit, InvalidFieldValue, IsDateTime}
-
-import moment._
+import cron4s.CronField
+import moment.*
 
 /**
   * Created by alonsodomin on 11/04/2017.
   */
-private[momentjs] final class MomentJSInstance extends IsDateTime[Date] {
-  import CronField._
-  import DateTimeUnit._
+private[momentjs] final class MomentJSInstance extends IsDateTime[Date]:
+  import CronField.*
+  import DateTimeUnit.*
 
   override def plus(dateTime: Date, amount: Int, unit: DateTimeUnit): Option[Date] =
-    Some(unit match {
+    Some(unit match
       case Seconds => dateTime.add(amount, Units.Second)
       case Minutes => dateTime.add(amount, Units.Minute)
       case Hours   => dateTime.add(amount, Units.Hour)
       case Days    => dateTime.add(amount, Units.Day)
       case Weeks   => dateTime.add(amount, Units.Week)
-      case Months  => dateTime.add(amount, Units.Month)
-    })
+      case Months  => dateTime.add(amount, Units.Month))
 
   /**
     * List of the fields supported by this date time representation
@@ -44,7 +42,6 @@ private[momentjs] final class MomentJSInstance extends IsDateTime[Date] {
     * @param dateTime the date time representation
     * @return list of the supported fields
     */
-  @inline
   override def supportedFields(dateTime: Date): List[CronField] = CronField.All
 
   /**
@@ -56,14 +53,13 @@ private[momentjs] final class MomentJSInstance extends IsDateTime[Date] {
     * @return value of the field
     */
   override def get[F <: CronField](dateTime: Date, field: F): Either[DateTimeError, Int] =
-    Right(field match {
+    Right(field match
       case Second     => dateTime.second()
       case Minute     => dateTime.minute()
       case Hour       => dateTime.hour()
       case DayOfMonth => dateTime.date()
       case Month      => dateTime.month() + 1
-      case DayOfWeek  => dateTime.day()
-    })
+      case DayOfWeek  => dateTime.day())
 
   /**
     * Setter access for a specific field in a date-time
@@ -78,28 +74,25 @@ private[momentjs] final class MomentJSInstance extends IsDateTime[Date] {
       dateTime: Date,
       field: F,
       value: Int
-  ): Either[DateTimeError, Date] = {
-    def setter(f: Date => Unit): Date = {
+  ): Either[DateTimeError, Date] =
+    def setter(f: Date => Unit): Date =
       val newDateTime = Moment(dateTime)
       f(newDateTime)
       newDateTime
-    }
 
     def assignFieldValue: Date =
-      field match {
+      field match
         case Second     => setter(_.second(value.toDouble).millisecond(0))
         case Minute     => setter(_.minute(value.toDouble))
         case Hour       => setter(_.hour(value.toDouble))
         case DayOfMonth => setter(_.date(value.toDouble))
         case Month      => setter(_.month((value - 1).toDouble))
         case DayOfWeek  => setter(_.day(value.toDouble))
-      }
 
     def assignmentSucceeded(date: Date) =
       get[F](date, field).toOption.contains(value)
 
     val modifiedDate = assignFieldValue
-    if (assignmentSucceeded(modifiedDate)) Right(modifiedDate)
+    if assignmentSucceeded(modifiedDate) then Right(modifiedDate)
     else Left(InvalidFieldValue(field, value))
-  }
-}
+end MomentJSInstance

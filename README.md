@@ -11,7 +11,7 @@
 [![codecov](https://codecov.io/gh/alonsodomin/cron4s/branch/master/graph/badge.svg)](https://codecov.io/gh/alonsodomin/cron4s)
 [![Mergify Status](https://img.shields.io/endpoint.svg?url=https://api.mergify.com/v1/badges/alonsodomin/cron4s)](https://mergify.com)
 
-Idiomatic Cron expression parsing in Scala and ScalaJS.
+Idiomatic Cron expression parsing in Scala, Scala.js and Scala Native.
 
 ## Documentation
 
@@ -27,15 +27,24 @@ cd cron4s
 sbt test
 ```
 
-The user documentation is built/generated using [`sbt-microsites`](https://47deg.github.io/sbt-microsites/) and requires [Jekyll](https://jekyllrb.com) to be installed in the local machine. To generate and browse the latest docs from master follow these steps from the project's root folder:
+The documentation is built with [mdoc](https://scalameta.org/mdoc/) and [Docusaurus](https://docusaurus.io/) (Node.js + Yarn required). To typecheck the doc examples:
 
 ```bash
-sbt makeMicrosite
-cd docs/target/site
-jekyll serve
+sbt docs/mdoc
 ```
 
-Then make your browser point to <http://127.0.0.1:4000/cron4s> and that's all.
+To preview the site locally:
+
+```bash
+sbt "docs/mdoc --watch"    # in one terminal
+cd website && yarn install && yarn start     # in another
+```
+
+To build the static site (including API docs):
+
+```bash
+sbt docs/docusaurusCreateSite
+```
 
 ### Repository Automation
 

@@ -23,4 +23,4 @@ import scala.scalajs.js.Date
 /**
   * Created by alonsodomin on 29/08/2016.
   */
-class JSCronDateTimeSpec extends CronDateTimeTestKit[Date] with JSTestBase
+class JSCronDateTimeSpec extends CronDateTimeTestKit[Date], JSTestBase

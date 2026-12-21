@@ -1,11 +1,10 @@
-import sbt._
-import Keys._
-
 import org.portablescala.sbtplatformdeps.PlatformDepsPlugin.autoImport._
+import org.scalajs.sbtplugin.ScalaJSPlugin.autoImport.scalaJSVersion
+import sbt._
 import sbtcrossproject.CrossPlugin.autoImport.{crossProject, CrossType, _}
 import scalajscrossproject.ScalaJSCrossPlugin.autoImport._
-import org.scalajs.sbtplugin.ScalaJSPlugin.autoImport.scalaJSVersion
-import scalajsbundler.sbtplugin.ScalaJSBundlerPlugin.autoImport.npmDependencies
+
+import Keys._
 
 object Dependencies {
   object version {
@@ -89,14 +88,9 @@ object Dependencies {
     )
   }
 
-  private val momentjsNpmDeps = Seq(
-    "moment-timezone" -> version.momenttz
-  )
   lazy val momentjs = Def.settings(
     libraryDependencies += ("ru.pavkin" %%% "scala-js-momentjs" % version.momentjs)
-      .cross(CrossVersion.for3Use2_13),
-    Compile / npmDependencies ++= momentjsNpmDeps,
-    Test / npmDependencies ++= momentjsNpmDeps
+      .cross(CrossVersion.for3Use2_13)
   )
 
   lazy val circe = Def.settings(

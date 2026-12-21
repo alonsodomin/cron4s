@@ -16,12 +16,10 @@
 
 package cron4s.lib.joda
 
-import cats.syntax.either._
-
-import cron4s._
-import cron4s.datetime._
-
-import org.joda.time._
+import cats.syntax.either.*
+import cron4s.*
+import cron4s.datetime.*
+import org.joda.time.*
 import org.joda.time.base.BaseLocal
 
 import scala.util.Try
@@ -29,8 +27,8 @@ import scala.util.Try
 /**
   * Created by alonsodomin on 06/02/2017.
   */
-private[joda] abstract class JodaInstance[DT] extends IsDateTime[DT] {
-  import CronField._
+private[joda] abstract class JodaInstance[DT] extends IsDateTime[DT]:
+  import CronField.*
 
   override def plus(dateTime: DT, amount: Int, unit: DateTimeUnit): Option[DT] =
     plusPeriod(dateTime, asPeriod(amount, unit))
@@ -52,16 +50,14 @@ private[joda] abstract class JodaInstance[DT] extends IsDateTime[DT] {
     * @tparam F the CronField type
     * @return value of the field
     */
-  override def get[F <: CronField](dateTime: DT, field: F): Either[DateTimeError, Int] = {
+  override def get[F <: CronField](dateTime: DT, field: F): Either[DateTimeError, Int] =
     val jodaField = asDateTimeFieldType(field)
-    if (isSupported(dateTime, jodaField)) {
-      val mapped: Int => Int = if (field == DayOfWeek) _ % 7 else identity
+    if isSupported(dateTime, jodaField) then
+      val mapped: Int => Int = if field == DayOfWeek then _ % 7 else identity
       getField(dateTime, jodaField)
         .map(mapped)
         .fold(UnsupportedField(field).asLeft[Int])(_.asRight)
-    } else
-      UnsupportedField(field).asLeft
-  }
+    else UnsupportedField(field).asLeft
 
   /**
     * Setter access for a specific field in a date-time
@@ -76,12 +72,12 @@ private[joda] abstract class JodaInstance[DT] extends IsDateTime[DT] {
       dateTime: DT,
       field: F,
       value: Int
-  ): Either[DateTimeError, DT] = {
-    if (field == DayOfWeek) {
-      if (value < 0 || value > 6) InvalidFieldValue(field, value).asLeft
-      else {
+  ): Either[DateTimeError, DT] =
+    if field == DayOfWeek then
+      if value < 0 || value > 6 then InvalidFieldValue(field, value).asLeft
+      else
         val jodaField = asDateTimeFieldType(field)
-        getField(dateTime, jodaField) match {
+        getField(dateTime, jodaField) match
           case Some(current) =>
             val offset = value - (current % 7)
             Either.fromOption(
@@ -89,30 +85,25 @@ private[joda] abstract class JodaInstance[DT] extends IsDateTime[DT] {
               InvalidFieldValue(field, value)
             )
           case None => UnsupportedField(field).asLeft
-        }
-      }
-    } else setField(dateTime, field, value)
-  }
+    else setField(dateTime, field, value)
 
   protected def asPeriod(amount: Int, unit: DateTimeUnit): ReadablePeriod =
-    unit match {
+    unit match
       case DateTimeUnit.Seconds => Seconds.seconds(amount)
       case DateTimeUnit.Minutes => Minutes.minutes(amount)
       case DateTimeUnit.Hours   => Hours.hours(amount)
       case DateTimeUnit.Days    => Days.days(amount)
       case DateTimeUnit.Months  => Months.months(amount)
       case DateTimeUnit.Weeks   => Weeks.weeks(amount)
-    }
 
   protected def asDateTimeFieldType[F <: CronField](field: F): DateTimeFieldType =
-    field match {
+    field match
       case Second     => DateTimeFieldType.secondOfMinute()
       case Minute     => DateTimeFieldType.minuteOfHour()
       case Hour       => DateTimeFieldType.hourOfDay()
       case DayOfMonth => DateTimeFieldType.dayOfMonth()
       case Month      => DateTimeFieldType.monthOfYear()
       case DayOfWeek  => DateTimeFieldType.dayOfWeek()
-    }
 
   protected def isSupported(dateTime: DT, field: DateTimeFieldType): Boolean
 
@@ -121,9 +112,9 @@ private[joda] abstract class JodaInstance[DT] extends IsDateTime[DT] {
   protected def getField(dateTime: DT, field: DateTimeFieldType): Option[Int]
 
   protected def setField(dateTime: DT, field: CronField, value: Int): Either[DateTimeError, DT]
-}
+end JodaInstance
 
-private[joda] final class JodaDateTimeInstance extends JodaInstance[DateTime] {
+private[joda] final class JodaDateTimeInstance extends JodaInstance[DateTime]:
   override protected def isSupported(dateTime: DateTime, field: DateTimeFieldType): Boolean =
     dateTime.isSupported(field)
 
@@ -131,38 +122,35 @@ private[joda] final class JodaDateTimeInstance extends JodaInstance[DateTime] {
     Try(dateTime.plus(period)).toOption
 
   override protected def getField(dateTime: DateTime, field: DateTimeFieldType): Option[Int] =
-    if (dateTime.isSupported(field)) Some(dateTime.get(field))
+    if dateTime.isSupported(field) then Some(dateTime.get(field))
     else None
 
   override protected def setField(
       dateTime: DateTime,
       field: CronField,
       value: Int
-  ): Either[DateTimeError, DateTime] = {
+  ): Either[DateTimeError, DateTime] =
     val fieldType = asDateTimeFieldType(field)
 
-    if (dateTime.isSupported(fieldType)) {
+    if dateTime.isSupported(fieldType) then
       val newDate = Either
         .catchNonFatal(dateTime.withField(fieldType, value))
         .leftMap(_ => InvalidFieldValue(field, value))
 
-      if (fieldType.equals(DateTimeFieldType.secondOfMinute()))
+      if fieldType.equals(DateTimeFieldType.secondOfMinute()) then
         newDate.map(_.withMillisOfSecond(0))
       else newDate
-    } else UnsupportedField(field).asLeft
-  }
-}
+    else UnsupportedField(field).asLeft
 
-private[joda] abstract class JodaLocalBaseInstance[DT <: BaseLocal] extends JodaInstance[DT] {
+private[joda] abstract class JodaLocalBaseInstance[DT <: BaseLocal] extends JodaInstance[DT]:
   override protected def isSupported(dateTime: DT, field: DateTimeFieldType): Boolean =
     dateTime.isSupported(field)
 
   override protected def getField(dateTime: DT, field: DateTimeFieldType): Option[Int] =
-    if (dateTime.isSupported(field)) Some(dateTime.get(field))
+    if dateTime.isSupported(field) then Some(dateTime.get(field))
     else None
-}
 
-private[joda] final class JodaLocalTimeInstance extends JodaLocalBaseInstance[LocalTime] {
+private[joda] final class JodaLocalTimeInstance extends JodaLocalBaseInstance[LocalTime]:
   override protected def plusPeriod(
       dateTime: LocalTime,
       period: ReadablePeriod
@@ -173,22 +161,20 @@ private[joda] final class JodaLocalTimeInstance extends JodaLocalBaseInstance[Lo
       dateTime: LocalTime,
       field: CronField,
       value: Int
-  ): Either[DateTimeError, LocalTime] = {
+  ): Either[DateTimeError, LocalTime] =
     val fieldType = asDateTimeFieldType(field)
 
-    if (dateTime.isSupported(fieldType)) {
+    if dateTime.isSupported(fieldType) then
       val newDate = Either
         .fromTry(Try(dateTime.withField(fieldType, value)))
         .leftMap(_ => InvalidFieldValue(field, value))
 
-      if (fieldType.equals(DateTimeFieldType.secondOfMinute()))
+      if fieldType.equals(DateTimeFieldType.secondOfMinute()) then
         newDate.map(_.withMillisOfSecond(0))
       else newDate
-    } else UnsupportedField(field).asLeft
-  }
-}
+    else UnsupportedField(field).asLeft
 
-private[joda] final class JodaLocalDateInstance extends JodaLocalBaseInstance[LocalDate] {
+private[joda] final class JodaLocalDateInstance extends JodaLocalBaseInstance[LocalDate]:
   override protected def plusPeriod(
       dateTime: LocalDate,
       period: ReadablePeriod
@@ -199,18 +185,16 @@ private[joda] final class JodaLocalDateInstance extends JodaLocalBaseInstance[Lo
       dateTime: LocalDate,
       field: CronField,
       value: Int
-  ): Either[DateTimeError, LocalDate] = {
+  ): Either[DateTimeError, LocalDate] =
     val fieldType = asDateTimeFieldType(field)
 
-    if (dateTime.isSupported(fieldType))
+    if dateTime.isSupported(fieldType) then
       Either
         .catchNonFatal(dateTime.withField(fieldType, value))
         .leftMap(_ => InvalidFieldValue(field, value))
     else UnsupportedField(field).asLeft
-  }
-}
 
-private[joda] final class JodaLocalDateTimeInstance extends JodaLocalBaseInstance[LocalDateTime] {
+private[joda] final class JodaLocalDateTimeInstance extends JodaLocalBaseInstance[LocalDateTime]:
   override protected def plusPeriod(
       dateTime: LocalDateTime,
       period: ReadablePeriod
@@ -221,17 +205,15 @@ private[joda] final class JodaLocalDateTimeInstance extends JodaLocalBaseInstanc
       dateTime: LocalDateTime,
       field: CronField,
       value: Int
-  ): Either[DateTimeError, LocalDateTime] = {
+  ): Either[DateTimeError, LocalDateTime] =
     val fieldType = asDateTimeFieldType(field)
 
-    if (dateTime.isSupported(fieldType)) {
+    if dateTime.isSupported(fieldType) then
       val newDate = Either
         .catchNonFatal(dateTime.withField(fieldType, value))
         .leftMap(_ => InvalidFieldValue(field, value))
 
-      if (fieldType.equals(DateTimeFieldType.secondOfMinute()))
+      if fieldType.equals(DateTimeFieldType.secondOfMinute()) then
         newDate.map(_.withMillisOfSecond(0))
       else newDate
-    } else UnsupportedField(field).asLeft
-  }
-}
+    else UnsupportedField(field).asLeft

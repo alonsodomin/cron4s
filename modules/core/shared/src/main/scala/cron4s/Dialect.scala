@@ -16,8 +16,7 @@
 
 package cron4s
 
-object Dialect {
+object Dialect:
   val Quartz = parsing.QuartzParser
 
   val Default = Quartz
-}

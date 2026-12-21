@@ -17,10 +17,9 @@
 package cron4s.lib.momentjs
 
 import cron4s.testkit.CronDateTimeTestKit
-
 import moment.Date
 
 /**
   * Created by alonsodomin on 11/04/2017.
   */
-class MomentJSCronDateTimeSpec extends CronDateTimeTestKit[Date] with MomentJSTestBase
+class MomentJSCronDateTimeSpec extends CronDateTimeTestKit[Date], MomentJSTestBase

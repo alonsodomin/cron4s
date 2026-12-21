@@ -16,42 +16,36 @@
 
 package cron4s.testkit.laws
 
-import cats.laws._
-
-import cron4s.CronField
-import cron4s.datetime.{IsDateTime, DateTimeNode}
+import cats.laws.*
+import cron4s.datetime.{DateTimeNode, IsDateTime}
 import cron4s.expr.FieldExpr
-import cron4s.syntax.node._
+import cron4s.syntax.node.given
+import cron4s.CronField
 
 /**
   * Created by alonsodomin on 28/08/2016.
   */
-trait DateTimeNodeLaws[E[_ <: CronField], F <: CronField, DateTime] {
-  implicit def DT: IsDateTime[DateTime]
-  implicit def expr: FieldExpr[E, F]
-  implicit def TC: DateTimeNode[E, F]
+trait DateTimeNodeLaws[E[_ <: CronField], F <: CronField, DateTime]:
+  given DT: IsDateTime[DateTime]
+  given expr: FieldExpr[E, F]
+  given TC: DateTimeNode[E, F]
 
-  def matchable(e: E[F], dt: DateTime): IsEq[Boolean] = {
+  def matchable(e: E[F], dt: DateTime): IsEq[Boolean] =
     val fieldVal = DT.get(dt, expr.unit(e).field).toOption
     e.matchesIn(dt) <-> fieldVal.exists(expr.matches(e)(_))
-  }
 
   def forward(e: E[F], from: DateTime): IsEq[Option[DateTime]] =
     e.nextIn(from) <-> e.stepIn(from, 1)
 
   def backwards(e: E[F], from: DateTime): IsEq[Option[DateTime]] =
     e.prevIn(from) <-> e.stepIn(from, -1)
-}
 
-object DateTimeNodeLaws {
-  def apply[E[_ <: CronField], F <: CronField, DateTime](implicit
-      dt0: IsDateTime[DateTime],
+object DateTimeNodeLaws:
+  def apply[E[_ <: CronField], F <: CronField, DateTime: IsDateTime](using
       expr0: FieldExpr[E, F],
       TC0: DateTimeNode[E, F]
   ): DateTimeNodeLaws[E, F, DateTime] =
-    new DateTimeNodeLaws[E, F, DateTime] {
-      implicit def DT: IsDateTime[DateTime] = dt0
-      implicit def expr: FieldExpr[E, F]    = expr0
-      implicit def TC: DateTimeNode[E, F]   = TC0
-    }
-}
+    new DateTimeNodeLaws[E, F, DateTime]:
+      given DT: IsDateTime[DateTime] = summon[IsDateTime[DateTime]]
+      given expr: FieldExpr[E, F]    = expr0
+      given TC: DateTimeNode[E, F]   = TC0

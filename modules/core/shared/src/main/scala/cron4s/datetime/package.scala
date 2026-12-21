@@ -23,35 +23,31 @@ import scala.language.implicitConversions
 /**
   * Created by alonsodomin on 24/01/2017.
   */
-package object datetime {
+package object datetime:
   private[datetime] def applyRange(
       expr: DateCronExpr
-  ): List[IndexedSeq[Int]] = {
-    expr.raw match {
+  ): List[IndexedSeq[Int]] =
+    expr.raw match
       case (daysOfMonth, months, daysOfWeek) =>
         List(
           cron4s.expr.ops.range(daysOfMonth),
           cron4s.expr.ops.range(months),
           cron4s.expr.ops.range(daysOfWeek)
         )
-    }
-  }
   private[datetime] def applyRange(
       expr: TimeCronExpr
-  ): List[IndexedSeq[Int]] = {
-    expr.raw match {
+  ): List[IndexedSeq[Int]] =
+    expr.raw match
       case (seconds, minutes, hours) =>
         List(
           cron4s.expr.ops.range(seconds),
           cron4s.expr.ops.range(minutes),
           cron4s.expr.ops.range(hours)
         )
-    }
-  }
   private[datetime] def applyRange(
       expr: CronExpr
-  ): List[IndexedSeq[Int]] = {
-    expr.raw match {
+  ): List[IndexedSeq[Int]] =
+    expr.raw match
       case (seconds, minutes, hours, daysOfMonth, months, daysOfWeek) =>
         List(
           cron4s.expr.ops.range(seconds),
@@ -61,10 +57,8 @@ package object datetime {
           cron4s.expr.ops.range(months),
           cron4s.expr.ops.range(daysOfWeek)
         )
-    }
-  }
 
-  import CronField._
+  import CronField.*
 
   private[datetime] type AnyCron =
     CronExpr | TimeCronExpr | DateCronExpr
@@ -73,4 +67,4 @@ package object datetime {
     Second *: Minute *: Hour *: DayOfMonth *: Month *: DayOfWeek *: EmptyTuple
   val FieldSeq: FieldSeq =
     Second *: Minute *: Hour *: DayOfMonth *: Month *: DayOfWeek *: EmptyTuple
-}
+end datetime

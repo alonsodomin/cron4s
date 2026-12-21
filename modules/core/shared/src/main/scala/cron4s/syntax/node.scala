@@ -16,33 +16,29 @@
 
 package cron4s.syntax
 
+import cron4s.datetime.{DateTimeNode, IsDateTime}
 import cron4s.CronField
-import cron4s.datetime.{IsDateTime, DateTimeNode}
 
 private[syntax] class DateTimeNodeOps[E[_ <: CronField], F <: CronField](
     self: E[F],
     tc: DateTimeNode[E, F]
-) {
-  def matchesIn[DateTime](dt: DateTime)(implicit DT: IsDateTime[DateTime]): Boolean =
-    tc.matchesIn(self, DT)(dt)
+):
+  def matchesIn[DateTime: IsDateTime](dt: DateTime): Boolean =
+    tc.matchesIn(self, summon[IsDateTime[DateTime]])(dt)
 
-  def nextIn[DateTime](dateTime: DateTime)(implicit DT: IsDateTime[DateTime]): Option[DateTime] =
-    tc.nextIn(self, DT)(dateTime)
+  def nextIn[DateTime: IsDateTime](dateTime: DateTime): Option[DateTime] =
+    tc.nextIn(self, summon[IsDateTime[DateTime]])(dateTime)
 
-  def prevIn[DateTime](dateTime: DateTime)(implicit DT: IsDateTime[DateTime]): Option[DateTime] =
-    tc.prevIn(self, DT)(dateTime)
+  def prevIn[DateTime: IsDateTime](dateTime: DateTime): Option[DateTime] =
+    tc.prevIn(self, summon[IsDateTime[DateTime]])(dateTime)
 
-  def stepIn[DateTime](dateTime: DateTime, step: Int)(implicit
-      DT: IsDateTime[DateTime]
-  ): Option[DateTime] =
-    tc.stepIn(self, DT)(dateTime, step)
-}
+  def stepIn[DateTime: IsDateTime](dateTime: DateTime, step: Int): Option[DateTime] =
+    tc.stepIn(self, summon[IsDateTime[DateTime]])(dateTime, step)
 
-private[syntax] trait DateTimeNodeSyntax {
-  implicit def toDateTimeNodeOps[E[_ <: CronField], F <: CronField, DateTime](
-      target: E[F]
-  )(implicit tc0: DateTimeNode[E, F]): DateTimeNodeOps[E, F] =
-    new DateTimeNodeOps[E, F](target, tc0)
-}
+private[syntax] trait DateTimeNodeSyntax:
+  given [E[_ <: CronField], F <: CronField](using
+      tc0: DateTimeNode[E, F]
+  ): Conversion[E[F], DateTimeNodeOps[E, F]] =
+    (target: E[F]) => new DateTimeNodeOps[E, F](target, tc0)
 
 object node extends DateTimeNodeSyntax

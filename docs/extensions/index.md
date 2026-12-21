@@ -1,8 +1,5 @@
 ---
-layout: docs
 title: "Extensions"
-section: "extensions"
-position: 2
 ---
 
 `cron4s` provides a series of extensions that add interoperability with other commonly used libraries. These
