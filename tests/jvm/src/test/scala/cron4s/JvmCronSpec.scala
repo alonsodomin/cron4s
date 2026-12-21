@@ -17,25 +17,7 @@
 package cron4s
 
 import org.scalatest.flatspec.AnyFlatSpec
-import org.scalatest.matchers.should.Matchers
 
-import scala.annotation.nowarn
-
-class ParserCombinatorsCronSpec extends AnyFlatSpec with CronSpec {
-  @nowarn("cat=deprecation")
-  def parser = parsing.Parser
-}
-
-class AttoCronSpec extends AnyFlatSpec with CronSpec {
-  def parser = atto.Parser
-}
-
-@nowarn("cat=deprecation")
-class CronParserComparisonSpec extends AnyFlatSpec with Matchers {
-  import CronSpec._
-
-  "Parser-Combinators and Atto parsers" should "parse valid expressions with the same result" in
-    forAll(CronSpec.validExpressions) { expr =>
-      parsing.Parser.parse(expr) shouldBe atto.Parser.parse(expr)
-    }
+class QuartzCronSpec extends AnyFlatSpec, CronSpec {
+  def parser = parsing.QuartzParser
 }

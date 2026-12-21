@@ -21,11 +21,12 @@ import cron4s.expr.{EachNode, EveryNode}
 
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.flatspec.AnyFlatSpec
+import cron4s.expr.NodeConversions
 
 /**
   * Created by alonsodomin on 31/12/2016.
   */
-class EveryNodeValidatorRegressionSpec extends AnyFlatSpec with Matchers {
+class EveryNodeValidatorRegressionSpec extends AnyFlatSpec, Matchers, NodeConversions {
   import CronField._
 
   "An Every node" should "pass validation if it's evenly divided" in {

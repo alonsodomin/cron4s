@@ -119,4 +119,6 @@ trait InputGenerators {
   } yield (s"$start-$end", (start, end))
   val namedDaysOfWeekSeqGen: Gen[(String, List[Either[String, (String, String)]])] =
     sequencedGen(namedDaysOfWeekGen, namedDaysOfWeekRangeGen)
+
+  val cronUnit: Gen[CronUnit[? <: CronField]] = Gen.oneOf(CronUnit.All)
 }
