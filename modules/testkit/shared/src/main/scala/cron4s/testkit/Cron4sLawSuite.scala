@@ -18,50 +18,50 @@ package cron4s.testkit
 
 import cats.instances.AllInstances
 import cats.syntax.AllSyntax
-
 import cron4s.platform.Platform
-
+import org.scalactic.anyvals.{PosInt, PosZInt}
+import org.scalatest.funsuite.AnyFunSuite
+import org.scalatest.matchers.should.Matchers
+import org.scalatest.prop.Configuration
+import org.scalatest.propspec.AnyPropSpec
+import org.scalatestplus.scalacheck.ScalaCheckDrivenPropertyChecks
 import org.typelevel.discipline.scalatest.FunSuiteDiscipline
 
-import org.scalactic.anyvals.{PosInt, PosZInt}
-import org.scalatest.matchers.should.Matchers
-import org.scalatest.funsuite.AnyFunSuite
-import org.scalatest.propspec.AnyPropSpec
-import org.scalatest.prop.Configuration
-import org.scalatestplus.scalacheck.ScalaCheckDrivenPropertyChecks
-
-trait TestSettings extends Configuration {
+trait TestSettings extends Configuration:
   lazy val defaultPropertyCheckConfig: PropertyCheckConfiguration =
     PropertyCheckConfiguration(
-      minSuccessful = if (Platform.isJvm || Platform.isNative) PosInt(50) else PosInt(5),
+      minSuccessful = if Platform.isJvm || Platform.isNative then PosInt(50) else PosInt(5),
       minSize = PosZInt(0),
-      sizeRange = if (Platform.isJvm || Platform.isNative) PosZInt(10) else PosZInt(5),
+      sizeRange = if Platform.isJvm || Platform.isNative then PosZInt(10) else PosZInt(5),
       workers = PosInt(1)
     )
 
   lazy val slowPropertyCheckConfig: PropertyCheckConfiguration =
-    if (Platform.isJvm) defaultPropertyCheckConfig
+    if Platform.isJvm then defaultPropertyCheckConfig
     else PropertyCheckConfiguration(minSuccessful = 1, sizeRange = 1)
-}
 
 trait Cron4sLawSuite
-    extends AnyFunSuite with Matchers with ScalaCheckDrivenPropertyChecks with FunSuiteDiscipline
-    with TestSettings with AllInstances with AllSyntax {
-  implicit override val generatorDrivenConfig: PropertyCheckConfiguration =
+    extends AnyFunSuite,
+      Matchers,
+      ScalaCheckDrivenPropertyChecks,
+      FunSuiteDiscipline,
+      TestSettings,
+      AllInstances,
+      AllSyntax:
+  override val generatorDrivenConfig: PropertyCheckConfiguration =
     defaultPropertyCheckConfig
-}
+  given PropertyCheckConfiguration = generatorDrivenConfig
 
-trait SlowCron4sLawSuite extends Cron4sLawSuite {
-  implicit override val generatorDrivenConfig: PropertyCheckConfiguration =
+trait SlowCron4sLawSuite extends Cron4sLawSuite:
+  override val generatorDrivenConfig: PropertyCheckConfiguration =
     slowPropertyCheckConfig
-}
 
-abstract class Cron4sPropSpec extends AnyPropSpec with TestSettings {
-  override implicit val generatorDrivenConfig: PropertyCheckConfiguration =
+abstract class Cron4sPropSpec extends AnyPropSpec, TestSettings:
+  override val generatorDrivenConfig: PropertyCheckConfiguration =
     defaultPropertyCheckConfig
-}
+  given PropertyCheckConfiguration = generatorDrivenConfig
 
-abstract class SlowCron4sPropSpec extends AnyPropSpec with TestSettings {
-  override implicit val generatorDrivenConfig: PropertyCheckConfiguration =
+abstract class SlowCron4sPropSpec extends AnyPropSpec, TestSettings:
+  override val generatorDrivenConfig: PropertyCheckConfiguration =
     slowPropertyCheckConfig
-}
+  given PropertyCheckConfiguration = generatorDrivenConfig

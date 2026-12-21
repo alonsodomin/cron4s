@@ -18,6 +18,5 @@ package cron4s
 
 import org.scalatest.flatspec.AnyFlatSpec
 
-class QuartzCronSpec extends AnyFlatSpec, CronSpec {
+class QuartzCronSpec extends AnyFlatSpec, CronSpec:
   def parser = parsing.QuartzParser
-}

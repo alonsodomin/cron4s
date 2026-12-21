@@ -17,31 +17,31 @@
 package cron4s.syntax
 
 import cats.{Eq, Foldable, MonoidK}
-import cats.syntax.foldable._
-
+import cats.syntax.foldable.*
 import cron4s.base.Predicate
 
 /**
   * Created by alonsodomin on 29/07/2016.
   */
-trait PredicateSyntax {
+trait PredicateSyntax:
   def always[A](value: => Boolean): Predicate[A] = Predicate(_ => value)
 
   def not[A](m: Predicate[A]): Predicate[A] = Predicate(a => !m(a))
 
   def equalTo[A: Eq](a: A): Predicate[A] = Predicate(b => Eq[A].eqv(a, b))
 
-  def noneOf[C[_], A](c: C[Predicate[A]])(implicit ev: Foldable[C]): Predicate[A] =
+  def noneOf[C[_]: Foldable, A](c: C[Predicate[A]]): Predicate[A] =
     not(allOf(c))
 
-  def anyOf[C[_], A](c: C[Predicate[A]])(implicit ev: Foldable[C]): Predicate[A] =
-    Predicate(a => ev.exists(c)(_(a)))
+  def anyOf[C[_]: Foldable, A](c: C[Predicate[A]]): Predicate[A] =
+    Predicate(a => summon[Foldable[C]].exists(c)(_(a)))
 
-  def allOf[C[_], A](c: C[Predicate[A]])(implicit ev: Foldable[C]): Predicate[A] =
-    Predicate(a => ev.forall(c)(_(a)))
+  def allOf[C[_]: Foldable, A](c: C[Predicate[A]]): Predicate[A] =
+    Predicate(a => summon[Foldable[C]].forall(c)(_(a)))
 
-  def asOf[C[_]: Foldable, A](c: C[Predicate[A]])(implicit M: MonoidK[Predicate]): Predicate[A] =
+  def asOf[C[_]: Foldable, A](
+      c: C[Predicate[A]]
+  )(using M: MonoidK[Predicate]): Predicate[A] =
     c.foldLeft(M.empty[A])((a, b) => M.combineK(a, b))
-}
 
 object predicate extends PredicateSyntax

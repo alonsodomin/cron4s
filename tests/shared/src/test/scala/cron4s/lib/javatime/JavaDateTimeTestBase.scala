@@ -16,14 +16,14 @@
 
 package cron4s.lib.javatime
 
-import java.time._
-
 import cron4s.testkit.DateTimeTestKitBase
+
+import java.time.*
 
 /**
   * Created by alonsodomin on 29/08/2016.
   */
-trait JavaLocalDateTestBase extends DateTimeTestKitBase[LocalDate] {
+trait JavaLocalDateTestBase extends DateTimeTestKitBase[LocalDate]:
   def createDateTime(
       seconds: Int,
       minutes: Int,
@@ -33,9 +33,8 @@ trait JavaLocalDateTestBase extends DateTimeTestKitBase[LocalDate] {
       year: Int
   ): LocalDate =
     LocalDate.of(year, month, dayOfMonth)
-}
 
-trait JavaLocalTimeTestBase extends DateTimeTestKitBase[LocalTime] {
+trait JavaLocalTimeTestBase extends DateTimeTestKitBase[LocalTime]:
   def createDateTime(
       seconds: Int,
       minutes: Int,
@@ -45,9 +44,8 @@ trait JavaLocalTimeTestBase extends DateTimeTestKitBase[LocalTime] {
       year: Int
   ): LocalTime =
     LocalTime.of(hours, minutes, seconds)
-}
 
-trait JavaLocalDateTimeTestBase extends DateTimeTestKitBase[LocalDateTime] {
+trait JavaLocalDateTimeTestBase extends DateTimeTestKitBase[LocalDateTime]:
   def createDateTime(
       seconds: Int,
       minutes: Int,
@@ -57,9 +55,8 @@ trait JavaLocalDateTimeTestBase extends DateTimeTestKitBase[LocalDateTime] {
       year: Int
   ): LocalDateTime =
     LocalDateTime.of(year, month, dayOfMonth, hours, minutes, seconds)
-}
 
-trait JavaZonedDateTimeTestBase extends DateTimeTestKitBase[ZonedDateTime] {
+trait JavaZonedDateTimeTestBase extends DateTimeTestKitBase[ZonedDateTime]:
   def createDateTime(
       seconds: Int,
       minutes: Int,
@@ -69,9 +66,8 @@ trait JavaZonedDateTimeTestBase extends DateTimeTestKitBase[ZonedDateTime] {
       year: Int
   ): ZonedDateTime =
     ZonedDateTime.of(year, month, dayOfMonth, hours, minutes, seconds, 0, ZoneOffset.UTC)
-}
 
-trait JavaOffsetDateTimeTestBase extends DateTimeTestKitBase[OffsetDateTime] {
+trait JavaOffsetDateTimeTestBase extends DateTimeTestKitBase[OffsetDateTime]:
   def createDateTime(
       seconds: Int,
       minutes: Int,
@@ -81,4 +77,3 @@ trait JavaOffsetDateTimeTestBase extends DateTimeTestKitBase[OffsetDateTime] {
       year: Int
   ): OffsetDateTime =
     OffsetDateTime.of(year, month, dayOfMonth, hours, minutes, seconds, 0, ZoneOffset.UTC)
-}

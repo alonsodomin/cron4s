@@ -16,30 +16,27 @@
 
 package cron4s.testkit.discipline
 
-import cats.Eq
-import cats.laws.discipline.*
 import cats.implicits.*
-
-import cron4s.CronField
+import cats.laws.discipline.*
+import cats.Eq
 import cron4s.datetime.IsDateTime
-import cron4s.testkit.CronFieldValue
 import cron4s.testkit.laws.IsDateTimeLaws
-
+import cron4s.testkit.CronFieldValue
+import cron4s.CronField
 import org.scalacheck.*
-import Prop.*
-
 import org.typelevel.discipline.Laws
+
+import Prop.*
 
 /**
   * Created by alonsodomin on 29/08/2016.
   */
-trait IsDateTimeTests[DateTime] extends Laws {
+trait IsDateTimeTests[DateTime] extends Laws:
   def laws: IsDateTimeLaws[DateTime]
 
-  def dateTime[F <: CronField](implicit
+  def dateTime[F <: CronField: Arbitrary](using
       arbDateTime: Arbitrary[DateTime],
-      arbFieldValue: Arbitrary[CronFieldValue[F]],
-      arbField: Arbitrary[F]
+      arbFieldValue: Arbitrary[CronFieldValue[F]]
   ): RuleSet =
     new DefaultRuleSet(
       name = "dateTime",
@@ -48,14 +45,8 @@ trait IsDateTimeTests[DateTime] extends Laws {
       "immutability" -> forAll(laws.immutability[F]),
       "settable"     -> forAll(laws.settable[F])
     )
-}
 
-object IsDateTimeTests {
-  def apply[DateTime](implicit
-      dtEv: IsDateTime[DateTime],
-      eqEv: Eq[DateTime]
-  ): IsDateTimeTests[DateTime] =
-    new IsDateTimeTests[DateTime] {
+object IsDateTimeTests:
+  def apply[DateTime: IsDateTime: Eq]: IsDateTimeTests[DateTime] =
+    new IsDateTimeTests[DateTime]:
       val laws: IsDateTimeLaws[DateTime] = IsDateTimeLaws[DateTime]
-    }
-}

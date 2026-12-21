@@ -19,6 +19,5 @@ package parsing
 
 import cron4s.expr.CronExpr
 
-trait Parser {
+trait Parser:
   def parse(input: String): Either[Error, CronExpr]
-}

@@ -1,8 +1,16 @@
-import sbtcrossproject.CrossPlugin.autoImport.{CrossType, crossProject}
 import com.typesafe.tools.mima.core._
 import com.typesafe.tools.mima.plugin.MimaPlugin.mimaDefaultSettings
+import sbt.librarymanagement.DependencyResolution
+import sbt.librarymanagement.DependencyResolutionInterface
+import sbt.librarymanagement.ModuleDescriptor
+import sbt.librarymanagement.ModuleDescriptorConfiguration
+import sbt.librarymanagement.UnresolvedWarningConfiguration
+import sbt.librarymanagement.UpdateConfiguration
+import sbtcrossproject.CrossPlugin.autoImport.{crossProject, CrossType}
+
 import scala.xml.transform.{RewriteRule, RuleTransformer}
-import microsites._
+
+import _root_.mdoc.{DocusaurusPlugin, MdocPlugin}
 
 lazy val consoleImports =
   settingKey[Seq[String]]("Base imports in the console")
@@ -19,7 +27,7 @@ inThisBuild(
     organizationName := "Antonio Alonso Dominguez",
     description      := "CRON expression parser for Scala",
     startYear        := Some(2017),
-    scalaVersion     := "3.10.0",
+    scalaVersion     := "3.10.1",
     homepage         := Some(url("https://github.com/alonsodomin/cron4s")),
     licenses += ("Apache-2.0", url("https://www.apache.org/licenses/LICENSE-2.0.txt")),
     scmInfo := Some(
@@ -43,7 +51,8 @@ inThisBuild(
       )
     ),
     libraryDependencySchemes += "org.scala-lang.modules" %% "scala-xml" % VersionScheme.Always,
-    versionScheme                                        := Some("semver-spec")
+    versionScheme                                        := Some("semver-spec"),
+    evictionErrorLevel                                   := Level.Warn
   ) ++ GithubWorkflow.settings
 )
 
@@ -85,11 +94,11 @@ lazy val commonJvmSettings = Seq(
 lazy val commonJsSettings = Seq(
   Global / scalaJSStage := FastOptStage,
   scalaJSLinkerConfig   := scalaJSLinkerConfig.value.withModuleKind(ModuleKind.CommonJSModule),
-  jsEnv                 := new org.scalajs.jsenv.nodejs.NodeJSEnv()
+  jsEnv                 := Def.uncached(new org.scalajs.jsenv.nodejs.NodeJSEnv())
 )
 
 lazy val consoleSettings = Seq(
-  consoleImports ++= Seq("java.time._", "cron4s.lib.javatime._")
+  consoleImports ++= Seq("java.time.*", "cron4s.lib.javatime.*")
 )
 
 lazy val publishSettings = Seq(
@@ -126,94 +135,58 @@ lazy val coverageSettings = Seq(
   coverageExcludedPackages   := "cron4s\\.bench\\..*"
 )
 
-def mimaSettings(module: String): Seq[Setting[_]] =
+def mimaSettings(module: String): Seq[Setting[?]] =
   Seq(
     mimaPreviousArtifacts := previousStableVersion.value
       .map(organization.value %% s"cron4s-$module" % _)
       .toSet,
-    mimaBinaryIssueFilters ++= Seq(
-      // Core Exclusions
-      ProblemFilters.exclude[DirectMissingMethodProblem]("cron4s.ParseFailed.expected"),
-      ProblemFilters.exclude[MissingClassProblem]("cron4s.parser$"),
-      ProblemFilters.exclude[MissingClassProblem]("cron4s.parser"),
-      ProblemFilters.exclude[MissingClassProblem]("cron4s.CronInterpolator$"),
-      ProblemFilters.exclude[DirectMissingMethodProblem]("cron4s.package.Cron4sStringContext"),
-      ProblemFilters.exclude[MissingClassProblem]("cron4s.package$Cron4sStringContext"),
-      ProblemFilters.exclude[MissingClassProblem]("cron4s.CronInterpolator"),
-      ProblemFilters.exclude[InheritedNewAbstractMethodProblem](
-        "cron4s.syntax.AllSyntax.toCronStringInterpolator"
-      ),
-      ProblemFilters
-        .exclude[InheritedNewAbstractMethodProblem]("cron4s.syntax.AllSyntax.embedCronStrings"),
-      ProblemFilters.exclude[InheritedNewAbstractMethodProblem](
-        "cron4s.syntax.AllSyntax.cron4s$syntax$CronStringSyntax$_setter_$embedCronStrings_="
-      ),
-      ProblemFilters.exclude[MissingTypesProblem]("cron4s.ParseFailed$"),
-      ProblemFilters.exclude[DirectMissingMethodProblem]("cron4s.ParseFailed.tupled"),
-      ProblemFilters.exclude[DirectMissingMethodProblem]("cron4s.ParseFailed.curried"),
-      ProblemFilters.exclude[DirectMissingMethodProblem]("cron4s.ParseFailed.msg"),
-      ProblemFilters.exclude[IncompatibleMethTypeProblem]("cron4s.ParseFailed.*"),
-      ProblemFilters.exclude[IncompatibleResultTypeProblem]("cron4s.ParseFailed.*"),
-      ProblemFilters.exclude[IncompatibleResultTypeProblem]("cron4s.parsing.*.handleError"),
-      // Doobie exclusions
-      ProblemFilters.exclude[IncompatibleResultTypeProblem]("cron4s.doobie.package.cronExprMeta"),
-      // Exclussions due to changes in scalatest and cats-testkit
-      ProblemFilters.exclude[Problem]("cron4s.testkit.*")
-    )
+    // The 0.8.2 POMs of some modules depend on cron4s-parserc_3:0.8.2, which was never
+    // published. MiMa only needs the previous artifact's own jar, so tolerate the gap.
+    mimaDependencyResolution := {
+      val resolution = dependencyResolution.value
+      val lenient    = new DependencyResolutionInterface {
+        override def moduleDescriptor(config: ModuleDescriptorConfiguration): ModuleDescriptor =
+          resolution.moduleDescriptor(config)
+        override def update(
+            module: ModuleDescriptor,
+            config: UpdateConfiguration,
+            unresolved: UnresolvedWarningConfiguration,
+            log: sbt.util.Logger
+        ) =
+          resolution.update(module, config.withMissingOk(true), unresolved, log)
+      }
+      DependencyResolution(lenient)
+    }
   )
 
-lazy val docsMappingsAPIDir =
-  settingKey[String]("Name of subdirectory in site target directory for api docs")
+lazy val updateChangelog =
+  taskKey[Unit]("Generate the changelog page from CHANGELOG.md")
 
 lazy val docSettings = Seq(
-  micrositeName                          := "Cron4s",
-  micrositeDescription                   := "Scala CRON Parser",
-  micrositeHighlightTheme                := "atom-one-light",
-  micrositeAuthor                        := "Antonio Alonso Dominguez",
-  micrositeGithubOwner                   := "alonsodomin",
-  micrositeGithubRepo                    := "cron4s",
-  micrositeGitterChannel                 := true,
-  micrositeUrl                           := "https://www.alonsodomin.me",
-  micrositeBaseUrl                       := "/cron4s",
-  micrositeHomepage                      := "https://www.alonsodomin.me/cron4s/",
-  micrositeDocumentationUrl              := "/cron4s/api/cron4s/index.html",
-  micrositeDocumentationLabelDescription := "API Documentation",
-  micrositeExtraMdFiles                  := Map(
-    file("CHANGELOG.md") -> ExtraMdFileConfig(
-      "changelog.md",
-      "page",
-      Map(
-        "title"    -> "Change Log",
-        "section"  -> "changelog",
-        "position" -> "3"
-      )
-    )
+  mdocVariables := Map(
+    "CRON4S_VERSION"       -> version.value,
+    "CIRCE_VERSION"        -> Dependencies.version.circe,
+    "DOOBIE_VERSION"       -> Dependencies.version.doobie,
+    "DECLINE_VERSION"      -> Dependencies.version.decline,
+    "JODA_TIME_VERSION"    -> Dependencies.version.jodaTime,
+    "JODA_CONVERT_VERSION" -> Dependencies.version.jodaConvert,
+    "MOMENTTZ_VERSION"     -> Dependencies.version.momenttz,
+    "MOMENTJS_VERSION"     -> Dependencies.version.momentjs
   ),
-  micrositePushSiteWith := {
-    if (githubIsWorkflowBuild.value) GitHub4s else GHPagesPlugin
+  Test / fork := true,
+  ScalaUnidoc / unidoc / target := (LocalRootProject / baseDirectory).value / "website" / "static" / "api",
+  cleanFiles += (ScalaUnidoc / unidoc / target).value,
+  updateChangelog := {
+    val src  = (LocalRootProject / baseDirectory).value / "CHANGELOG.md"
+    val dest = mdocIn.value / "changelog.md"
+    IO.write(dest, "---\ntitle: Changelog\nsidebar_position: 99\n---\n\n" + IO.read(src))
   },
-  micrositeGithubToken := sys.env.get("GITHUB_TOKEN"),
-  micrositeConfigYaml  := ConfigYml(
-    yamlCustomProperties = Map(
-      "cron4sVersion"      -> version.value,
-      "circeVersion"       -> Dependencies.version.circe,
-      "doobieVersion"      -> Dependencies.version.doobie,
-      "declineVersion"     -> Dependencies.version.decline,
-      "jodaTimeVersion"    -> Dependencies.version.jodaTime,
-      "jodaConvertVersion" -> Dependencies.version.jodaConvert,
-      "momenttzVersion"    -> Dependencies.version.momenttz,
-      "momentjsVersion"    -> Dependencies.version.momentjs
+  docusaurusCreateSite := docusaurusCreateSite
+    .dependsOn(
+      Compile / unidoc,
+      updateChangelog
     )
-  ),
-  mdocIn             := sourceDirectory.value / "main" / "mdoc",
-  Test / fork        := true,
-  docsMappingsAPIDir := "api",
-  addMappingsToSiteDir(
-    ScalaUnidoc / packageDoc / mappings,
-    docsMappingsAPIDir
-  ),
-  ghpagesNoJekyll                            := false,
-  git.remoteRepo                             := "https://github.com/alonsodomin/cron4s.git",
+    .value,
   ScalaUnidoc / unidoc / unidocProjectFilter := inProjects(
     core.jvm,
     circe.jvm,
@@ -226,7 +199,7 @@ lazy val docSettings = Seq(
   ScalaUnidoc / unidoc / scalacOptions ++= Seq(
     "-Xfatal-warnings",
     "-doc-source-url",
-    scmInfo.value.get.browseUrl + "/tree/master€{FILE_PATH}.scala",
+    scmInfo.value.get.browseUrl.toString + "/tree/master€{FILE_PATH}.scala",
     "-sourcepath",
     (LocalRootProject / baseDirectory).value.getAbsolutePath,
     "-groups",
@@ -313,7 +286,8 @@ lazy val cron4sNative = (project in file(".native"))
   )
 
 lazy val docs = project
-  .enablePlugins(MicrositesPlugin, ScalaUnidocPlugin, GhpagesPlugin)
+  .in(file(".docs"))
+  .enablePlugins(MdocPlugin, DocusaurusPlugin, ScalaUnidocPlugin)
   .settings(
     moduleName := "cron4s-docs"
   )
@@ -396,7 +370,7 @@ lazy val joda = (project in file("modules/joda"))
   .settings(
     name       := "joda",
     moduleName := "cron4s-joda",
-    consoleImports ++= Seq("org.joda.time._", "cron4s.lib.joda._")
+    consoleImports ++= Seq("org.joda.time.*", "cron4s.lib.joda.*")
   )
   .settings(commonSettings)
   .settings(commonJvmSettings)
@@ -405,14 +379,39 @@ lazy val joda = (project in file("modules/joda"))
   .settings(mimaSettings("joda"))
   .dependsOn(core.jvm, testkit.jvm % Test)
 
+lazy val momentjsEnv =
+  taskKey[org.scalajs.jsenv.JSEnv]("Node.js env with moment-timezone installed")
+
 lazy val momentjs = (project in file("modules/momentjs"))
-  .enablePlugins(AutomateHeaderPlugin, ScalaJSPlugin, ScalafmtPlugin, ScalaJSBundlerPlugin)
+  .enablePlugins(AutomateHeaderPlugin, ScalaJSPlugin, ScalafmtPlugin)
   .settings(commonSettings)
   .settings(commonJsSettings)
   .settings(publishSettings)
   .settings(
-    name       := "momentjs",
-    moduleName := "cron4s-momentjs"
+    name        := "momentjs",
+    moduleName  := "cron4s-momentjs",
+    momentjsEnv := Def.uncached {
+      val dir = (Test / crossTarget).value / "npm"
+      val nm  = dir / "node_modules"
+      if (!nm.exists()) {
+        IO.createDirectory(dir)
+        IO.write(
+          dir / "package.json",
+          s"""{"private":true,"dependencies":{"moment-timezone":"${Dependencies.version.momenttz}"}}"""
+        )
+        if (
+          sys.process
+            .Process(Seq("npm", "install", "--silent", "--no-audit", "--no-fund"), dir)
+            .! != 0
+        ) sys.error("npm install failed for momentjs tests")
+      }
+      new org.scalajs.jsenv.nodejs.NodeJSEnv(
+        org.scalajs.jsenv.nodejs.NodeJSEnv
+          .Config()
+          .withEnv(Map("NODE_PATH" -> nm.getAbsolutePath))
+      )
+    },
+    Test / jsEnv := momentjsEnv.value
   )
   .settings(Dependencies.momentjs)
   .dependsOn(core.js, testkit.js % Test)
@@ -429,7 +428,7 @@ lazy val circe =
     .settings(
       name       := "circe",
       moduleName := "cron4s-circe",
-      consoleImports ++= Seq("cron4s.circe._", "io.circe._", "io.circe.syntax._")
+      consoleImports ++= Seq("cron4s.circe.*", "io.circe.*", "io.circe.syntax.*")
     )
     .settings(commonSettings)
     .settings(publishSettings)
@@ -449,7 +448,7 @@ lazy val decline =
     .settings(
       name       := "decline",
       moduleName := "cron4s-decline",
-      consoleImports ++= Seq("cron4s.decline._", "com.monovore.decline._")
+      consoleImports ++= Seq("cron4s.decline.*", "com.monovore.decline.*")
     )
     .settings(commonSettings)
     .settings(publishSettings)
@@ -466,7 +465,7 @@ lazy val doobie = (project in file("modules/doobie"))
   .settings(
     name       := "doobie",
     moduleName := "cron4s-doobie",
-    consoleImports ++= Seq("cron4s.doobie._", "doobie._", "doobie.implicits._")
+    consoleImports ++= Seq("cron4s.doobie.*", "doobie.*", "doobie.implicits.*")
   )
   .settings(commonSettings)
   .settings(publishSettings)
@@ -489,6 +488,7 @@ addCommandAlias("testJVM", "cron4sJVM/test")
 addCommandAlias("testJS", "cron4sJS/test")
 addCommandAlias("testNative", "cron4sNative/test")
 addCommandAlias("binCompatCheck", "cron4sJVM/mimaReportBinaryIssues")
+addCommandAlias("validateDocs", "docs/mdoc")
 addCompoundCommandAlias("validateJVM")(
   "coverage",
   "testJVM",
@@ -504,6 +504,7 @@ addCompoundCommandAlias("validate")(
   "validateJVM",
   "validateNative",
   "validateBench",
+  "validateDocs",
   "binCompatCheck"
 )
 addCompoundCommandAlias("rebuild")("clean", "validate")

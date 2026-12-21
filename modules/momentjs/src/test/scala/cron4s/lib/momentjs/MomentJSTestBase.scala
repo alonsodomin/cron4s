@@ -19,12 +19,12 @@ package cron4s.lib.momentjs
 import cron4s.testkit.DateTimeTestKitBase
 import moment.{Date, Moment}
 
-import scala.scalajs.js.{Date => JsDate}
+import scala.scalajs.js.Date as JsDate
 
 /**
   * Created by alonsodomin on 11/04/2017.
   */
-trait MomentJSTestBase extends DateTimeTestKitBase[Date] {
+trait MomentJSTestBase extends DateTimeTestKitBase[Date]:
   protected def createDateTime(
       seconds: Int,
       minutes: Int,
@@ -34,4 +34,3 @@ trait MomentJSTestBase extends DateTimeTestKitBase[Date] {
       year: Int
   ): Date =
     Moment(new JsDate(year, month - 1, dayOfMonth, hours, minutes, seconds, ms = 0))
-}

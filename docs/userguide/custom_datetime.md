@@ -1,7 +1,5 @@
 ---
-layout: docs
 title: "Custom DateTime"
-section: "userguide"
 ---
 
 As already mentioned in [Built-in libs](builtin_libs.md), **cron4s** comes with support for some DateTime libraries
@@ -16,7 +14,7 @@ are implemented the same way as we are going to see right now.
 
 ## `IsDateTime` typeclass
 
-All comes down to one single (and very simple) typeclass: `cron4s.datetime.IsDateTime`. Providing an implicit instance
+All comes down to one single (and very simple) typeclass: `cron4s.datetime.IsDateTime`. Providing a given instance
 of this trait is enough to be able to use your favourite library.
 
 As an example, we are going to implement support for a very dummy version of a _time_ object:
@@ -28,10 +26,11 @@ case class MyTime(seconds: Int, minutes: Int, hour: Int)
 Now that we have a way of representing time, we need to provide an instance for the `IsDateTime` typeclass:
 
 ```scala mdoc:silent
-import cron4s._
-import cron4s.datetime._
+import cron4s.*
+import cron4s.given
+import cron4s.datetime.*
 
-implicit object MyDateInstance extends IsDateTime[MyTime] {
+given IsDateTime[MyTime] = new IsDateTime[MyTime] {
 
   def supportedFields(myTime: MyTime): List[CronField] =
     List(CronField.Second, CronField.Minute, CronField.Hour)
@@ -71,7 +70,7 @@ Running a series of expressions in a REPL is not enough to be 100% confident tha
 To start using it, just include it in your dependencies:
 
 ```scala
-libraryDependencies += "com.github.alonsodomin.cron4s" %% "cron4s-testkit" % "{{site.cron4sVersion}}" % Test
+libraryDependencies += "com.github.alonsodomin.cron4s" %% "cron4s-testkit" % "@CRON4S_VERSION@" % Test
 ```
 
 The first thing to to is to provide an implementation of the `cron4s.testkit.DateTimeTestKitBase` trait, this
@@ -93,8 +92,8 @@ Also, to be able to perform assertions, **cron4s** needs an instance of the `cat
 ```scala mdoc:silent
 import cats.{Eq, Show}
 
-implicit val myTimeEq: Eq[MyTime] = Eq.fromUniversalEquals[MyTime]
-implicit val myTimeShow: Show[MyTime] = Show.fromToString[MyTime]
+given Eq[MyTime] = Eq.fromUniversalEquals[MyTime]
+given Show[MyTime] = Show.fromToString[MyTime]
 ```
 
 Now define a spec for your `IsDateTime` instance (along with your other test sources):
@@ -102,7 +101,7 @@ Now define a spec for your `IsDateTime` instance (along with your other test sou
 ```scala mdoc:silent
 import cron4s.testkit.IsDateTimeTestKit
 
-class MyTimeSpec extends IsDateTimeTestKit[MyTime]("MyTime") with MyTimeTestBase
+class MyTimeSpec extends IsDateTimeTestKit[MyTime]("MyTime"), MyTimeTestBase
 ```
 
 This will test that your implementation of the `IsDateTime` typeclass abides by its laws. To be fully covered is also
@@ -112,7 +111,7 @@ we will be defining a class extending from `cron4s.testkit.DateTimeCronTestKit`:
 ```scala mdoc:silent
 import cron4s.testkit.DateTimeCronTestKit
 
-class MyTimeCronSpec extends DateTimeCronTestKit[MyTime] with MyTimeTestBase
+class MyTimeCronSpec extends DateTimeCronTestKit[MyTime], MyTimeTestBase
 ```
 
 And that's all, now those tests will be run along any other test sources in your project.

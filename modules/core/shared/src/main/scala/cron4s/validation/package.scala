@@ -21,10 +21,10 @@ import cats.data.NonEmptyList
 /**
   * Created by alonsodomin on 30/08/2016.
   */
-package object validation {
-  def validateCron(expr: CronExpr): Either[InvalidCron, CronExpr] = {
+package object validation:
+  def validateCron(expr: CronExpr): Either[InvalidCron, CronExpr] =
     val dayFieldError = validateDayFields(expr)
-    val fieldErrors   = expr.raw match {
+    val fieldErrors   = expr.raw match
       case (seconds, minutes, hours, daysOfMonth, months, daysOfWeek) =>
         List(
           ops.validate(seconds),
@@ -34,7 +34,6 @@ package object validation {
           ops.validate(months),
           ops.validate(daysOfWeek)
         ).flatten
-    }
 
     val allErrors =
       dayFieldError.fold[List[ValidationError]](fieldErrors)(_ :: fieldErrors)
@@ -43,19 +42,18 @@ package object validation {
       .fromList(allErrors)
       .map(errs => Left(InvalidCron(errs)))
       .getOrElse(Right(expr))
-  }
 
-  private def validateDayFields(expr: CronExpr) = {
+  private def validateDayFields(expr: CronExpr) =
     val dayOfMonth = expr.field[CronField.DayOfMonth].toString
     val dayOfWeek  = expr.field[CronField.DayOfWeek].toString
 
-    if (dayOfMonth == dayOfWeek)
+    if dayOfMonth == dayOfWeek then
       Some(
         InvalidFieldCombination(
           s"Fields ${CronField.DayOfMonth} and ${CronField.DayOfWeek} can't both have the expression: $dayOfMonth"
         )
       )
-    else if ((dayOfMonth != "?" && dayOfWeek == "?") || (dayOfMonth == "?" && dayOfWeek != "?"))
+    else if (dayOfMonth != "?" && dayOfWeek == "?") || (dayOfMonth == "?" && dayOfWeek != "?") then
       None
     else
       Some(
@@ -63,5 +61,4 @@ package object validation {
           s"Either ${CronField.DayOfMonth} and ${CronField.DayOfWeek} must have a ? expression"
         )
       )
-  }
-}
+end validation

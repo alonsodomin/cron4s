@@ -19,7 +19,7 @@ package cron4s
 /**
   * Created by alonsodomin on 04/01/2016.
   */
-package object expr {
+package object expr:
   private[expr] type RawFieldNode[F <: CronField] =
     EachNode[F] | ConstNode[F] | BetweenNode[F] | SeveralNode[F] | EveryNode[F]
 
@@ -28,11 +28,10 @@ package object expr {
 
   private[expr] type RawEnumerableNode[F <: CronField] =
     ConstNode[F] | BetweenNode[F]
-  extension [F <: CronField](t: RawEnumerableNode[F]) {
+  extension [F <: CronField](t: RawEnumerableNode[F])
     private[cron4s] inline def select[T]: Option[T] = t match
       case t: T => Some(t)
       case _    => None
-  }
 
   private[expr] type RawDivisibleNode[F <: CronField] =
     EachNode[F] | BetweenNode[F] | SeveralNode[F]
@@ -52,4 +51,4 @@ package object expr {
   private[cron4s] type RawCronExpr =
     SecondsNode *: MinutesNode *: HoursNode *: DaysOfMonthNode *: MonthsNode *: DaysOfWeekNode *:
       EmptyTuple
-}
+end expr

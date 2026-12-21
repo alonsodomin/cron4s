@@ -17,16 +17,15 @@
 package cron4s.datetime
 
 import cats.MonoidK
-
-import cron4s.CronField
 import cron4s.base.{Predicate, Step}
 import cron4s.expr.*
+import cron4s.CronField
 
 /**
   * Created by alonsodomin on 14/01/2017.
   */
-trait DateTimeCron[T] {
-  protected def matches[DateTime](expr: T, dt: IsDateTime[DateTime])(implicit
+trait DateTimeCron[T]:
+  protected def matches[DateTime](expr: T, dt: IsDateTime[DateTime])(using
       M: MonoidK[Predicate]
   ): Predicate[DateTime]
 
@@ -36,11 +35,9 @@ trait DateTimeCron[T] {
   def anyOf[DateTime](expr: T, dt: IsDateTime[DateTime]): Predicate[DateTime] =
     matches(expr, dt)(using Predicate.disjunction.monoidK)
 
-  @inline
   def next[DateTime](expr: T, dt: IsDateTime[DateTime])(from: DateTime): Option[DateTime] =
     step(expr, dt)(from, 1)
 
-  @inline
   def prev[DateTime](expr: T, dt: IsDateTime[DateTime])(from: DateTime): Option[DateTime] =
     step(expr, dt)(from, -1)
 
@@ -53,85 +50,71 @@ trait DateTimeCron[T] {
 
   def supportedFields: List[CronField]
 
-  def field[F <: CronField](expr: T)(implicit selector: FieldSelector[T, F]): selector.Out[F] =
+  def field[F <: CronField](expr: T)(using selector: FieldSelector[T, F]): selector.Out[F] =
     selector.selectFrom(expr)
-}
 
-object DateTimeCron {
-  @inline def apply[T](implicit ev: DateTimeCron[T]): DateTimeCron[T] = ev
+object DateTimeCron:
+  def apply[T: DateTimeCron]: DateTimeCron[T] = summon[DateTimeCron[T]]
 
-  implicit val fullCronInstance: DateTimeCron[CronExpr]     = new FullCron
-  implicit val timeCronInstance: DateTimeCron[TimeCronExpr] = new TimeCron
-  implicit val dateCronInstance: DateTimeCron[DateCronExpr] = new DateCron
-}
+  given DateTimeCron[CronExpr]     = new FullCron
+  given DateTimeCron[TimeCronExpr] = new TimeCron
+  given DateTimeCron[DateCronExpr] = new DateCron
 
-private[datetime] final class FullCron extends DateTimeCron[CronExpr] {
-  protected def matches[DateTime](expr: CronExpr, dt: IsDateTime[DateTime])(implicit
+private[datetime] final class FullCron extends DateTimeCron[CronExpr]:
+  protected def matches[DateTime](expr: CronExpr, dt: IsDateTime[DateTime])(using
       M: MonoidK[Predicate]
-  ): Predicate[DateTime] = {
+  ): Predicate[DateTime] =
     val reducer = new PredicateReducer[DateTime](dt)
     reducer.run(expr)
-  }
 
   def step[DateTime](
       expr: CronExpr,
       dt: IsDateTime[DateTime]
-  )(from: DateTime, amount: Int): Option[DateTime] = {
+  )(from: DateTime, amount: Int): Option[DateTime] =
     val stepper = new Stepper[DateTime](dt)
     stepper.run(expr, from, Step(amount))
-  }
 
   def ranges(expr: CronExpr): Map[CronField, IndexedSeq[Int]] =
     supportedFields.zip(applyRange(expr)).toMap
 
-  @inline
   val supportedFields: List[CronField] = CronField.All
-}
 
-private[datetime] final class TimeCron extends DateTimeCron[TimeCronExpr] {
-  protected def matches[DateTime](expr: TimeCronExpr, dt: IsDateTime[DateTime])(implicit
+private[datetime] final class TimeCron extends DateTimeCron[TimeCronExpr]:
+  protected def matches[DateTime](expr: TimeCronExpr, dt: IsDateTime[DateTime])(using
       M: MonoidK[Predicate]
-  ): Predicate[DateTime] = {
+  ): Predicate[DateTime] =
     val reducer = new PredicateReducer[DateTime](dt)
     reducer.run(expr)
-  }
 
   def step[DateTime](
       expr: TimeCronExpr,
       dt: IsDateTime[DateTime]
-  )(from: DateTime, stepSize: Int): Option[DateTime] = {
+  )(from: DateTime, stepSize: Int): Option[DateTime] =
     val stepper = new Stepper[DateTime](dt)
     stepper.run(expr, from, Step(stepSize))
-  }
 
   def ranges(expr: TimeCronExpr): Map[CronField, IndexedSeq[Int]] =
     supportedFields.zip(applyRange(expr)).toMap
 
-  @inline
   val supportedFields: List[CronField] =
     List(CronField.Second, CronField.Minute, CronField.Hour)
-}
 
-private[datetime] final class DateCron extends DateTimeCron[DateCronExpr] {
-  protected def matches[DateTime](expr: DateCronExpr, dt: IsDateTime[DateTime])(implicit
+private[datetime] final class DateCron extends DateTimeCron[DateCronExpr]:
+  protected def matches[DateTime](expr: DateCronExpr, dt: IsDateTime[DateTime])(using
       M: MonoidK[Predicate]
-  ): Predicate[DateTime] = {
+  ): Predicate[DateTime] =
     val reducer = new PredicateReducer[DateTime](dt)
     reducer.run(expr)
-  }
 
   def step[DateTime](
       expr: DateCronExpr,
       dt: IsDateTime[DateTime]
-  )(from: DateTime, stepSize: Int): Option[DateTime] = {
+  )(from: DateTime, stepSize: Int): Option[DateTime] =
     val stepper = new Stepper[DateTime](dt)
     stepper.run(expr, from, Step(stepSize))
-  }
 
   def ranges(expr: DateCronExpr): Map[CronField, IndexedSeq[Int]] =
     supportedFields.zip(applyRange(expr)).toMap
 
-  @inline
   val supportedFields: List[CronField] =
     List(CronField.DayOfMonth, CronField.Month, CronField.DayOfWeek)
-}

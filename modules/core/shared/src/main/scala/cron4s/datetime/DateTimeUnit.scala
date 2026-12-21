@@ -20,11 +20,10 @@ package cron4s.datetime
   * Created by alonsodomin on 09/04/2017.
   */
 sealed trait DateTimeUnit
-object DateTimeUnit {
+object DateTimeUnit:
   case object Seconds extends DateTimeUnit
   case object Minutes extends DateTimeUnit
   case object Hours   extends DateTimeUnit
   case object Days    extends DateTimeUnit
   case object Weeks   extends DateTimeUnit
   case object Months  extends DateTimeUnit
-}

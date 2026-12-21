@@ -28,7 +28,7 @@ final case class CronExpr(
     daysOfMonth: DaysOfMonthNode,
     months: MonthsNode,
     daysOfWeek: DaysOfWeekNode
-) {
+):
   private[cron4s] lazy val raw: RawCronExpr =
     (seconds, minutes, hours, daysOfMonth, months, daysOfWeek)
 
@@ -44,7 +44,7 @@ final case class CronExpr(
     DateCronExpr(daysOfMonth, months, daysOfWeek)
 
   override lazy val toString: String =
-    raw match {
+    raw match
       case (sec, min, hs, d, m, dw) =>
         List(
           _root_.cron4s.expr.ops.show(sec),
@@ -54,7 +54,6 @@ final case class CronExpr(
           _root_.cron4s.expr.ops.show(m),
           _root_.cron4s.expr.ops.show(dw)
         ).mkString(" ")
-    }
-}
+end CronExpr
 
 object CronExpr extends Cron4sInstances

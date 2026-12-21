@@ -16,16 +16,16 @@
 
 package cron4s.expr
 
-import cron4s.CronField
-import cron4s.testkit.Cron4sLawSuite
 import cron4s.testkit.discipline.FieldExprTests
 import cron4s.testkit.gen.ArbitraryEachNode
+import cron4s.testkit.Cron4sLawSuite
+import cron4s.CronField
 
 /**
   * Created by alonsodomin on 31/07/2016.
   */
-class EachNodeSpec extends Cron4sLawSuite with ArbitraryEachNode {
-  import CronField._
+class EachNodeSpec extends Cron4sLawSuite, ArbitraryEachNode:
+  import CronField.*
 
   checkAll("Each[Second]", FieldExprTests[EachNode, Second].expr)
   checkAll("Each[Minute]", FieldExprTests[EachNode, Minute].expr)
@@ -33,4 +33,3 @@ class EachNodeSpec extends Cron4sLawSuite with ArbitraryEachNode {
   checkAll("Each[DayOfMonth]", FieldExprTests[EachNode, DayOfMonth].expr)
   checkAll("Each[Month]", FieldExprTests[EachNode, Month].expr)
   checkAll("Each[DayOfWeek]", FieldExprTests[EachNode, DayOfWeek].expr)
-}

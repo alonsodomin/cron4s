@@ -21,28 +21,24 @@ import cron4s.CronField
 /**
   * Created by alonsodomin on 23/01/2017.
   */
-final class FieldNode[F <: CronField](private[cron4s] val raw: RawFieldNode[F]) extends AnyVal {
+final class FieldNode[F <: CronField](private[cron4s] val raw: RawFieldNode[F]) extends AnyVal:
   override def toString: String = _root_.cron4s.expr.ops.show(raw)
-}
 
 object FieldNode extends FieldNodeInstances
 
 final class FieldNodeWithAny[F <: CronField](private[cron4s] val raw: RawFieldNodeWithAny[F])
-    extends AnyVal {
+    extends AnyVal:
   override def toString: String = _root_.cron4s.expr.ops.show(raw)
-}
 
 object FieldNodeWithAny extends FieldNodeWithAnyInstances
 
 final class EnumerableNode[F <: CronField](private[cron4s] val raw: RawEnumerableNode[F])
-    extends AnyVal {
+    extends AnyVal:
   override def toString: String = _root_.cron4s.expr.ops.show(raw)
-}
 
 object EnumerableNode extends EnumerableNodeInstances
 
 final class DivisibleNode[F <: CronField](private[cron4s] val raw: RawDivisibleNode[F])
-    extends AnyVal {
+    extends AnyVal:
   override def toString: String = _root_.cron4s.expr.ops.show(raw)
-}
 object DivisibleNode extends DivisibleNodeInstances

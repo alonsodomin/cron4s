@@ -16,11 +16,10 @@
 
 package cron4s
 
+import cats.{Eq, Show}
 import cron4s.base.Enumerated
 
 import scala.annotation.implicitNotFound
-
-import cats.{Eq, Show}
 
 /**
   * A Cron Unit is the representation of valid values that are accepted
@@ -29,7 +28,7 @@ import cats.{Eq, Show}
   * @author Antonio Alonso Dominguez
   */
 @implicitNotFound("Field ${F} is not supported on Cron expressions")
-sealed trait CronUnit[+F <: CronField] extends Serializable {
+sealed trait CronUnit[+F <: CronField] extends Serializable:
 
   /**
     * @return the CronField for this unit
@@ -42,24 +41,22 @@ sealed trait CronUnit[+F <: CronField] extends Serializable {
     * @return the range of valid values
     */
   def range: IndexedSeq[Int]
-}
 
-object CronUnit extends CronUnitInstances {
-  @inline def apply[F <: CronField](implicit unit: CronUnit[F]): CronUnit[F] =
-    unit
+object CronUnit extends CronUnitInstances:
+  def apply[F <: CronField: CronUnit]: CronUnit[F] =
+    summon[CronUnit[F]]
 
   final val All: List[CronUnit[? <: CronField]] =
     List(Seconds, Minutes, Hours, DaysOfMonth, Months, DaysOfWeek)
-}
 
-private[cron4s] trait CronUnits {
-  import CronField._
+private[cron4s] trait CronUnits:
+  import CronField.*
 
   // $COVERAGE-OFF$
-  implicit def cronUnitEq[F <: CronField]: Eq[CronUnit[F]] =
+  given [F <: CronField]: Eq[CronUnit[F]] =
     Eq.fromUniversalEquals[CronUnit[F]]
 
-  implicit def cronUnitShow[F <: CronField]: Show[CronUnit[F]] =
+  given [F <: CronField]: Show[CronUnit[F]] =
     Show.fromToString[CronUnit[F]]
   // $COVERAGE-ON$
 
@@ -67,15 +64,14 @@ private[cron4s] trait CronUnits {
       val field: F,
       val min: Int,
       val max: Int
-  ) extends CronUnit[F] {
+  ) extends CronUnit[F]:
     val range: IndexedSeq[Int] = min to max
-  }
 
-  implicit case object Seconds     extends AbstractCronUnit[Second](Second, 0, 59)
-  implicit case object Minutes     extends AbstractCronUnit[Minute](Minute, 0, 59)
-  implicit case object Hours       extends AbstractCronUnit[Hour](Hour, 0, 23)
-  implicit case object DaysOfMonth extends AbstractCronUnit[DayOfMonth](DayOfMonth, 1, 31)
-  implicit case object Months      extends AbstractCronUnit[Month](Month, 1, 12) {
+  case object Seconds     extends AbstractCronUnit[Second](Second, 0, 59)
+  case object Minutes     extends AbstractCronUnit[Minute](Minute, 0, 59)
+  case object Hours       extends AbstractCronUnit[Hour](Hour, 0, 23)
+  case object DaysOfMonth extends AbstractCronUnit[DayOfMonth](DayOfMonth, 1, 31)
+  case object Months      extends AbstractCronUnit[Month](Month, 1, 12):
     val textValues = IndexedSeq(
       "jan",
       "feb",
@@ -90,26 +86,29 @@ private[cron4s] trait CronUnits {
       "nov",
       "dec"
     )
-  }
-  implicit case object DaysOfWeek extends AbstractCronUnit[DayOfWeek](DayOfWeek, 0, 6) {
+  case object DaysOfWeek extends AbstractCronUnit[DayOfWeek](DayOfWeek, 0, 6):
     val textValues = IndexedSeq("sun", "mon", "tue", "wed", "thu", "fri", "sat")
-  }
-}
 
-private[cron4s] trait CronUnitInstances extends CronUnits {
+  given CronUnit[Second]     = Seconds
+  given CronUnit[Minute]     = Minutes
+  given CronUnit[Hour]       = Hours
+  given CronUnit[DayOfMonth] = DaysOfMonth
+  given CronUnit[Month]      = Months
+  given CronUnit[DayOfWeek]  = DaysOfWeek
+end CronUnits
+
+private[cron4s] trait CronUnitInstances extends CronUnits:
   private def enumerated[F <: CronField](unit: CronUnit[F]): Enumerated[CronUnit[F]] =
-    new Enumerated[CronUnit[F]] {
+    new Enumerated[CronUnit[F]]:
       override def range(fL: CronUnit[F]): IndexedSeq[Int] = unit.range
-    }
 
-  implicit val secondsInstance: Enumerated[CronUnit[CronField.Second]]         = enumerated(Seconds)
-  implicit val minutesInstance: Enumerated[CronUnit[CronField.Minute]]         = enumerated(Minutes)
-  implicit val hoursInstance: Enumerated[CronUnit[CronField.Hour]]             = enumerated(Hours)
-  implicit val daysOfMonthInstance: Enumerated[CronUnit[CronField.DayOfMonth]] = enumerated(
+  given secondsInstance: Enumerated[CronUnit[CronField.Second]]         = enumerated(Seconds)
+  given minutesInstance: Enumerated[CronUnit[CronField.Minute]]         = enumerated(Minutes)
+  given hoursInstance: Enumerated[CronUnit[CronField.Hour]]             = enumerated(Hours)
+  given daysOfMonthInstance: Enumerated[CronUnit[CronField.DayOfMonth]] = enumerated(
     DaysOfMonth
   )
-  implicit val monthsInstance: Enumerated[CronUnit[CronField.Month]]         = enumerated(Months)
-  implicit val daysOfWeekInstance: Enumerated[CronUnit[CronField.DayOfWeek]] = enumerated(
+  given monthsInstance: Enumerated[CronUnit[CronField.Month]]         = enumerated(Months)
+  given daysOfWeekInstance: Enumerated[CronUnit[CronField.DayOfWeek]] = enumerated(
     DaysOfWeek
   )
-}

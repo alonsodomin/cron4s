@@ -16,35 +16,32 @@
 
 package cron4s.testkit.laws
 
-import cats.laws._
-
-import cron4s.CronField
+import cats.laws.*
 import cron4s.expr.FieldExpr
-import cron4s.syntax.field._
+import cron4s.syntax.field.given
+import cron4s.CronField
 
 /**
   * Created by alonsodomin on 28/08/2016.
   */
-trait FieldExprLaws[E[_ <: CronField], F <: CronField] extends EnumeratedLaws[E[F]] {
-  implicit def TC: FieldExpr[E, F]
+trait FieldExprLaws[E[_ <: CronField], F <: CronField] extends EnumeratedLaws[E[F]]:
+  given TC: FieldExpr[E, F]
 
-  def matchable(expr: E[F], value: Int): IsEq[Boolean] = {
+  def matchable(expr: E[F], value: Int): IsEq[Boolean] =
     val withinRange = expr.range.contains(value)
     expr.matches(value) <-> withinRange
-  }
 
-  def implicationCommutative[EE[_ <: CronField]](left: E[F], right: EE[F])(implicit
+  def implicationCommutative[EE[_ <: CronField]](left: E[F], right: EE[F])(using
       EE: FieldExpr[EE, F]
   ): IsEq[Boolean] =
     left.implies(right) <-> right.impliedBy(left)
 
-  def implicationEquivalence[EE[_ <: CronField]](left: E[F], right: EE[F])(implicit
+  def implicationEquivalence[EE[_ <: CronField]](left: E[F], right: EE[F])(using
       EE: FieldExpr[EE, F]
   ): IsEq[Boolean] =
     (left.impliedBy(right) && right.impliedBy(left)) <-> (left.range == right.range)
-}
 
-object FieldExprLaws {
-  def apply[E[_ <: CronField], F <: CronField](implicit ev: FieldExpr[E, F]) =
-    new FieldExprLaws[E, F] { val TC = ev }
-}
+object FieldExprLaws:
+  def apply[E[_ <: CronField], F <: CronField](using ev: FieldExpr[E, F]) =
+    new FieldExprLaws[E, F]:
+      val TC = ev

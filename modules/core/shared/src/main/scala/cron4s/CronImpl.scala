@@ -20,7 +20,7 @@ import cron4s.parsing.Parser
 
 import scala.util.Try
 
-private[cron4s] class CronImpl(parser: Parser = Dialect.Default) {
+private[cron4s] class CronImpl(parser: Parser = Dialect.Default):
 
   /**
     * Parses the given cron expression into a cron AST using Either as return type. This is a short-hand for
@@ -30,7 +30,6 @@ private[cron4s] class CronImpl(parser: Parser = Dialect.Default) {
     * @return an Either representing the failure or the actual parsed cron AST
     * @example val cron = Cron("10-35 2,4,6 * ? * *")
     */
-  @inline
   def apply(e: String): Either[Error, CronExpr] = parse(e)
 
   /**
@@ -40,7 +39,6 @@ private[cron4s] class CronImpl(parser: Parser = Dialect.Default) {
     * @return an Either representing the failure or the actual parsed cron AST
     * @example val cron = Cron.parse("10-35 2,4,6 * ? * *")
     */
-  @inline
   def parse(e: String): Either[Error, CronExpr] =
     parser.parse(e).flatMap(validation.validateCron)
 
@@ -51,7 +49,6 @@ private[cron4s] class CronImpl(parser: Parser = Dialect.Default) {
     * @return a Try representing the failure or the actual parsed cron AST
     * @example val cron = Cron.tryParse("10-35 2,4,6 * ? * *")
     */
-  @inline
   def tryParse(e: String): Try[CronExpr] = Try(unsafeParse(e))
 
   /**
@@ -65,11 +62,10 @@ private[cron4s] class CronImpl(parser: Parser = Dialect.Default) {
     */
   @throws(classOf[Error])
   def unsafeParse(e: String): CronExpr =
-    parse(e) match {
+    parse(e) match
       case Left(err)   => throw err
       case Right(expr) => expr
-    }
 
   def withParser(parser: Parser): CronImpl =
     CronImpl(parser)
-}
+end CronImpl

@@ -20,7 +20,7 @@ final case class DateCronExpr(
     daysOfMonth: DaysOfMonthNode,
     months: MonthsNode,
     daysOfWeek: DaysOfWeekNode
-) {
+):
   private[cron4s] lazy val raw: RawDateCronExpr = (daysOfMonth, months, daysOfWeek)
 
   override lazy val toString: String =
@@ -29,7 +29,6 @@ final case class DateCronExpr(
       _root_.cron4s.expr.ops.show(months),
       _root_.cron4s.expr.ops.show(daysOfWeek)
     ).mkString(" ")
-}
 
 object DateCronExpr extends DateCronExprInstances
 
@@ -37,11 +36,10 @@ final case class TimeCronExpr(
     seconds: SecondsNode,
     minutes: MinutesNode,
     hours: HoursNode
-) {
+):
   private[cron4s] lazy val raw: RawTimeCronExpr = (seconds, minutes, hours)
 
   override lazy val toString: String =
     List(seconds, minutes, hours).map(_root_.cron4s.expr.ops.show).mkString(" ")
-}
 
 object TimeCronExpr extends TimeCronExprInstances

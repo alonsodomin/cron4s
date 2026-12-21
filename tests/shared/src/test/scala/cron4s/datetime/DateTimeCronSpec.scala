@@ -16,12 +16,12 @@
 
 package cron4s.datetime
 
-import java.time.LocalDateTime
-
-import cron4s.lib.javatime._
+import cron4s.lib.javatime.{*, given}
 import cron4s.testkit.DateTimeCronTestKit
+
+import java.time.LocalDateTime
 
 /**
   * Created by alonsodomin on 29/01/2017.
   */
-class DateTimeCronSpec extends DateTimeCronTestKit[LocalDateTime] with JavaLocalDateTimeTestBase
+class DateTimeCronSpec extends DateTimeCronTestKit[LocalDateTime], JavaLocalDateTimeTestBase

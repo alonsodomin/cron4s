@@ -16,30 +16,28 @@
 
 package cron4s.syntax
 
-import cron4s.CronField
 import cron4s.datetime.{DateTimeCron, IsDateTime}
 import cron4s.expr.FieldSelector
+import cron4s.CronField
 
 /**
   * Created by alonsodomin on 25/01/2017.
   */
-private[syntax] class DateTimeCronOps[E](self: E, tc: DateTimeCron[E]) {
-  def allOf[DateTime](dt: DateTime)(implicit DT: IsDateTime[DateTime]): Boolean =
-    tc.allOf(self, DT)(dt)
+private[syntax] class DateTimeCronOps[E](self: E, tc: DateTimeCron[E]):
+  def allOf[DateTime: IsDateTime](dt: DateTime): Boolean =
+    tc.allOf(self, summon[IsDateTime[DateTime]])(dt)
 
-  def anyOf[DateTime](dt: DateTime)(implicit DT: IsDateTime[DateTime]): Boolean =
-    tc.anyOf(self, DT)(dt)
+  def anyOf[DateTime: IsDateTime](dt: DateTime): Boolean =
+    tc.anyOf(self, summon[IsDateTime[DateTime]])(dt)
 
-  def next[DateTime](from: DateTime)(implicit DT: IsDateTime[DateTime]): Option[DateTime] =
+  def next[DateTime: IsDateTime](from: DateTime): Option[DateTime] =
     step(from, 1)
 
-  def prev[DateTime](from: DateTime)(implicit DT: IsDateTime[DateTime]): Option[DateTime] =
+  def prev[DateTime: IsDateTime](from: DateTime): Option[DateTime] =
     step(from, -1)
 
-  def step[DateTime](from: DateTime, stepSize: Int)(implicit
-      DT: IsDateTime[DateTime]
-  ): Option[DateTime] =
-    tc.step(self, DT)(from, stepSize)
+  def step[DateTime: IsDateTime](from: DateTime, stepSize: Int): Option[DateTime] =
+    tc.step(self, summon[IsDateTime[DateTime]])(from, stepSize)
 
   def ranges: Map[CronField, IndexedSeq[Int]] =
     tc.ranges(self)
@@ -47,20 +45,15 @@ private[syntax] class DateTimeCronOps[E](self: E, tc: DateTimeCron[E]) {
   def supportedFields: List[CronField] =
     tc.supportedFields
 
-  def field[F <: CronField](implicit selector: FieldSelector[E, F]): selector.Out[F] =
+  def field[F <: CronField](using selector: FieldSelector[E, F]): selector.Out[F] =
     tc.field[F](self)
-}
 
-private[syntax] trait DateTimeCronSyntax extends DateTimeCronFunctions {
-  implicit def toDateTimeCronOps[E, DateTime](
-      target: E
-  )(implicit tc0: DateTimeCron[E]): DateTimeCronOps[E] =
-    new DateTimeCronOps[E](target, tc0)
-}
+private[syntax] trait DateTimeCronSyntax extends DateTimeCronFunctions:
+  given toDateTimeCronOps[E: DateTimeCron]: Conversion[E, DateTimeCronOps[E]] =
+    (target: E) => new DateTimeCronOps[E](target, summon[DateTimeCron[E]])
 
-private[syntax] trait DateTimeCronFunctions {
-  def supportedFields[E](implicit E: DateTimeCron[E]): List[CronField] =
-    E.supportedFields
-}
+private[syntax] trait DateTimeCronFunctions:
+  def supportedFields[E: DateTimeCron]: List[CronField] =
+    summon[DateTimeCron[E]].supportedFields
 
 object cron extends DateTimeCronSyntax

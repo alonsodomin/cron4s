@@ -16,53 +16,48 @@
 
 package cron4s
 
-import cats.Show
 import cats.data.NonEmptyList
-import cats.syntax.show._
+import cats.syntax.show.*
+import cats.Show
 
 /**
   * Created by alonsodomin on 30/08/2016.
   */
 sealed abstract class Error(description: String) extends Exception(description)
 
-object Error {
-  implicit val errorShow: Show[Error] = Show.show(_.getMessage)
-}
+object Error:
+  given Show[Error] = Show.show(_.getMessage)
 
 case object ExprTooShort extends Error("The provided expression was too short")
 
 final case class ParseFailed(expected: String, position: Int, found: Option[String])
     extends Error(s"$expected at position ${position}${found.fold("")(f => s" but found '$f'")}")
 
-object ParseFailed {
+object ParseFailed:
   def apply(expected: String, position: Int, found: Option[String] = None): ParseFailed =
     new ParseFailed(expected, position, found)
 
   @deprecated("Use the other apply method signature with optional 'found'", "0.6.1")
   def apply(msg: String, found: String, position: Int): ParseFailed =
     ParseFailed(msg, position, Some(found))
-}
 
 sealed trait ValidationError
-object ValidationError {
-  implicit val validationErrorShow: Show[ValidationError] = Show.show {
+object ValidationError:
+  given Show[ValidationError] = Show.show {
     case e: InvalidField            => e.show
     case e: InvalidFieldCombination => e.show
   }
-}
 
 final case class InvalidCron(reason: NonEmptyList[ValidationError])
     extends Error(reason.toList.map(_.show).mkString(", "))
 
 final case class InvalidField(field: CronField, msg: String) extends ValidationError
-object InvalidField {
-  implicit val invalidFieldShow: Show[InvalidField] = Show.show { err =>
+object InvalidField:
+  given Show[InvalidField] = Show.show { err =>
     s"${err.field}: ${err.msg}"
   }
-}
 
 final case class InvalidFieldCombination(msg: String) extends ValidationError
-object InvalidFieldCombination {
-  implicit val invalidFieldCombinationShow: Show[InvalidFieldCombination] =
+object InvalidFieldCombination:
+  given Show[InvalidFieldCombination] =
     Show.show(_.msg)
-}

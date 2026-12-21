@@ -17,10 +17,9 @@
 package cron4s.lib.momentjs
 
 import cron4s.testkit.IsDateTimeTestKit
-
 import moment.Date
 
 /**
   * Created by alonsodomin on 12/04/2017.
   */
-class MomentJSDateSpec extends IsDateTimeTestKit[Date]("MomentJS") with MomentJSTestBase
+class MomentJSDateSpec extends IsDateTimeTestKit[Date]("MomentJS"), MomentJSTestBase

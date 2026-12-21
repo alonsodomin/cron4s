@@ -17,14 +17,14 @@
 package cron4s
 package parsing
 
-import cron4s.expr.*
 import cats.parse.Parser as P
 import cats.parse.Rfc5234.*
 import cats.syntax.all.*
+import cron4s.expr.*
 
 import java.util.Locale
 
-private[cron4s] object QuartzParser extends BaseParser {
+private[cron4s] object QuartzParser extends BaseParser:
   import CronField.*
   import CronUnit.*
 
@@ -97,7 +97,7 @@ private[cron4s] object QuartzParser extends BaseParser {
   def between[F <: CronField: CronUnit](base: P[ConstNode[F]]): P[BetweenNode[F]] =
     ((base <* hyphen) ~ base).backtrack.map((begin, `end`) => BetweenNode(begin, `end`))
 
-  def several[F <: CronField: CronUnit](base: P[ConstNode[F]]): P[SeveralNode[F]] = {
+  def several[F <: CronField: CronUnit](base: P[ConstNode[F]]): P[SeveralNode[F]] =
     def build(b: P[EnumerableNode[F]]) =
       b.repSep(2, comma)
         .map(_.toList)
@@ -108,9 +108,8 @@ private[cron4s] object QuartzParser extends BaseParser {
       (between[F](base): P[EnumerableNode[F]]) |
         base
     ).backtrack
-  }
 
-  def every[F <: CronField: CronUnit](base: P[ConstNode[F]]): P[EveryNode[F]] = {
+  def every[F <: CronField: CronUnit](base: P[ConstNode[F]]): P[EveryNode[F]] =
     def build(b: P[DivisibleNode[F]]) =
       ((b <* slash) ~ positiveNumber.filter(_ > 0)).map: (exp, freq) =>
         EveryNode(exp, freq)
@@ -120,7 +119,6 @@ private[cron4s] object QuartzParser extends BaseParser {
         (between(base): P[DivisibleNode[F]]) |
         each
     ).backtrack
-  }
 
   // ----------------------------------------
   // AST Parsing & Building
@@ -143,16 +141,15 @@ private[cron4s] object QuartzParser extends BaseParser {
       (each: P[FieldNodeWithAny[F]]) |
       any
 
-  private val cron: P[CronExpr] = for {
+  private val cron: P[CronExpr] = for
     sec     <- field(second) <* blank
     min     <- field(minute) <* blank
     hour    <- field(hour) <* blank
     day     <- fieldWithAny(dayOfMonth) <* blank
     month   <- field(month) <* blank
     weekDay <- fieldWithAny(dayOfWeek)
-  } yield CronExpr(sec, min, hour, day, month, weekDay)
+  yield CronExpr(sec, min, hour, day, month, weekDay)
 
   override def parse(input: String): Either[Error, CronExpr] =
     cron.parseAll(input).leftMap(handleError(_, None))
-
-}
+end QuartzParser

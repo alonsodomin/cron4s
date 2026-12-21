@@ -16,23 +16,23 @@
 
 package cron4s.datetime
 
-import cats.syntax.either._
-
-import cron4s._
+import cats.syntax.either.*
+import cron4s.*
 import cron4s.base.{Direction, Step}
-import cron4s.expr._
+import cron4s.expr.*
+import cron4s.given
 
 import scala.annotation.tailrec
 
-private[datetime] final class Stepper[DateTime](DT: IsDateTime[DateTime]) {
+private[datetime] final class Stepper[DateTime](DT: IsDateTime[DateTime]):
   private type ResetPrevFn = DateTime => Option[DateTime]
   private type StepST      = Option[(ResetPrevFn, DateTime, Step)]
 
   private val identityReset: ResetPrevFn = Some(_)
 
-  private def stepNode[N[_ <: CronField], F <: CronField](stepState: StepST, node: N[F])(implicit
+  private def stepNode[N[_ <: CronField], F <: CronField](stepState: StepST, node: N[F])(using
       expr: FieldExpr[N, F]
-  ): StepST = {
+  ): StepST =
     def attemptSet(
         dt: DateTime,
         step: Step,
@@ -43,28 +43,25 @@ private[datetime] final class Stepper[DateTime](DT: IsDateTime[DateTime]) {
         .map(_ -> carryOver)
         .recover {
           case InvalidFieldValue(_, _) =>
-            val newCarryOver = step.direction match {
+            val newCarryOver = step.direction match
               case Direction.Forward   => Math.max(carryOver, step.direction.sign)
               case Direction.Backwards =>
                 Math.min(carryOver, step.direction.sign)
-            }
             dt -> newCarryOver
         }
         .toOption
 
     stepState.flatMap {
       case (resetPrevious, from, step) =>
-        def resetThis: DateTime => Option[DateTime] = {
-          val resetValue = step.direction match {
+        def resetThis: DateTime => Option[DateTime] =
+          val resetValue = step.direction match
             case Direction.Forward   => node.min
             case Direction.Backwards => node.max
-          }
 
           resetPrevious.andThen(_.flatMap(DT.set(_, node.unit.field, resetValue).toOption))
-        }
 
         DT.get(from, node.unit.field).toOption.flatMap { currentValue =>
-          node.step(currentValue, step) match {
+          node.step(currentValue, step) match
             case Some((newValue, carryOver)) =>
               // Attempt to set a new value in the field and reset previous fields
               attemptSet(from, step, newValue, carryOver)
@@ -76,33 +73,32 @@ private[datetime] final class Stepper[DateTime](DT: IsDateTime[DateTime]) {
 
             case None =>
               Some((resetThis, from, step.copy(amount = 0)))
-          }
         }
     }
-  }
+  end stepNode
 
   private def stepOverMonth(prev: StepST, expr: MonthsNode): StepST =
-    for {
+    for
       (_, dt, s @ Step(carryOver, dir)) <- stepNode(prev, expr)
       newDateTime <- DT.plus(dt, carryOver * 12 * dir.sign, DateTimeUnit.Months)
-    } yield (identityReset, newDateTime, s.copy(amount = 0))
+    yield (identityReset, newDateTime, s.copy(amount = 0))
 
   private def stepOverDayOfWeek(prev: StepST, expr: DaysOfWeekNode): StepST =
-    for {
+    for
       (_, dt, s @ Step(carryOver, dir)) <- stepNode(prev, expr)
       newDateTime                       <- DT.plus(dt, carryOver * dir.sign, DateTimeUnit.Weeks)
-    } yield (identityReset, newDateTime, s.copy(amount = 0))
+    yield (identityReset, newDateTime, s.copy(amount = 0))
 
   type FoldInternalExprable = CronExpr | DateCronExpr | TimeCronExpr
   def foldInternalExpr(
       stepSt: StepST,
       expr: FoldInternalExprable
-  ): Option[(ResetPrevFn, DateTime, Step)] = expr match {
+  ): Option[(ResetPrevFn, DateTime, Step)] = expr match
     case expr: CronExpr =>
       val (dom, mt)              = expr.datePart.raw.take(2)
       val (_, _, daysOfWeekNode) = expr.datePart.raw
 
-      for {
+      for
         st @ (resetTime, _, _) <- foldInternalExpr(stepSt, expr.timePart)
         (_, dt, step)          <-
           List(
@@ -110,41 +106,36 @@ private[datetime] final class Stepper[DateTime](DT: IsDateTime[DateTime]) {
             (step: StepST) => stepOverMonth(step, mt)
           ).foldLeft(Some(st): StepST) { case (step, f) => f(step) }
         result <- stepOverDayOfWeek(Some((resetTime, dt, step)), daysOfWeekNode)
-      } yield result
+      yield result
     case expr: DateCronExpr =>
-      expr.raw match {
+      expr.raw match
         case (daysOfMonth, month, daysOfWeek) =>
           List(
             (step: StepST) => stepNode(step, daysOfMonth),
             (step: StepST) => stepOverMonth(step, month),
             (step: StepST) => stepOverDayOfWeek(step, daysOfWeek)
           ).foldLeft(stepSt) { case (step, f) => f(step) }
-      }
     case expr: TimeCronExpr =>
-      expr.raw match {
+      expr.raw match
         case (seconds, minutes, hours) =>
           List(
             (step: StepST) => stepNode(step, seconds),
             (step: StepST) => stepNode(step, minutes),
             (step: StepST) => stepNode(step, hours)
           ).foldLeft(stepSt) { case (step, f) => f(step) }
-      }
-  }
 
-  def run(cron: AnyCron, from: DateTime, step: Step): Option[DateTime] = {
+  def run(cron: AnyCron, from: DateTime, step: Step): Option[DateTime] =
     def initial(dt: DateTime): StepST =
       Some((identityReset, dt, step.copy(amount = 1)))
 
     @tailrec
     def go(stepSt: StepST, iteration: Int): StepST =
-      if (iteration == step.amount) stepSt
+      if iteration == step.amount then stepSt
       else
-        foldInternalExpr(stepSt, cron) match {
+        foldInternalExpr(stepSt, cron) match
           case Some((_, dt, _)) =>
             go(initial(dt), iteration + 1)
           case None => None
-        }
 
     go(initial(from), 0).map(_._2)
-  }
-}
+end Stepper

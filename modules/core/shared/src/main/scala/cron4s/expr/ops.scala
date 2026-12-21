@@ -16,22 +16,22 @@
 
 package cron4s.expr
 
-import cron4s.CronField
 import cats.syntax.all.toShow
 import cron4s.base.Predicate
+import cron4s.CronField
 import cron4s.CronUnit
 
 /**
   * Created by alonsodomin on 17/12/2016.
   */
-private[cron4s] object ops {
+private[cron4s] object ops:
   type PolyField[F <: CronField] =
     EachNode[F] | AnyNode[F] | ConstNode[F] | BetweenNode[F] | SeveralNode[F] |
       EveryNode[
         F
       ] | FieldNode[F] | FieldNodeWithAny[F] | EnumerableNode[F] | DivisibleNode[F]
   import cron4s.syntax.all.toExprOps
-  def matches[F <: CronField](field: PolyField[F]): Predicate[Int] = field match {
+  def matches[F <: CronField](field: PolyField[F]): Predicate[Int] = field match
     case node: EachNode[F]         => node.matches
     case node: AnyNode[F]          => node.matches
     case node: ConstNode[F]        => node.matches
@@ -42,8 +42,7 @@ private[cron4s] object ops {
     case node: FieldNodeWithAny[F] => matches(node.raw)
     case node: EnumerableNode[F]   => matches(node.raw)
     case node: DivisibleNode[F]    => matches(node.raw)
-  }
-  def range[F <: CronField](field: PolyField[F]): IndexedSeq[Int] = field match {
+  def range[F <: CronField](field: PolyField[F]): IndexedSeq[Int] = field match
     case node: EachNode[F]         => node.range
     case node: AnyNode[F]          => node.range
     case node: ConstNode[F]        => node.range
@@ -54,8 +53,7 @@ private[cron4s] object ops {
     case node: FieldNodeWithAny[F] => range(node.raw)
     case node: EnumerableNode[F]   => range(node.raw)
     case node: DivisibleNode[F]    => range(node.raw)
-  }
-  def show[F <: CronField](field: PolyField[F]): String = field match {
+  def show[F <: CronField](field: PolyField[F]): String = field match
     case n: EachNode[F]         => n.show
     case n: AnyNode[F]          => n.show
     case n: ConstNode[F]        => n.show
@@ -66,8 +64,7 @@ private[cron4s] object ops {
     case n: FieldNodeWithAny[F] => n.show
     case n: EnumerableNode[F]   => n.show
     case n: DivisibleNode[F]    => n.show
-  }
-  def unit[F <: CronField](field: PolyField[F]): CronUnit[F] = field match {
+  def unit[F <: CronField](field: PolyField[F]): CronUnit[F] = field match
     case n: EachNode[F]         => n.unit
     case n: AnyNode[F]          => n.unit
     case n: ConstNode[F]        => n.unit
@@ -78,5 +75,4 @@ private[cron4s] object ops {
     case n: FieldNodeWithAny[F] => unit(n.raw)
     case n: EnumerableNode[F]   => unit(n.raw)
     case n: DivisibleNode[F]    => unit(n.raw)
-  }
-}
+end ops

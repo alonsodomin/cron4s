@@ -20,7 +20,7 @@ package parsing
 /**
   * Created by alonsodomin on 13/01/2016.
   */
-class QuartzParserSpec extends BaseParserSpec {
+class QuartzParserSpec extends BaseParserSpec:
 
   // --------------------------------------------------------------
   // Properties for the individual parsers
@@ -217,4 +217,4 @@ class QuartzParserSpec extends BaseParserSpec {
         }
     }
   }
-}
+end QuartzParserSpec
