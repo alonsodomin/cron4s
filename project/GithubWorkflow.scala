@@ -71,7 +71,7 @@ object GithubWorkflow {
             name = Some("Publish docs")
           )
         ),
-        cond = Some("github.event_name == 'push' && github.ref == 'refs/heads/master'"),
+        cond = Some("github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')"),
         permissions = Some(
           Permissions.Specify(Map(PermissionScope.Contents -> PermissionValue.Write))
         ),
