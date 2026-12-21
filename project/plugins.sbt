@@ -3,7 +3,7 @@ resolvers += "Typesafe Repository" at "https://repo.typesafe.com/typesafe/releas
 addSbtPlugin("org.scala-js"       % "sbt-scalajs"                   % "1.23.0")
 addSbtPlugin("org.portable-scala" % "sbt-scalajs-crossproject"      % "1.4.0")
 addSbtPlugin("org.portable-scala" % "sbt-scala-native-crossproject" % "1.4.0")
-addSbtPlugin("org.scala-native"   % "sbt-scala-native"              % "0.5.13")
+addSbtPlugin("org.scala-native"   % "sbt-scala-native"              % "0.5.14")
 addSbtPlugin("org.scoverage"      % "sbt-scoverage"                 % "2.4.5")
 addSbtPlugin("com.github.sbt"     % "sbt-jmh"                       % "0.4.9")
 addSbtPlugin("com.47deg"          % "sbt-microsites"                % "1.4.4")
