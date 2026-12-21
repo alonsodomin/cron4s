@@ -51,7 +51,8 @@ inThisBuild(
       )
     ),
     libraryDependencySchemes += "org.scala-lang.modules" %% "scala-xml" % VersionScheme.Always,
-    versionScheme                                        := Some("semver-spec")
+    versionScheme                                        := Some("semver-spec"),
+    evictionErrorLevel                                   := Level.Warn
   ) ++ GithubWorkflow.settings
 )
 
@@ -93,7 +94,7 @@ lazy val commonJvmSettings = Seq(
 lazy val commonJsSettings = Seq(
   Global / scalaJSStage := FastOptStage,
   scalaJSLinkerConfig   := scalaJSLinkerConfig.value.withModuleKind(ModuleKind.CommonJSModule),
-  jsEnv                 := new org.scalajs.jsenv.nodejs.NodeJSEnv()
+  jsEnv                 := Def.uncached(new org.scalajs.jsenv.nodejs.NodeJSEnv())
 )
 
 lazy val consoleSettings = Seq(
@@ -198,7 +199,7 @@ lazy val docSettings = Seq(
   ScalaUnidoc / unidoc / scalacOptions ++= Seq(
     "-Xfatal-warnings",
     "-doc-source-url",
-    scmInfo.value.get.browseUrl + "/tree/master€{FILE_PATH}.scala",
+    scmInfo.value.get.browseUrl.toString + "/tree/master€{FILE_PATH}.scala",
     "-sourcepath",
     (LocalRootProject / baseDirectory).value.getAbsolutePath,
     "-groups",
@@ -389,7 +390,7 @@ lazy val momentjs = (project in file("modules/momentjs"))
   .settings(
     name        := "momentjs",
     moduleName  := "cron4s-momentjs",
-    momentjsEnv := {
+    momentjsEnv := Def.uncached {
       val dir = (Test / crossTarget).value / "npm"
       val nm  = dir / "node_modules"
       if (!nm.exists()) {
