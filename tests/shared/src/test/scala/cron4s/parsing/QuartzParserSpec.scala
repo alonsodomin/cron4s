@@ -17,121 +17,60 @@
 package cron4s
 package parsing
 
-import cron4s.parser._
-import cron4s.parser.Node._
-import cron4s.testkit.Cron4sPropSpec
-
-import org.scalatestplus.scalacheck.ScalaCheckDrivenPropertyChecks
-
 /**
   * Created by alonsodomin on 13/01/2016.
   */
-class ParserSpec extends Cron4sPropSpec with ScalaCheckDrivenPropertyChecks with InputGenerators {
-
-  import CronParser._
-
-  def verifyParsed[N <: Node](parser: Parser[N], input: String)(
-      verify: N => Boolean
-  ): Boolean = {
-    def readField(tokens: List[CronToken]) = {
-      val reader = new CronTokenReader(tokens)
-      parser(reader) match {
-        case Success(result, _) => verify(result)
-        case err: NoSuccess     => false
-      }
-    }
-
-    CronLexer.tokenize(input).map(readField).getOrElse(false)
-  }
-
-  // Utility methods to help with type inference
-
-  def verifyConst(parser: Parser[ConstNode], input: String)(
-      verify: ConstNode => Boolean
-  ): Boolean =
-    verifyParsed[ConstNode](parser, input)(verify)
-
-  def verifyEach(parser: Parser[EachNode.type], input: String): Boolean =
-    verifyParsed[EachNode.type](parser, input)(_ => true)
-
-  def verifyAny(parser: Parser[AnyNode.type], input: String): Boolean =
-    verifyParsed[AnyNode.type](parser, input)(_ => true)
-
-  def verifyBetween(parser: Parser[BetweenNode], input: String)(
-      verify: BetweenNode => Boolean
-  ): Boolean =
-    verifyParsed[BetweenNode](parser, input)(verify)
-
-  def verifySeveral[A](
-      parser: Parser[SeveralNode],
-      input: String,
-      expected: List[Either[String, (A, A)]]
-  )(
-      verify: (ConstNode, String) => Boolean
-  ): Boolean =
-    verifyParsed[SeveralNode](parser, input) { expr =>
-      if (expr.values.toList.size == expected.size) {
-        val matches = expr.values.toList.zip(expected).map {
-
-          case (part: ConstNode, Left(value)) => verify(part, value)
-
-          case (part: BetweenNode, Right((start, end))) =>
-            verify(part.begin, start.toString) && verify(part.end, end.toString)
-          case _ => false
-
-        }
-
-        !matches.contains(false)
-      } else false
-    }
+class QuartzParserSpec extends BaseParserSpec {
 
   // --------------------------------------------------------------
   // Properties for the individual parsers
   // --------------------------------------------------------------
+  import QuartzParser.*
+  import CronUnit.*
 
   property("should be able to parse an asterisk as each") {
-    verifyEach(CronParser.each, "*")
+    forAll(cronUnit)(unit => verifyEach(each(using unit), "*"))
   }
 
   property("should be able to parse a question mark as any") {
-    verifyAny(CronParser.any, "?")
+    forAll(cronUnit)(unit => verifyAny(any(using unit), "?"))
   }
 
   property("should be able to parse seconds") {
-    forAll(secondsOrMinutesGen)(x => verifyConst(seconds, x)(expr => expr.value == x.toInt))
+    forAll(secondsOrMinutesGen)(x => verifyConst(second, x)(expr => expr.value == x.toInt))
   }
 
   property("should be able to parse minutes") {
-    forAll(secondsOrMinutesGen)(x => verifyConst(minutes, x)(expr => expr.value == x.toInt))
+    forAll(secondsOrMinutesGen)(x => verifyConst(minute, x)(expr => expr.value == x.toInt))
   }
 
   property("should be able to parse hours") {
-    forAll(hoursGen)(x => verifyConst(hours, x)(expr => expr.value == x.toInt))
+    forAll(hoursGen)(x => verifyConst(hour, x)(expr => expr.value == x.toInt))
   }
 
   property("should be able to parse days of month") {
-    forAll(daysOfMonthGen)(x => verifyConst(daysOfMonth, x)(expr => expr.value == x.toInt))
+    forAll(daysOfMonthGen)(x => verifyConst(dayOfMonth, x)(expr => expr.value == x.toInt))
   }
 
   property("should be able to parse numeric months") {
     forAll(numericMonthsGen) { x =>
-      verifyConst(months, x.toString)(expr => expr.value == x.toInt && expr.textValue.isEmpty)
+      verifyConst(month, x.toString)(expr => expr.value == x.toInt && expr.textValue.isEmpty)
     }
   }
   property("should be able to parse named months") {
     forAll(nameMonthsGen) { x =>
-      verifyConst(months, x) { expr =>
+      verifyConst(month, x) { expr =>
         expr.textValue.contains(x) && expr.value == (Months.textValues.indexOf(x) + 1)
       }
     }
   }
 
   property("should be able to parse numeric days of week") {
-    forAll(numericDaysOfWeekGen)(x => verifyConst(daysOfWeek, x)(_.value == x.toInt))
+    forAll(numericDaysOfWeekGen)(x => verifyConst(dayOfWeek, x)(_.value == x.toInt))
   }
   property("should be able to parse named days of week") {
     forAll(namedDaysOfWeekGen) { x =>
-      verifyConst(daysOfWeek, x) { expr =>
+      verifyConst(dayOfWeek, x) { expr =>
         expr.textValue.contains(x) && expr.value == (DaysOfWeek.textValues.indexOf(x))
       }
     }
@@ -140,7 +79,7 @@ class ParserSpec extends Cron4sPropSpec with ScalaCheckDrivenPropertyChecks with
   property("should be able to parse ranges in seconds") {
     forAll(secondsOrMinutesRangeGen) {
       case (input, (start, end)) =>
-        verifyBetween(between(seconds), input) { expr =>
+        verifyBetween(between(second), input) { expr =>
           expr.begin.value == start && expr.end.value == end
         }
     }
@@ -149,7 +88,7 @@ class ParserSpec extends Cron4sPropSpec with ScalaCheckDrivenPropertyChecks with
   property("should be able to parse ranges in minutes") {
     forAll(secondsOrMinutesRangeGen) {
       case (input, (start, end)) =>
-        verifyBetween(between(minutes), input) { expr =>
+        verifyBetween(between(minute), input) { expr =>
           expr.begin.value == start && expr.end.value == end
         }
     }
@@ -158,7 +97,7 @@ class ParserSpec extends Cron4sPropSpec with ScalaCheckDrivenPropertyChecks with
   property("should be able to parse ranges in hours") {
     forAll(hoursRangeGen) {
       case (input, (start, end)) =>
-        verifyBetween(between(hours), input) { expr =>
+        verifyBetween(between(hour), input) { expr =>
           expr.begin.value == start && expr.end.value == end
         }
     }
@@ -167,7 +106,7 @@ class ParserSpec extends Cron4sPropSpec with ScalaCheckDrivenPropertyChecks with
   property("should be able to parse ranges in days of month") {
     forAll(daysOfMonthRangeGen) {
       case (input, (start, end)) =>
-        verifyBetween(between(daysOfMonth), input) { expr =>
+        verifyBetween(between(dayOfMonth), input) { expr =>
           expr.begin.value == start && expr.end.value == end
         }
     }
@@ -176,7 +115,7 @@ class ParserSpec extends Cron4sPropSpec with ScalaCheckDrivenPropertyChecks with
   property("should be able to parse ranges for numeric months") {
     forAll(numericMonthsRangeGen) {
       case (input, (start, end)) =>
-        verifyBetween(between(months), input) { expr =>
+        verifyBetween(between(month), input) { expr =>
           expr.begin.value == start && expr.end.value == end
         }
     }
@@ -184,7 +123,7 @@ class ParserSpec extends Cron4sPropSpec with ScalaCheckDrivenPropertyChecks with
   property("should be able to parse ranges for named months") {
     forAll(namedMonthsRangeGen) {
       case (input, (start, end)) =>
-        verifyBetween(between(months), input) { expr =>
+        verifyBetween(between(month), input) { expr =>
           expr.begin.textValue.contains(start) && expr.end.textValue
             .contains(end)
         }
@@ -194,7 +133,7 @@ class ParserSpec extends Cron4sPropSpec with ScalaCheckDrivenPropertyChecks with
   property("should be able to parse ranges for numeric days of week") {
     forAll(numericDaysOfWeekRangeGen) {
       case (input, (start, end)) =>
-        verifyBetween(between(daysOfWeek), input) { expr =>
+        verifyBetween(between(dayOfWeek), input) { expr =>
           expr.begin.value == start && expr.end.value == end
         }
     }
@@ -202,7 +141,7 @@ class ParserSpec extends Cron4sPropSpec with ScalaCheckDrivenPropertyChecks with
   property("should be able to parse ranges for named days of week") {
     forAll(namedDaysOfWeekRangeGen) {
       case (input, (start, end)) =>
-        verifyBetween(between(daysOfWeek), input) { expr =>
+        verifyBetween(between(dayOfWeek), input) { expr =>
           expr.begin.textValue.contains(start) && expr.end.textValue
             .contains(end)
         }
@@ -212,7 +151,7 @@ class ParserSpec extends Cron4sPropSpec with ScalaCheckDrivenPropertyChecks with
   property("should be able to parse sequences of second expressions") {
     forAll(secondsOrMinutesSeqGen) {
       case (input, values) =>
-        verifySeveral(several(seconds), input, values) { (expr, expected) =>
+        verifySeveral(several(second), input, values) { (expr, expected) =>
           expr.value == expected.toInt
         }
     }
@@ -221,7 +160,7 @@ class ParserSpec extends Cron4sPropSpec with ScalaCheckDrivenPropertyChecks with
   property("should be able to parse sequences of minutes expressions") {
     forAll(secondsOrMinutesSeqGen) {
       case (input, values) =>
-        verifySeveral(several(minutes), input, values) { (expr, expected) =>
+        verifySeveral(several(minute), input, values) { (expr, expected) =>
           expr.value == expected.toInt
         }
     }
@@ -230,7 +169,7 @@ class ParserSpec extends Cron4sPropSpec with ScalaCheckDrivenPropertyChecks with
   property("should be able to parse sequences of hour expressions") {
     forAll(hoursSeqGen) {
       case (input, values) =>
-        verifySeveral(several(hours), input, values) { (expr, expected) =>
+        verifySeveral(several(hour), input, values) { (expr, expected) =>
           expr.value == expected.toInt
         }
     }
@@ -239,7 +178,7 @@ class ParserSpec extends Cron4sPropSpec with ScalaCheckDrivenPropertyChecks with
   property("should be able to parse sequences of days of month expressions") {
     forAll(daysOfMonthSeqGen) {
       case (input, values) =>
-        verifySeveral(several(daysOfMonth), input, values) { (expr, expected) =>
+        verifySeveral(several(dayOfMonth), input, values) { (expr, expected) =>
           expr.value == expected.toInt
         }
     }
@@ -248,7 +187,7 @@ class ParserSpec extends Cron4sPropSpec with ScalaCheckDrivenPropertyChecks with
   property("should be able to parse sequences of numeric month expressions") {
     forAll(numericMonthsSeqGen) {
       case (input, values) =>
-        verifySeveral(several(months), input, values) { (expr, expected) =>
+        verifySeveral(several(month), input, values) { (expr, expected) =>
           expr.value == expected.toInt
         }
     }
@@ -256,7 +195,7 @@ class ParserSpec extends Cron4sPropSpec with ScalaCheckDrivenPropertyChecks with
   property("should be able to parse sequences of named month expressions") {
     forAll(namedMonthsSeqGen) {
       case (input, values) =>
-        verifySeveral(several(months), input, values) { (expr, expected) =>
+        verifySeveral(several(month), input, values) { (expr, expected) =>
           expr.textValue.contains(expected)
         }
     }
@@ -265,7 +204,7 @@ class ParserSpec extends Cron4sPropSpec with ScalaCheckDrivenPropertyChecks with
   property("should be able to parse sequences of numeric days of week expressions") {
     forAll(numericDaysOfWeekSeqGen) {
       case (input, values) =>
-        verifySeveral(several(daysOfWeek), input, values) { (expr, expected) =>
+        verifySeveral(several(dayOfWeek), input, values) { (expr, expected) =>
           expr.value == expected.toInt
         }
     }
@@ -273,7 +212,7 @@ class ParserSpec extends Cron4sPropSpec with ScalaCheckDrivenPropertyChecks with
   property("should be able to parse sequences of named days of week expressions") {
     forAll(namedDaysOfWeekSeqGen) {
       case (input, values) =>
-        verifySeveral(several(daysOfWeek), input, values) { (expr, expected) =>
+        verifySeveral(several(dayOfWeek), input, values) { (expr, expected) =>
           expr.textValue.contains(expected)
         }
     }

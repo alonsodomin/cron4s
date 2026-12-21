@@ -16,11 +16,11 @@
 
 package cron4s
 
-import cron4s.parser.Parser
+import cron4s.parsing.Parser
 
 import scala.util.Try
 
-private[cron4s] class CronImpl(parser: Parser) {
+private[cron4s] class CronImpl(parser: Parser = Dialect.Default) {
 
   /**
     * Parses the given cron expression into a cron AST using Either as return type. This is a short-hand for
@@ -42,7 +42,7 @@ private[cron4s] class CronImpl(parser: Parser) {
     */
   @inline
   def parse(e: String): Either[Error, CronExpr] =
-    ParserAdapter.adapt(parser)(e).flatMap(validation.validateCron)
+    parser.parse(e).flatMap(validation.validateCron)
 
   /**
     * Parses the given cron expression into a cron AST using Try as return type
@@ -69,4 +69,7 @@ private[cron4s] class CronImpl(parser: Parser) {
       case Left(err)   => throw err
       case Right(expr) => expr
     }
+
+  def withParser(parser: Parser): CronImpl =
+    CronImpl(parser)
 }

@@ -64,13 +64,7 @@ private[js] final class JsDateInstance extends IsDateTime[Date] {
       case Hour       => dateTime.getUTCHours()
       case DayOfMonth => dateTime.getUTCDate()
       case Month      => dateTime.getUTCMonth() + 1
-      case DayOfWeek  =>
-        val dayOfWeek = {
-          val idx = dateTime.getUTCDay() - 1
-          if (idx < 0) DaysInWeek + idx
-          else idx
-        }
-        dayOfWeek
+      case DayOfWeek  => dateTime.getUTCDay()
     }
 
     Right(value.toInt)
@@ -97,8 +91,7 @@ private[js] final class JsDateInstance extends IsDateTime[Date] {
           val monthToSet = value - 1
           setter(_.setUTCMonth(monthToSet))
         case DayOfWeek =>
-          val dayToSet = (value % DaysInWeek) + 1
-          val offset   = dayToSet - dateTime.getUTCDay()
+          val offset = value - dateTime.getUTCDay()
           setter(d => d.setUTCDate(d.getUTCDate() + offset))
       }
 

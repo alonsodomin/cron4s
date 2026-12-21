@@ -61,9 +61,12 @@ private[javatime] final class JavaTemporalInstance[DT <: Temporal] extends IsDat
   override def get[F <: CronField](dateTime: DT, field: F): Either[DateTimeError, Int] = {
     val temporalField = asTemporalField(field)
 
-    val offset = if (field == DayOfWeek) -DayOfWeekOffset else 0
     if (!dateTime.isSupported(temporalField)) UnsupportedField(field).asLeft
-    else (dateTime.get(temporalField) + offset).asRight
+    else {
+      val value      = dateTime.get(temporalField)
+      val normalized = if (field == DayOfWeek) value % 7 else value
+      normalized.asRight
+    }
   }
 
   override def set[F <: CronField](
@@ -82,10 +85,17 @@ private[javatime] final class JavaTemporalInstance[DT <: Temporal] extends IsDat
       else Success(dt)
 
     if (!dateTime.isSupported(temporalField)) UnsupportedField(field).asLeft
+    else if (field == DayOfWeek && (value < 0 || value > 6))
+      InvalidFieldValue(field, value).asLeft
     else {
-      val realVal = if (field == DayOfWeek) value + DayOfWeekOffset else value
+      val adjusted =
+        if (field == DayOfWeek) {
+          val current = dateTime.get(temporalField) % 7
+          val offset  = value - current
+          Try(dateTime.plus(offset.toLong, ChronoUnit.DAYS).asInstanceOf[DT])
+        } else adjust(value)(dateTime)
       Either
-        .fromTry(adjust(realVal)(dateTime).flatMap(postAdjust))
+        .fromTry(adjusted.flatMap(postAdjust))
         .leftMap(_ => InvalidFieldValue(field, value))
     }
   }

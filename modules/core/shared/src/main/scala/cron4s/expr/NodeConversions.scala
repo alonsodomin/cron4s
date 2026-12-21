@@ -18,66 +18,64 @@ package cron4s.expr
 
 import cron4s.CronField
 
-import scala.language.implicitConversions
-
 /**
   * Created by alonsodomin on 28/12/2016.
   */
 private[cron4s] trait NodeConversions {
-  implicit def each2Field[F <: CronField](node: EachNode[F]): FieldNode[F] =
-    new FieldNode(node)
+  given each2Field[F <: CronField]: Conversion[EachNode[F], FieldNode[F]] =
+    (node: EachNode[F]) => new FieldNode(node)
 
-  implicit def const2Field[F <: CronField](node: ConstNode[F]): FieldNode[F] =
-    new FieldNode(node)
+  given const2Field[F <: CronField]: Conversion[ConstNode[F], FieldNode[F]] =
+    (node: ConstNode[F]) => new FieldNode(node)
 
-  implicit def between2Field[F <: CronField](node: BetweenNode[F]): FieldNode[F] =
-    new FieldNode(node)
+  given between2Field[F <: CronField]: Conversion[BetweenNode[F], FieldNode[F]] =
+    (node: BetweenNode[F]) => new FieldNode(node)
 
-  implicit def several2Field[F <: CronField](node: SeveralNode[F]): FieldNode[F] =
-    new FieldNode(node)
+  given several2Field[F <: CronField]: Conversion[SeveralNode[F], FieldNode[F]] =
+    (node: SeveralNode[F]) => new FieldNode(node)
 
-  implicit def every2Field[F <: CronField](node: EveryNode[F]): FieldNode[F] =
-    new FieldNode(node)
+  given every2Field[F <: CronField]: Conversion[EveryNode[F], FieldNode[F]] =
+    (node: EveryNode[F]) => new FieldNode(node)
 
-  implicit def any2FieldWithAny[F <: CronField](node: AnyNode[F]): FieldNodeWithAny[F] =
-    new FieldNodeWithAny(node)
+  given any2FieldWithAny[F <: CronField]: Conversion[AnyNode[F], FieldNodeWithAny[F]] =
+    (node: AnyNode[F]) => new FieldNodeWithAny(node)
 
-  implicit def each2FieldWithAny[F <: CronField](node: EachNode[F]): FieldNodeWithAny[F] =
-    new FieldNodeWithAny(node)
+  given each2FieldWithAny[F <: CronField]: Conversion[EachNode[F], FieldNodeWithAny[F]] =
+    (node: EachNode[F]) => new FieldNodeWithAny(node)
 
-  implicit def const2FieldWithAny[F <: CronField](node: ConstNode[F]): FieldNodeWithAny[F] =
-    new FieldNodeWithAny(node)
+  given const2FieldWithAny[F <: CronField]: Conversion[ConstNode[F], FieldNodeWithAny[F]] =
+    (node: ConstNode[F]) => new FieldNodeWithAny(node)
 
-  implicit def between2FieldWithAny[F <: CronField](node: BetweenNode[F]): FieldNodeWithAny[F] =
-    new FieldNodeWithAny(node)
+  given between2FieldWithAny[F <: CronField]: Conversion[BetweenNode[F], FieldNodeWithAny[F]] =
+    (node: BetweenNode[F]) => new FieldNodeWithAny(node)
 
-  implicit def several2FieldWithAny[F <: CronField](node: SeveralNode[F]): FieldNodeWithAny[F] =
-    new FieldNodeWithAny(node)
+  given several2FieldWithAny[F <: CronField]: Conversion[SeveralNode[F], FieldNodeWithAny[F]] =
+    (node: SeveralNode[F]) => new FieldNodeWithAny(node)
 
-  implicit def every2FieldWithAny[F <: CronField](node: EveryNode[F]): FieldNodeWithAny[F] =
-    new FieldNodeWithAny(node)
+  given every2FieldWithAny[F <: CronField]: Conversion[EveryNode[F], FieldNodeWithAny[F]] =
+    (node: EveryNode[F]) => new FieldNodeWithAny(node)
 
-  implicit def field2FieldWithAny[F <: CronField](node: FieldNode[F]): FieldNodeWithAny[F] =
-    new FieldNodeWithAny[F](node.raw)
+  given field2FieldWithAny[F <: CronField]: Conversion[FieldNode[F], FieldNodeWithAny[F]] =
+    (node: FieldNode[F]) => new FieldNodeWithAny[F](node.raw)
 
-  implicit def const2Enumerable[F <: CronField](node: ConstNode[F]): EnumerableNode[F] =
-    new EnumerableNode(node)
+  given const2Enumerable[F <: CronField]: Conversion[ConstNode[F], EnumerableNode[F]] =
+    (node: ConstNode[F]) => new EnumerableNode(node)
 
-  implicit def between2Enumerable[F <: CronField](node: BetweenNode[F]): EnumerableNode[F] =
-    new EnumerableNode(node)
+  given between2Enumerable[F <: CronField]: Conversion[BetweenNode[F], EnumerableNode[F]] =
+    (node: BetweenNode[F]) => new EnumerableNode(node)
 
-  implicit def each2Divisible[F <: CronField](node: EachNode[F]): DivisibleNode[F] =
-    new DivisibleNode(node)
+  given each2Divisible[F <: CronField]: Conversion[EachNode[F], DivisibleNode[F]] =
+    (node: EachNode[F]) => new DivisibleNode(node)
 
-  implicit def between2Divisible[F <: CronField](node: BetweenNode[F]): DivisibleNode[F] =
-    new DivisibleNode(node)
+  given between2Divisible[F <: CronField]: Conversion[BetweenNode[F], DivisibleNode[F]] =
+    (node: BetweenNode[F]) => new DivisibleNode(node)
 
-  implicit def several2Divisible[F <: CronField](node: SeveralNode[F]): DivisibleNode[F] =
-    new DivisibleNode(node)
+  given several2Divisible[F <: CronField]: Conversion[SeveralNode[F], DivisibleNode[F]] =
+    (node: SeveralNode[F]) => new DivisibleNode(node)
 
-  implicit def enumerable2Field[F <: CronField](node: EnumerableNode[F]): FieldNode[F] =
-    new FieldNode[F](node.raw)
+  given enumerable2Field[F <: CronField]: Conversion[EnumerableNode[F], FieldNode[F]] =
+    (node: EnumerableNode[F]) => new FieldNode[F](node.raw)
 
-  implicit def divisible2Field[F <: CronField](node: DivisibleNode[F]): FieldNode[F] =
-    new FieldNode[F](node.raw)
+  given divisible2Field[F <: CronField]: Conversion[DivisibleNode[F], FieldNode[F]] =
+    (node: DivisibleNode[F]) => new FieldNode[F](node.raw)
 }

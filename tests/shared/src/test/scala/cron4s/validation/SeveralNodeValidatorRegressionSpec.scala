@@ -27,7 +27,7 @@ import org.scalatest.flatspec.AnyFlatSpec
 /**
   * Created by alonsodomin on 05/08/2016.
   */
-class SeveralNodeValidatorRegressionSpec extends AnyFlatSpec with Matchers {
+class SeveralNodeValidatorRegressionSpec extends AnyFlatSpec, Matchers, NodeConversions {
   import CronField._
 
   "A series of nodes" should "not be valid if any of them implies the other" in {

@@ -55,10 +55,9 @@ private[joda] abstract class JodaInstance[DT] extends IsDateTime[DT] {
   override def get[F <: CronField](dateTime: DT, field: F): Either[DateTimeError, Int] = {
     val jodaField = asDateTimeFieldType(field)
     if (isSupported(dateTime, jodaField)) {
-      val offset = if (field == DayOfWeek) -1 else 0
-
+      val mapped: Int => Int = if (field == DayOfWeek) _ % 7 else identity
       getField(dateTime, jodaField)
-        .map(_ + offset)
+        .map(mapped)
         .fold(UnsupportedField(field).asLeft[Int])(_.asRight)
     } else
       UnsupportedField(field).asLeft
@@ -78,8 +77,21 @@ private[joda] abstract class JodaInstance[DT] extends IsDateTime[DT] {
       field: F,
       value: Int
   ): Either[DateTimeError, DT] = {
-    val offset = if (field == DayOfWeek) 1 else 0
-    setField(dateTime, field, value + offset)
+    if (field == DayOfWeek) {
+      if (value < 0 || value > 6) InvalidFieldValue(field, value).asLeft
+      else {
+        val jodaField = asDateTimeFieldType(field)
+        getField(dateTime, jodaField) match {
+          case Some(current) =>
+            val offset = value - (current % 7)
+            Either.fromOption(
+              plus(dateTime, offset, DateTimeUnit.Days),
+              InvalidFieldValue(field, value)
+            )
+          case None => UnsupportedField(field).asLeft
+        }
+      }
+    } else setField(dateTime, field, value)
   }
 
   protected def asPeriod(amount: Int, unit: DateTimeUnit): ReadablePeriod =

@@ -26,7 +26,7 @@ import org.scalatest.flatspec.AnyFlatSpec
 /**
   * Created by alonsodomin on 07/08/2016.
   */
-class CronExprSpec extends AnyFlatSpec with Matchers {
+class CronExprSpec extends AnyFlatSpec, Matchers, NodeConversions {
   import CronField._
 
   val secondExpr: SecondsNode         = ConstNode[Second](15)

@@ -12,7 +12,8 @@ object Dependencies {
     val atto = "0.9.5"
 
     object cats {
-      val main = "2.13.0"
+      val main  = "2.13.0"
+      val parse = "1.1.0"
     }
 
     val discipline = "2.3.0"
@@ -32,7 +33,8 @@ object Dependencies {
 
   lazy val core = Def.settings(
     libraryDependencies ++= Seq(
-      "org.typelevel" %%% "cats-core" % version.cats.main
+      "org.typelevel" %%% "cats-core"  % version.cats.main,
+      "org.typelevel" %%% "cats-parse" % version.cats.parse
     )
   )
 

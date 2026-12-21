@@ -6,7 +6,8 @@
     flake-parts.url = "github:hercules-ci/flake-parts";
   };
 
-  outputs = inputs@{ flake-parts, ... }:
+  outputs =
+    inputs@{ flake-parts, ... }:
     flake-parts.lib.mkFlake { inherit inputs; } {
       systems = [
         "x86_64-linux"
@@ -18,15 +19,19 @@
         devShells.default = pkgs.mkShell {
           JAVA_HOME = "${pkgs.temurin-bin-17}";
 
-          packages = with pkgs; [
-            (sbt.override { jre = temurin-bin-17; }) # CI's default JVM is Temurin 17
-            temurin-bin-17
-            nodejs # Scala.js NodeJSEnv and scalajs-bundler
-            clang # Scala Native 0.5 linker (needs LLVM/Clang 16+)
-            zlib
-            git # build.sbt runs `git rev-parse HEAD` for JS source maps
-            jekyll # `jekyll serve` on the generated microsite
-          ] ++ pkgs.lib.optionals pkgs.stdenv.isLinux [ pkgs.libunwind ];
+          packages =
+            with pkgs;
+            [
+              (sbt.override { jre = temurin-bin-17; }) # CI's default JVM is Temurin 17
+              temurin-bin-17
+              metals
+              nodejs # Scala.js NodeJSEnv and scalajs-bundler
+              clang # Scala Native 0.5 linker (needs LLVM/Clang 16+)
+              zlib
+              git # build.sbt runs `git rev-parse HEAD` for JS source maps
+              jekyll # `jekyll serve` on the generated microsite
+            ]
+            ++ pkgs.lib.optionals pkgs.stdenv.isLinux [ pkgs.libunwind ];
 
           shellHook = ''
             export LLVM_BIN="${pkgs.clang}/bin"
