@@ -16,31 +16,29 @@
 
 package cron4s.testkit.gen
 
-import cron4s.CronField._
+import cron4s.CronField.*
 import cron4s.CronUnit
-
-import org.scalacheck._
+import org.scalacheck.*
 
 /**
   * Created by alonsodomin on 28/08/2016.
   */
-trait ArbitraryCronUnits {
-  implicit lazy val arbitrarySecondsUnit: Arbitrary[CronUnit[Second]] = Arbitrary(
+trait ArbitraryCronUnits:
+  given arbitrarySecondsUnit: Arbitrary[CronUnit[Second]] = Arbitrary(
     Gen.const(CronUnit[Second])
   )
-  implicit lazy val arbitraryMinutesUnit: Arbitrary[CronUnit[Minute]] = Arbitrary(
+  given arbitraryMinutesUnit: Arbitrary[CronUnit[Minute]] = Arbitrary(
     Gen.const(CronUnit[Minute])
   )
-  implicit lazy val arbitraryHoursUnit: Arbitrary[CronUnit[Hour]] = Arbitrary(
+  given arbitraryHoursUnit: Arbitrary[CronUnit[Hour]] = Arbitrary(
     Gen.const(CronUnit[Hour])
   )
-  implicit lazy val arbitraryDaysOfMonthUnit: Arbitrary[CronUnit[DayOfMonth]] = Arbitrary(
+  given arbitraryDaysOfMonthUnit: Arbitrary[CronUnit[DayOfMonth]] = Arbitrary(
     Gen.const(CronUnit[DayOfMonth])
   )
-  implicit lazy val arbitraryMonthsUnit: Arbitrary[CronUnit[Month]] = Arbitrary(
+  given arbitraryMonthsUnit: Arbitrary[CronUnit[Month]] = Arbitrary(
     Gen.const(CronUnit[Month])
   )
-  implicit lazy val arbitraryDaysOfWeekUnit: Arbitrary[CronUnit[DayOfWeek]] = Arbitrary(
+  given arbitraryDaysOfWeekUnit: Arbitrary[CronUnit[DayOfWeek]] = Arbitrary(
     Gen.const(CronUnit[DayOfWeek])
   )
-}

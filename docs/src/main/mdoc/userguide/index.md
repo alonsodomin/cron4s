@@ -35,7 +35,7 @@ Textual values are also accepted for Month (`"jan"`, `"feb"`, `"mar"`, `"apr"`, 
 To parse a cron expression into a type that we can work with we will use the `Cron` smart constructor:
 
 ```scala mdoc
-import cron4s._
+import cron4s.*
 
 val parsed = Cron("10-35 2,4,6 * ? * *")
 ```
@@ -55,7 +55,7 @@ assert(invalid.isLeft)
 If we are not interested in the left side of the result (the error), we can easily convert it into an `Option[CronExpr]`:
 
 ```scala mdoc
-import cats.syntax.either._
+import cats.syntax.either.*
 
 parsed.toOption
 invalid.toOption

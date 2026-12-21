@@ -16,17 +16,16 @@
 
 package cron4s.testkit.laws
 
+import cats.implicits.*
+import cats.laws.*
 import cats.Foldable
-import cats.laws._
-import cats.implicits._
-
 import cron4s.base.Predicate
-import cron4s.syntax.predicate._
+import cron4s.syntax.predicate.*
 
 /**
   * Created by alonsodomin on 10/04/2017.
   */
-object PredicateLaws {
+object PredicateLaws:
   def negation[A](self: Predicate[A], a: A): IsEq[Boolean] =
     !self.apply(a) <-> !self.apply(a)
 
@@ -36,12 +35,11 @@ object PredicateLaws {
   def disjunction[A](self: Predicate[A], other: Predicate[A], value: A): IsEq[Boolean] =
     (self || other)(value) <-> (self(value) || other(value))
 
-  def noMatch[F[_], A](preds: F[Predicate[A]], value: A)(implicit F: Foldable[F]): IsEq[Boolean] =
+  def noMatch[F[_]: Foldable, A](preds: F[Predicate[A]], value: A): IsEq[Boolean] =
     noneOf(preds).apply(value) <-> not(allOf(preds))(value)
 
-  def someMatch[F[_], A](preds: F[Predicate[A]], value: A)(implicit F: Foldable[F]): IsEq[Boolean] =
+  def someMatch[F[_]: Foldable, A](preds: F[Predicate[A]], value: A): IsEq[Boolean] =
     anyOf(preds).apply(value) <-> preds.exists(_(value))
 
-  def allMatch[F[_], A](preds: F[Predicate[A]], value: A)(implicit F: Foldable[F]): IsEq[Boolean] =
+  def allMatch[F[_]: Foldable, A](preds: F[Predicate[A]], value: A): IsEq[Boolean] =
     allOf(preds).apply(value) <-> preds.forall(_(value))
-}

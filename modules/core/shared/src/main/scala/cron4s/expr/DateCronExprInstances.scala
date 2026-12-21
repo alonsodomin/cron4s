@@ -16,15 +16,14 @@
 
 package cron4s.expr
 
-import cats._
-import cats.implicits._
+import cats.*
+import cats.implicits.*
 
-private[cron4s] trait DateCronExprInstances {
-  implicit val dateCronEq: Eq[DateCronExpr] = Eq.instance { (lhs, rhs) =>
+private[cron4s] trait DateCronExprInstances:
+  given Eq[DateCronExpr] = Eq.instance { (lhs, rhs) =>
     lhs.daysOfMonth === rhs.daysOfMonth &&
     lhs.months === rhs.months &&
     lhs.daysOfWeek === rhs.daysOfWeek
   }
-  implicit val dateCronShow: Show[DateCronExpr] =
+  given Show[DateCronExpr] =
     Show.fromToString[DateCronExpr]
-}

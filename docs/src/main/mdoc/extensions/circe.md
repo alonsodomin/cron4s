@@ -18,10 +18,10 @@ libraryDependencies ++= Seq(
 And add the correct import:
 
 ```scala mdoc:silent
-import cron4s._
-import cron4s.circe._
-import io.circe._
-import io.circe.syntax._
+import cron4s.*
+import cron4s.circe.*
+import io.circe.*
+import io.circe.syntax.*
 ```
 
 This should be enough to be able to encode and decode cron expressions as JSON with Circe:

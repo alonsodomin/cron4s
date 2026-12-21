@@ -1,8 +1,15 @@
-import sbtcrossproject.CrossPlugin.autoImport.{CrossType, crossProject}
 import com.typesafe.tools.mima.core._
 import com.typesafe.tools.mima.plugin.MimaPlugin.mimaDefaultSettings
-import scala.xml.transform.{RewriteRule, RuleTransformer}
 import microsites._
+import sbt.librarymanagement.DependencyResolution
+import sbt.librarymanagement.DependencyResolutionInterface
+import sbt.librarymanagement.ModuleDescriptor
+import sbt.librarymanagement.ModuleDescriptorConfiguration
+import sbt.librarymanagement.UnresolvedWarningConfiguration
+import sbt.librarymanagement.UpdateConfiguration
+import sbtcrossproject.CrossPlugin.autoImport.{crossProject, CrossType}
+
+import scala.xml.transform.{RewriteRule, RuleTransformer}
 
 lazy val consoleImports =
   settingKey[Seq[String]]("Base imports in the console")
@@ -126,40 +133,28 @@ lazy val coverageSettings = Seq(
   coverageExcludedPackages   := "cron4s\\.bench\\..*"
 )
 
-def mimaSettings(module: String): Seq[Setting[_]] =
+def mimaSettings(module: String): Seq[Setting[?]] =
   Seq(
     mimaPreviousArtifacts := previousStableVersion.value
       .map(organization.value %% s"cron4s-$module" % _)
       .toSet,
-    mimaBinaryIssueFilters ++= Seq(
-      // Core Exclusions
-      ProblemFilters.exclude[DirectMissingMethodProblem]("cron4s.ParseFailed.expected"),
-      ProblemFilters.exclude[MissingClassProblem]("cron4s.parser$"),
-      ProblemFilters.exclude[MissingClassProblem]("cron4s.parser"),
-      ProblemFilters.exclude[MissingClassProblem]("cron4s.CronInterpolator$"),
-      ProblemFilters.exclude[DirectMissingMethodProblem]("cron4s.package.Cron4sStringContext"),
-      ProblemFilters.exclude[MissingClassProblem]("cron4s.package$Cron4sStringContext"),
-      ProblemFilters.exclude[MissingClassProblem]("cron4s.CronInterpolator"),
-      ProblemFilters.exclude[InheritedNewAbstractMethodProblem](
-        "cron4s.syntax.AllSyntax.toCronStringInterpolator"
-      ),
-      ProblemFilters
-        .exclude[InheritedNewAbstractMethodProblem]("cron4s.syntax.AllSyntax.embedCronStrings"),
-      ProblemFilters.exclude[InheritedNewAbstractMethodProblem](
-        "cron4s.syntax.AllSyntax.cron4s$syntax$CronStringSyntax$_setter_$embedCronStrings_="
-      ),
-      ProblemFilters.exclude[MissingTypesProblem]("cron4s.ParseFailed$"),
-      ProblemFilters.exclude[DirectMissingMethodProblem]("cron4s.ParseFailed.tupled"),
-      ProblemFilters.exclude[DirectMissingMethodProblem]("cron4s.ParseFailed.curried"),
-      ProblemFilters.exclude[DirectMissingMethodProblem]("cron4s.ParseFailed.msg"),
-      ProblemFilters.exclude[IncompatibleMethTypeProblem]("cron4s.ParseFailed.*"),
-      ProblemFilters.exclude[IncompatibleResultTypeProblem]("cron4s.ParseFailed.*"),
-      ProblemFilters.exclude[IncompatibleResultTypeProblem]("cron4s.parsing.*.handleError"),
-      // Doobie exclusions
-      ProblemFilters.exclude[IncompatibleResultTypeProblem]("cron4s.doobie.package.cronExprMeta"),
-      // Exclussions due to changes in scalatest and cats-testkit
-      ProblemFilters.exclude[Problem]("cron4s.testkit.*")
-    )
+    // The 0.8.2 POMs of some modules depend on cron4s-parserc_3:0.8.2, which was never
+    // published. MiMa only needs the previous artifact's own jar, so tolerate the gap.
+    mimaDependencyResolution := {
+      val resolution = dependencyResolution.value
+      val lenient    = new DependencyResolutionInterface {
+        override def moduleDescriptor(config: ModuleDescriptorConfiguration): ModuleDescriptor =
+          resolution.moduleDescriptor(config)
+        override def update(
+            module: ModuleDescriptor,
+            config: UpdateConfiguration,
+            unresolved: UnresolvedWarningConfiguration,
+            log: sbt.util.Logger
+        ) =
+          resolution.update(module, config.withMissingOk(true), unresolved, log)
+      }
+      DependencyResolution(lenient)
+    }
   )
 
 lazy val docsMappingsAPIDir =

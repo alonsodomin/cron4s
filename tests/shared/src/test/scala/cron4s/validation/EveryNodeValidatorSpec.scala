@@ -17,21 +17,22 @@
 package cron4s.validation
 
 import cron4s.{CronField, CronUnit}
-import cron4s.expr._
 import cron4s.base.Enumerated
+import cron4s.expr.*
 import cron4s.testkit.Cron4sPropSpec
 
 /**
   * Created by alonsodomin on 30/12/2016.
   */
-class EveryNodeValidatorSpec extends Cron4sPropSpec with ValidatorPropSpec {
-  import CronField._
+class EveryNodeValidatorSpec extends Cron4sPropSpec, ValidatorPropSpec:
+  import CronField.*
 
-  private def check[F <: CronField](implicit
-      unit: CronUnit[F],
+  private def check[F <: CronField: CronUnit](using
       `enum`: Enumerated[CronUnit[F]]
   ): Unit =
-    property(s"EveryNode[${unit.field}] with invalid base returns the invalid errors of its base") {
+    property(
+      s"EveryNode[${summon[CronUnit[F]].field}] with invalid base returns the invalid errors of its base"
+    ) {
       forAll(everyGen[F]) { node =>
         val expectedErrors = NodeValidator[DivisibleNode[F]].validate(node.base)
         val returnedErrors = NodeValidator[EveryNode[F]].validate(node)
@@ -46,4 +47,3 @@ class EveryNodeValidatorSpec extends Cron4sPropSpec with ValidatorPropSpec {
   check[DayOfMonth]
   check[Month]
   check[DayOfWeek]
-}

@@ -87,6 +87,10 @@ jobs:
         if: matrix.platform == 'native'
         run: sbt '++ ${{ matrix.scala }}; validateNative'
 
+      - name: Binary compatibility ${{ matrix.scala }}
+        if: matrix.platform == 'jvm'
+        run: sbt '++ ${{ matrix.scala }}; clean; binCompatCheck'
+
   publish:
     name: Publish Artifacts
     needs: [build]

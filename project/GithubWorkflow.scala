@@ -57,12 +57,12 @@ object GithubWorkflow {
           List("validateNative"),
           name = Some("Validate Native"),
           cond = Some(IsNative)
-        )
-        /*WorkflowStep.Sbt(
+        ),
+        WorkflowStep.Sbt(
           List("clean", "binCompatCheck"),
           name = Some("Binary compatibility ${{ matrix.scala }}"),
           cond = Some(IsJvm)
-        )*/
+        )
       )
     )
 

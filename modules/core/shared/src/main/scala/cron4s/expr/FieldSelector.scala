@@ -34,104 +34,83 @@ sealed trait FieldSelector[A, F <: CronField] {
   def selectFrom(expr: A): Out[F]
 }
 
-object FieldSelector {
-  import CronField._
+object FieldSelector:
+  import CronField.*
 
-  def apply[A, F <: CronField](implicit ev: FieldSelector[A, F]): FieldSelector[A, F] = ev
+  def apply[A, F <: CronField](using ev: FieldSelector[A, F]): FieldSelector[A, F] = ev
 
-  implicit val SecondsFromCronExpr: FieldSelector[CronExpr, Second] =
-    new FullCronFieldNodeSelector[Second] {
+  given FieldSelector[CronExpr, Second] =
+    new FullCronFieldNodeSelector[Second]:
       val hlistSelect = (expr: RawCronExpr) => expr._1
-    }
-  implicit val SecondsFromTimeExpr: FieldSelector[TimeCronExpr, Second] =
-    new TimeCronFieldNodeSelector[Second] {
+  given FieldSelector[TimeCronExpr, Second] =
+    new TimeCronFieldNodeSelector[Second]:
       val hlistSelect = (expr: RawTimeCronExpr) => expr._1
-    }
 
-  implicit val MinutesFromCronExpr: FieldSelector[CronExpr, Minute] =
-    new FullCronFieldNodeSelector[Minute] {
+  given FieldSelector[CronExpr, Minute] =
+    new FullCronFieldNodeSelector[Minute]:
       val hlistSelect = (expr: RawCronExpr) => expr._2
-    }
-  implicit val MinutesFromTimeExpr: FieldSelector[TimeCronExpr, Minute] =
-    new TimeCronFieldNodeSelector[Minute] {
+  given FieldSelector[TimeCronExpr, Minute] =
+    new TimeCronFieldNodeSelector[Minute]:
       val hlistSelect = (expr: RawTimeCronExpr) => expr._2
 
-    }
-
-  implicit val HoursFromCronExpr: FieldSelector[CronExpr, Hour] =
-    new FullCronFieldNodeSelector[Hour] {
+  given FieldSelector[CronExpr, Hour] =
+    new FullCronFieldNodeSelector[Hour]:
       val hlistSelect = (expr: RawCronExpr) => expr._3
-    }
-  implicit val HoursFromTimeExpr: FieldSelector[TimeCronExpr, Hour] =
-    new TimeCronFieldNodeSelector[Hour] {
+  given FieldSelector[TimeCronExpr, Hour] =
+    new TimeCronFieldNodeSelector[Hour]:
       val hlistSelect = (expr: RawTimeCronExpr) => expr._3
-    }
 
-  implicit val DayOfMonthFromCronExpr: FieldSelector[CronExpr, DayOfMonth] =
-    new FullCronFieldNodeWithAnySelector[DayOfMonth] {
+  given FieldSelector[CronExpr, DayOfMonth] =
+    new FullCronFieldNodeWithAnySelector[DayOfMonth]:
       val hlistSelect = (expr: RawCronExpr) => expr._4
-    }
-  implicit val DayOfMonthFromDateExpr: FieldSelector[DateCronExpr, DayOfMonth] =
-    new DateCronFieldNodeWithAnySelector[DayOfMonth] {
+  given FieldSelector[DateCronExpr, DayOfMonth] =
+    new DateCronFieldNodeWithAnySelector[DayOfMonth]:
       val hlistSelect = (expr: RawDateCronExpr) => expr._1
-    }
 
-  implicit val MonthFromCronExpr: FieldSelector[CronExpr, Month] =
-    new FullCronFieldNodeSelector[Month] {
+  given FieldSelector[CronExpr, Month] =
+    new FullCronFieldNodeSelector[Month]:
       val hlistSelect = (expr: RawCronExpr) => expr._5
-    }
-  implicit val MonthFromDateExpr: FieldSelector[DateCronExpr, Month] =
-    new DateCronFieldNodeSelector[Month] {
+  given FieldSelector[DateCronExpr, Month] =
+    new DateCronFieldNodeSelector[Month]:
       val hlistSelect = (expr: RawDateCronExpr) => expr._2
-    }
 
-  implicit val DayOfWeekFromCronExpr: FieldSelector[CronExpr, DayOfWeek] =
-    new FullCronFieldNodeWithAnySelector[DayOfWeek] {
+  given FieldSelector[CronExpr, DayOfWeek] =
+    new FullCronFieldNodeWithAnySelector[DayOfWeek]:
       val hlistSelect = (expr: RawCronExpr) => expr._6
-    }
-  implicit val DayOfWeekFromDateExpr: FieldSelector[DateCronExpr, DayOfWeek] =
-    new DateCronFieldNodeWithAnySelector[DayOfWeek] {
+  given FieldSelector[DateCronExpr, DayOfWeek] =
+    new DateCronFieldNodeWithAnySelector[DayOfWeek]:
       val hlistSelect = (expr: RawDateCronExpr) => expr._3
-    }
 
   // Base classes adding type refinements for the typeclass instances
 
-  private abstract class FieldNodeSelector[A, F <: CronField] extends FieldSelector[A, F] {
+  private abstract class FieldNodeSelector[A, F <: CronField] extends FieldSelector[A, F]:
     type Out[X <: CronField] = FieldNode[X]
-  }
   private abstract class FullCronFieldNodeSelector[F <: CronField]
-      extends FieldNodeSelector[CronExpr, F] {
+      extends FieldNodeSelector[CronExpr, F]:
     type Raw = RawCronExpr
 
     def selectFrom(expr: CronExpr): FieldNode[F] = hlistSelect(expr.raw)
-  }
   private abstract class TimeCronFieldNodeSelector[F <: CronField]
-      extends FieldNodeSelector[TimeCronExpr, F] {
+      extends FieldNodeSelector[TimeCronExpr, F]:
     type Raw = RawTimeCronExpr
 
     def selectFrom(expr: TimeCronExpr): FieldNode[F] = hlistSelect(expr.raw)
-  }
   private abstract class DateCronFieldNodeSelector[F <: CronField]
-      extends FieldNodeSelector[DateCronExpr, F] {
+      extends FieldNodeSelector[DateCronExpr, F]:
     type Raw = RawDateCronExpr
 
     def selectFrom(expr: DateCronExpr): FieldNode[F] = hlistSelect(expr.raw)
 
-  }
-
-  private abstract class FieldNodeWithAnySelector[A, F <: CronField] extends FieldSelector[A, F] {
+  private abstract class FieldNodeWithAnySelector[A, F <: CronField] extends FieldSelector[A, F]:
     type Out[X <: CronField] = FieldNodeWithAny[X]
-  }
   private abstract class FullCronFieldNodeWithAnySelector[F <: CronField]
-      extends FieldNodeWithAnySelector[CronExpr, F] {
+      extends FieldNodeWithAnySelector[CronExpr, F]:
     type Raw = RawCronExpr
 
     def selectFrom(expr: CronExpr): FieldNodeWithAny[F] = hlistSelect(expr.raw)
-  }
   private abstract class DateCronFieldNodeWithAnySelector[F <: CronField]
-      extends FieldNodeWithAnySelector[DateCronExpr, F] {
+      extends FieldNodeWithAnySelector[DateCronExpr, F]:
     type Raw = RawDateCronExpr
 
     def selectFrom(expr: DateCronExpr): FieldNodeWithAny[F] = hlistSelect(expr.raw)
-  }
-}
+end FieldSelector

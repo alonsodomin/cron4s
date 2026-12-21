@@ -17,7 +17,6 @@
 package cron4s.lib
 
 import cats.{Eq, Show}
-
 import cron4s.datetime.IsDateTime
 
 import scala.scalajs.js.Date
@@ -25,8 +24,8 @@ import scala.scalajs.js.Date
 /**
   * Created by alonsodomin on 11/12/2016.
   */
-package object js {
-  implicit val jsDateEq: Eq[Date] = Eq.instance { (lhs, rhs) =>
+package object js:
+  given Eq[Date] = Eq.instance { (lhs, rhs) =>
     lhs.getUTCFullYear() == rhs.getUTCFullYear() &&
     lhs.getUTCMonth() == rhs.getUTCMonth() &&
     lhs.getUTCDate() == rhs.getUTCDate() &&
@@ -36,8 +35,7 @@ package object js {
     lhs.getUTCMilliseconds() == rhs.getUTCMilliseconds()
   }
 
-  implicit val jsDateShow: Show[Date] =
+  given Show[Date] =
     Show.show(_.toUTCString())
 
-  implicit val jsDateInstance: IsDateTime[Date] = new JsDateInstance
-}
+  given IsDateTime[Date] = new JsDateInstance

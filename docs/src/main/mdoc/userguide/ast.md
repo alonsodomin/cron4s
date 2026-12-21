@@ -5,7 +5,7 @@ section: "userguide"
 ---
 
 ```scala mdoc:invisible
-import cron4s._
+import cron4s.*
 ```
 
 ## The Cron4s AST
@@ -138,7 +138,7 @@ Or to test if a given field expression is implied by another one (that is also p
 the same field type). To show this, let's work with some simple field expressions:
 
 ```scala mdoc
-import cron4s.expr._
+import cron4s.expr.*
 
 val eachSecond = EachNode[CronField.Second]
 val fixedSecond = ConstNode[CronField.Second](30)

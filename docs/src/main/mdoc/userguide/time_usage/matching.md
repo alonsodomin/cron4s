@@ -11,9 +11,9 @@ new Java Time API added to Java 8 as is one of the bests (if not the best) date 
 libraries available. To use the built-in support for it we will need the following imports:
 
 ```scala mdoc:silent
-import java.time._
-import cron4s._
-import cron4s.lib.javatime._
+import java.time.*
+import cron4s.*
+import cron4s.lib.javatime.*
 ```
 
 Now let's parse a new expression:

@@ -22,8 +22,9 @@ import org.joda.time.{DateTime, LocalDate, LocalDateTime, LocalTime}
 /**
   * Created by alonsodomin on 29/01/2017.
   */
-class JodaDateTimeCronSpec  extends DateTimeCronTestKit[DateTime] with JodaDateTimeTestBase
-class JodaLocalDateCronSpec extends DateTimeCronTestKit[LocalDate] with JodaLocalDateTestBase
-class JodaLocalTimeCronSpec extends DateTimeCronTestKit[LocalTime] with JodaLocalTimeTestBase
+class JodaDateTimeCronSpec  extends DateTimeCronTestKit[DateTime], JodaDateTimeTestBase
+class JodaLocalDateCronSpec extends DateTimeCronTestKit[LocalDate], JodaLocalDateTestBase
+class JodaLocalTimeCronSpec extends DateTimeCronTestKit[LocalTime], JodaLocalTimeTestBase
 class JodaLocalDateTimeCronSpec
-    extends DateTimeCronTestKit[LocalDateTime] with JodaLocalDateTimeTestBase
+    extends DateTimeCronTestKit[LocalDateTime],
+      JodaLocalDateTimeTestBase

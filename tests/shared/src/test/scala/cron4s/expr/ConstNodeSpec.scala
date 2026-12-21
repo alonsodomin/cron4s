@@ -16,16 +16,16 @@
 
 package cron4s.expr
 
-import cron4s.CronField
-import cron4s.testkit.Cron4sLawSuite
 import cron4s.testkit.discipline.FieldExprTests
 import cron4s.testkit.gen.ArbitraryConstNode
+import cron4s.testkit.Cron4sLawSuite
+import cron4s.CronField
 
 /**
   * Created by alonsodomin on 31/07/2016.
   */
-class ConstNodeSpec extends Cron4sLawSuite with ArbitraryConstNode {
-  import CronField._
+class ConstNodeSpec extends Cron4sLawSuite, ArbitraryConstNode:
+  import CronField.*
 
   checkAll("Const[Second]", FieldExprTests[ConstNode, Second].expr)
   checkAll("Const[Minute]", FieldExprTests[ConstNode, Minute].expr)
@@ -33,4 +33,3 @@ class ConstNodeSpec extends Cron4sLawSuite with ArbitraryConstNode {
   checkAll("Const[DayOfMonth]", FieldExprTests[ConstNode, DayOfMonth].expr)
   checkAll("Const[Month]", FieldExprTests[ConstNode, Month].expr)
   checkAll("Const[DayOfWeek]", FieldExprTests[ConstNode, DayOfWeek].expr)
-}

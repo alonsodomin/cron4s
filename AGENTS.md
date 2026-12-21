@@ -45,6 +45,9 @@ sbt fmt             # scalafmtSbt + scalafmt + Test/scalafmt
 
 - scalafmt 3.11.5, dialect `scala3` everywhere, `maxColumn = 100`, `style = defaultWithAlign`
 - `-Werror` on by default (relaxed in console), plus `-Wunused:imports,locals,implicits,privates`
+- Prefer context bounds (`[A: TC]`) over `using` clauses when the constraint is a single
+  typeclass applied to a single type parameter. Use `using` for multi-parameter typeclasses,
+  constraints on concrete types, and non-typeclass parameters.
 
 ## Benchmarks
 
@@ -65,4 +68,4 @@ Requires Jekyll. Uses sbt-microsites.
 
 ## MiMA
 
-Binary compatibility checked for published modules. Exclusions in `build.sbt:mimaSettings`. Run `sbt binCompatCheck` (aliased to `cron4sJVM/mimaReportBinaryIssues`).
+Binary compatibility checked for published modules. Exclusions in `mima.sbt`. Run `sbt binCompatCheck` (aliased to `cron4sJVM/mimaReportBinaryIssues`).

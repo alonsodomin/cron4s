@@ -16,21 +16,19 @@
 
 package cron4s.validation
 
-import cron4s._
-import cron4s.expr._
+import cron4s.*
+import cron4s.expr.*
+import cron4s.testkit.gen.*
 import cron4s.testkit.Cron4sPropSpec
-import cron4s.testkit.gen._
+import org.scalacheck.*
 
-import org.scalacheck._
+class EachNodeValidatorSpec extends Cron4sPropSpec, ValidatorPropSpec, ArbitraryEachNode:
+  import CronField.*
 
-class EachNodeValidatorSpec extends Cron4sPropSpec with ValidatorPropSpec with ArbitraryEachNode {
-  import CronField._
-
-  private def check[F <: CronField](implicit
-      unit: CronUnit[F],
+  private def check[F <: CronField: CronUnit](using
       arbNode: Arbitrary[EachNode[F]]
   ): Unit =
-    property(s"EachNode[${unit.field}] should always pass validation") {
+    property(s"EachNode[${summon[CronUnit[F]].field}] should always pass validation") {
       forAll { (node: EachNode[F]) =>
         NodeValidator[EachNode[F]].validate(node) shouldBe List
           .empty[InvalidField]
@@ -43,4 +41,3 @@ class EachNodeValidatorSpec extends Cron4sPropSpec with ValidatorPropSpec with A
   check[DayOfMonth]
   check[Month]
   check[DayOfWeek]
-}
