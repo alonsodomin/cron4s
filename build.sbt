@@ -1,6 +1,5 @@
 import com.typesafe.tools.mima.core._
 import com.typesafe.tools.mima.plugin.MimaPlugin.mimaDefaultSettings
-import microsites._
 import sbt.librarymanagement.DependencyResolution
 import sbt.librarymanagement.DependencyResolutionInterface
 import sbt.librarymanagement.ModuleDescriptor
@@ -10,6 +9,8 @@ import sbt.librarymanagement.UpdateConfiguration
 import sbtcrossproject.CrossPlugin.autoImport.{crossProject, CrossType}
 
 import scala.xml.transform.{RewriteRule, RuleTransformer}
+
+import _root_.mdoc.{DocusaurusPlugin, MdocPlugin}
 
 lazy val consoleImports =
   settingKey[Seq[String]]("Base imports in the console")
@@ -96,7 +97,7 @@ lazy val commonJsSettings = Seq(
 )
 
 lazy val consoleSettings = Seq(
-  consoleImports ++= Seq("java.time._", "cron4s.lib.javatime._")
+  consoleImports ++= Seq("java.time.*", "cron4s.lib.javatime.*")
 )
 
 lazy val publishSettings = Seq(
@@ -157,58 +158,34 @@ def mimaSettings(module: String): Seq[Setting[?]] =
     }
   )
 
-lazy val docsMappingsAPIDir =
-  settingKey[String]("Name of subdirectory in site target directory for api docs")
+lazy val updateChangelog =
+  taskKey[Unit]("Generate the changelog page from CHANGELOG.md")
 
 lazy val docSettings = Seq(
-  micrositeName                          := "Cron4s",
-  micrositeDescription                   := "Scala CRON Parser",
-  micrositeHighlightTheme                := "atom-one-light",
-  micrositeAuthor                        := "Antonio Alonso Dominguez",
-  micrositeGithubOwner                   := "alonsodomin",
-  micrositeGithubRepo                    := "cron4s",
-  micrositeGitterChannel                 := true,
-  micrositeUrl                           := "https://www.alonsodomin.me",
-  micrositeBaseUrl                       := "/cron4s",
-  micrositeHomepage                      := "https://www.alonsodomin.me/cron4s/",
-  micrositeDocumentationUrl              := "/cron4s/api/cron4s/index.html",
-  micrositeDocumentationLabelDescription := "API Documentation",
-  micrositeExtraMdFiles                  := Map(
-    file("CHANGELOG.md") -> ExtraMdFileConfig(
-      "changelog.md",
-      "page",
-      Map(
-        "title"    -> "Change Log",
-        "section"  -> "changelog",
-        "position" -> "3"
-      )
-    )
+  mdocVariables := Map(
+    "CRON4S_VERSION"       -> version.value,
+    "CIRCE_VERSION"        -> Dependencies.version.circe,
+    "DOOBIE_VERSION"       -> Dependencies.version.doobie,
+    "DECLINE_VERSION"      -> Dependencies.version.decline,
+    "JODA_TIME_VERSION"    -> Dependencies.version.jodaTime,
+    "JODA_CONVERT_VERSION" -> Dependencies.version.jodaConvert,
+    "MOMENTTZ_VERSION"     -> Dependencies.version.momenttz,
+    "MOMENTJS_VERSION"     -> Dependencies.version.momentjs
   ),
-  micrositePushSiteWith := {
-    if (githubIsWorkflowBuild.value) GitHub4s else GHPagesPlugin
+  Test / fork := true,
+  ScalaUnidoc / unidoc / target := (LocalRootProject / baseDirectory).value / "website" / "static" / "api",
+  cleanFiles += (ScalaUnidoc / unidoc / target).value,
+  updateChangelog := {
+    val src  = (LocalRootProject / baseDirectory).value / "CHANGELOG.md"
+    val dest = mdocIn.value / "changelog.md"
+    IO.write(dest, "---\ntitle: Changelog\nsidebar_position: 99\n---\n\n" + IO.read(src))
   },
-  micrositeGithubToken := sys.env.get("GITHUB_TOKEN"),
-  micrositeConfigYaml  := ConfigYml(
-    yamlCustomProperties = Map(
-      "cron4sVersion"      -> version.value,
-      "circeVersion"       -> Dependencies.version.circe,
-      "doobieVersion"      -> Dependencies.version.doobie,
-      "declineVersion"     -> Dependencies.version.decline,
-      "jodaTimeVersion"    -> Dependencies.version.jodaTime,
-      "jodaConvertVersion" -> Dependencies.version.jodaConvert,
-      "momenttzVersion"    -> Dependencies.version.momenttz,
-      "momentjsVersion"    -> Dependencies.version.momentjs
+  docusaurusCreateSite := docusaurusCreateSite
+    .dependsOn(
+      Compile / unidoc,
+      updateChangelog
     )
-  ),
-  mdocIn             := sourceDirectory.value / "main" / "mdoc",
-  Test / fork        := true,
-  docsMappingsAPIDir := "api",
-  addMappingsToSiteDir(
-    ScalaUnidoc / packageDoc / mappings,
-    docsMappingsAPIDir
-  ),
-  ghpagesNoJekyll                            := false,
-  git.remoteRepo                             := "https://github.com/alonsodomin/cron4s.git",
+    .value,
   ScalaUnidoc / unidoc / unidocProjectFilter := inProjects(
     core.jvm,
     circe.jvm,
@@ -308,7 +285,8 @@ lazy val cron4sNative = (project in file(".native"))
   )
 
 lazy val docs = project
-  .enablePlugins(MicrositesPlugin, ScalaUnidocPlugin, GhpagesPlugin)
+  .in(file(".docs"))
+  .enablePlugins(MdocPlugin, DocusaurusPlugin, ScalaUnidocPlugin)
   .settings(
     moduleName := "cron4s-docs"
   )
@@ -391,7 +369,7 @@ lazy val joda = (project in file("modules/joda"))
   .settings(
     name       := "joda",
     moduleName := "cron4s-joda",
-    consoleImports ++= Seq("org.joda.time._", "cron4s.lib.joda._")
+    consoleImports ++= Seq("org.joda.time.*", "cron4s.lib.joda.*")
   )
   .settings(commonSettings)
   .settings(commonJvmSettings)
@@ -449,7 +427,7 @@ lazy val circe =
     .settings(
       name       := "circe",
       moduleName := "cron4s-circe",
-      consoleImports ++= Seq("cron4s.circe._", "io.circe._", "io.circe.syntax._")
+      consoleImports ++= Seq("cron4s.circe.*", "io.circe.*", "io.circe.syntax.*")
     )
     .settings(commonSettings)
     .settings(publishSettings)
@@ -469,7 +447,7 @@ lazy val decline =
     .settings(
       name       := "decline",
       moduleName := "cron4s-decline",
-      consoleImports ++= Seq("cron4s.decline._", "com.monovore.decline._")
+      consoleImports ++= Seq("cron4s.decline.*", "com.monovore.decline.*")
     )
     .settings(commonSettings)
     .settings(publishSettings)
@@ -486,7 +464,7 @@ lazy val doobie = (project in file("modules/doobie"))
   .settings(
     name       := "doobie",
     moduleName := "cron4s-doobie",
-    consoleImports ++= Seq("cron4s.doobie._", "doobie._", "doobie.implicits._")
+    consoleImports ++= Seq("cron4s.doobie.*", "doobie.*", "doobie.implicits.*")
   )
   .settings(commonSettings)
   .settings(publishSettings)
@@ -509,6 +487,7 @@ addCommandAlias("testJVM", "cron4sJVM/test")
 addCommandAlias("testJS", "cron4sJS/test")
 addCommandAlias("testNative", "cron4sNative/test")
 addCommandAlias("binCompatCheck", "cron4sJVM/mimaReportBinaryIssues")
+addCommandAlias("validateDocs", "docs/mdoc")
 addCompoundCommandAlias("validateJVM")(
   "coverage",
   "testJVM",
@@ -524,6 +503,7 @@ addCompoundCommandAlias("validate")(
   "validateJVM",
   "validateNative",
   "validateBench",
+  "validateDocs",
   "binCompatCheck"
 )
 addCompoundCommandAlias("rebuild")("clean", "validate")

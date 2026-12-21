@@ -60,11 +60,10 @@ Also via `./runBench.sh [name]`.
 ## Docs site
 
 ```sh
-sbt makeMicrosite
-cd docs/target/site && jekyll serve
+sbt "docs/docusaurusCreateSite"
 ```
 
-Requires Jekyll. Uses sbt-microsites.
+Requires Node.js and Yarn (provided by `nix develop`). Uses mdoc and Docusaurus.
 
 ## MiMA
 

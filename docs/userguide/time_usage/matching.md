@@ -1,7 +1,5 @@
 ---
-layout: docs
 title: "Matching Date & Time"
-section: "userguide"
 ---
 
 # Matching Date & Time
@@ -13,7 +11,8 @@ libraries available. To use the built-in support for it we will need the followi
 ```scala mdoc:silent
 import java.time.*
 import cron4s.*
-import cron4s.lib.javatime.*
+import cron4s.given
+import cron4s.lib.javatime.given
 ```
 
 Now let's parse a new expression:
@@ -52,6 +51,8 @@ We can also test if the fields that compound the expression match separately ins
 of using the whole expression:
 
 ```scala mdoc
+import cron4s.syntax.node.given
+
 cron.seconds.matchesIn(now)
 cron.minutes.matchesIn(now)
 ```

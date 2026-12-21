@@ -25,11 +25,11 @@
               (sbt.override { jre = temurin-bin-17; }) # CI's default JVM is Temurin 17
               temurin-bin-17
               metals
-              nodejs # Scala.js NodeJSEnv and scalajs-bundler
+              nodejs # Scala.js NodeJSEnv, npm and Docusaurus site generation
+              yarn # Docusaurus SBT plugin's package manager
               clang # Scala Native 0.5 linker (needs LLVM/Clang 16+)
               zlib
               git # build.sbt runs `git rev-parse HEAD` for JS source maps
-              jekyll # `jekyll serve` on the generated microsite
             ]
             ++ pkgs.lib.optionals pkgs.stdenv.isLinux [ pkgs.libunwind ];
 

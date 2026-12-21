@@ -1,20 +1,17 @@
 ---
-layout: docs
 title: "Getting Started"
-section: "userguide"
-position: 1
 ---
 
 To start using **cron4s** in your project just include the library as part of your dependencies:
 
 ```scala
-libraryDependencies += "com.github.alonsodomin.cron4s" %% "cron4s-core" % "{{site.cron4sVersion}}"
+libraryDependencies += "com.github.alonsodomin.cron4s" %% "cron4s-core" % "@CRON4S_VERSION@"
 ```
 
 Or in ScalaJS:
 
 ```scala
-libraryDependencies += "com.github.alonsodomin.cron4s" %%% "cron4s-core" % "{{site.cron4sVersion}}"
+libraryDependencies += "com.github.alonsodomin.cron4s" %%% "cron4s-core" % "@CRON4S_VERSION@"
 ```
 
 ## Parsing
@@ -55,8 +52,6 @@ assert(invalid.isLeft)
 If we are not interested in the left side of the result (the error), we can easily convert it into an `Option[CronExpr]`:
 
 ```scala mdoc
-import cats.syntax.either.*
-
 parsed.toOption
 invalid.toOption
 ```
@@ -101,25 +96,7 @@ a `NonEmptyList` with all the validation errors that the expression had. To demo
 failsValidation.swap.foreach { err => err.asInstanceOf[InvalidCron].reason.toList.mkString("\n") }
 ```
 
-## Using a specific parser implementation
+## Parser implementation
 
-Cron4s has two parser implementation. Since 0.8.0, it uses the [Atto](https://tpolecat.github.io/atto/) implementation
-by default for JS and JVM targets and [Scala Parser Combinators](https://github.com/scala/scala-parser-combinators)
-for Native.
-
-You can choose to use the Parser Combinators version by importing cron4s-parserc
-
-```scala
-libraryDependencies += "com.github.alonsodomin.cron4s" %%% "cron4s-parserc" % "{{site.cron4sVersion}}"
-```
-
-Then you need to specify the parser you want
-
-```scala mdoc:invisible
-import scala.annotation.nowarn
-```
-
-```scala mdoc:silent
-@nowarn("cat=deprecation")
-val parser = Cron.withParser(cron4s.parsing.Parser)
-```
+Cron4s uses a single parser implementation based on [cats-parse](https://github.com/typelevel/cats-parse) on all
+supported platforms, so no additional dependency or configuration is needed.

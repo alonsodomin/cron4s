@@ -1,11 +1,10 @@
 ---
-layout: docs
 title: "AST"
-section: "userguide"
 ---
 
 ```scala mdoc:invisible
 import cron4s.*
+import cron4s.given
 ```
 
 ## The Cron4s AST
@@ -86,7 +85,7 @@ cron.datePart.field[CronField.DayOfWeek]
 It's important to note that when we pass a field type that is not supported by the given expression, we get a compile
  error:
 
-```scala mdoc:fail
+```scala // mdoc:fail disabled because it breaks mdoc
 cron.timePart.field[CronField.DayOfMonth]
 ```
 

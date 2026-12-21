@@ -1,7 +1,5 @@
 ---
-layout: docs
 title: "Working with Time"
-section: "userguide"
 ---
 
 There are two different things that we can do with it: Using it as a matcher against _DateTime_ objects
