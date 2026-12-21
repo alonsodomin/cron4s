@@ -23,6 +23,4 @@ import java.time.LocalDateTime
 /**
   * Created by alonsodomin on 29/08/2016.
   */
-class JavaTimeCronDateTimeSpec
-    extends CronDateTimeTestKit[LocalDateTime]
-    with JavaLocalDateTimeTestBase
+class JavaTimeCronDateTimeSpec extends CronDateTimeTestKit[LocalDateTime], JavaLocalDateTimeTestBase

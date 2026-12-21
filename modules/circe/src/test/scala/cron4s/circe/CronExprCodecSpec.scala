@@ -21,5 +21,5 @@ import cron4s.testkit.*
 import cron4s.testkit.gen.CronGenerators
 import io.circe.testing.{ArbitraryInstances as CirceArbitraryInstances, CodecTests}
 
-class CronExprCodecSpec extends SlowCron4sLawSuite with CronGenerators with CirceArbitraryInstances:
+class CronExprCodecSpec extends SlowCron4sLawSuite, CronGenerators, CirceArbitraryInstances:
   checkAll("Codec[CronExpr]", CodecTests[CronExpr].codec)

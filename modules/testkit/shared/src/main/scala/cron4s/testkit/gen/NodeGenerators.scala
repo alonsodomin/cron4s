@@ -26,7 +26,7 @@ import org.scalacheck.*
 /**
   * Created by alonsodomin on 28/08/2016.
   */
-trait NodeGenerators extends ArbitraryCronUnits with NodeConversions:
+trait NodeGenerators extends ArbitraryCronUnits, NodeConversions:
   private def filterImpliedElems[F <: CronField](
       xs: List[EnumerableNode[F]]
   ): List[EnumerableNode[F]] =

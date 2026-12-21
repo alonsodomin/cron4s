@@ -24,7 +24,7 @@ import cron4s.CronField.*
 /**
   * Created by alonsodomin on 31/07/2016.
   */
-class BetweenNodeSpec extends Cron4sLawSuite with ArbitraryBetweenNode:
+class BetweenNodeSpec extends Cron4sLawSuite, ArbitraryBetweenNode:
   checkAll("Between[Second]", FieldExprTests[BetweenNode, Second].expr)
   checkAll("Between[Minute]", FieldExprTests[BetweenNode, Minute].expr)
   checkAll("Between[Hour]", FieldExprTests[BetweenNode, Hour].expr)

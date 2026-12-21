@@ -19,8 +19,8 @@ And now you will need some imports:
 
 ```scala mdoc:silent
 import cron4s.CronExpr
-import cron4s.decline._
-import com.monovore.decline._
+import cron4s.decline.*
+import com.monovore.decline.*
 ```
 
 Now you can define options based on cron expressions:

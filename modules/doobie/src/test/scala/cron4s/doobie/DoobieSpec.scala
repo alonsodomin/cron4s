@@ -27,7 +27,7 @@ import _root_.doobie.*
 import _root_.doobie.implicits.*
 import _root_.doobie.util.invariant.SecondaryValidationFailed
 
-class DoobieSpec extends AnyFlatSpec with Matchers:
+class DoobieSpec extends AnyFlatSpec, Matchers:
   given contextShift: ContextShift[IO] =
     IO.contextShift(ExecutionContext.global)
 

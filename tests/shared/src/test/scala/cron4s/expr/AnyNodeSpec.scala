@@ -24,7 +24,7 @@ import cron4s.CronField
 /**
   * Created by alonsodomin on 10/02/2017.
   */
-class AnyNodeSpec extends Cron4sLawSuite with ArbitratyAnyNode:
+class AnyNodeSpec extends Cron4sLawSuite, ArbitratyAnyNode:
   import CronField.*
 
   checkAll("Any[Second]", FieldExprTests[AnyNode, Second].expr)

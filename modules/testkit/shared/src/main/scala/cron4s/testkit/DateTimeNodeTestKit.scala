@@ -27,14 +27,14 @@ import cron4s.testkit.gen.*
   * Created by alonsodomin on 04/08/2016.
   */
 abstract class DateTimeNodeTestKit[DateTime: IsDateTime: Eq]
-    extends Cron4sLawSuite
-    with DateTimeTestKitBase[DateTime]:
+    extends Cron4sLawSuite,
+      DateTimeTestKitBase[DateTime]:
   import CronField.*
 
   trait NodeCheck:
     def check(): Unit
 
-  object each extends NodeCheck with ArbitraryEachNode:
+  object each extends NodeCheck, ArbitraryEachNode:
     def check() =
       checkAll(
         "DateTimeNode[EachNode, Second]",
@@ -58,7 +58,7 @@ abstract class DateTimeNodeTestKit[DateTime: IsDateTime: Eq]
         DateTimeNodeTests[EachNode, DayOfWeek, DateTime].dateTime
       )
 
-  object const extends NodeCheck with ArbitraryConstNode:
+  object const extends NodeCheck, ArbitraryConstNode:
     def check() =
       checkAll(
         "DateTimeNode[ConstNode, Second]",
@@ -85,7 +85,7 @@ abstract class DateTimeNodeTestKit[DateTime: IsDateTime: Eq]
         DateTimeNodeTests[ConstNode, DayOfWeek, DateTime].dateTime
       )
 
-  object between extends NodeCheck with ArbitraryBetweenNode:
+  object between extends NodeCheck, ArbitraryBetweenNode:
     def check() =
       checkAll(
         "DateTimeNode[BetweenNode, Second]",
@@ -112,7 +112,7 @@ abstract class DateTimeNodeTestKit[DateTime: IsDateTime: Eq]
         DateTimeNodeTests[BetweenNode, DayOfWeek, DateTime].dateTime
       )
 
-  object several extends NodeCheck with ArbitrarySeveralNode:
+  object several extends NodeCheck, ArbitrarySeveralNode:
     def check() =
       checkAll(
         "DateTimeNode[SeveralNode, Second]",
@@ -139,7 +139,7 @@ abstract class DateTimeNodeTestKit[DateTime: IsDateTime: Eq]
         DateTimeNodeTests[SeveralNode, DayOfWeek, DateTime].dateTime
       )
 
-  object every extends NodeCheck with ArbitraryEveryNode:
+  object every extends NodeCheck, ArbitraryEveryNode:
     def check() =
       checkAll(
         "DateTimeNode[EveryNode, Second]",

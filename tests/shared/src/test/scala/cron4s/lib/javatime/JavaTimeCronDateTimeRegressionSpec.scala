@@ -26,7 +26,7 @@ import java.time.LocalDateTime
 /**
   * Created by alonsodomin on 24/02/2017.
   */
-class JavaTimeCronDateTimeRegressionSpec extends AnyFlatSpec with Matchers:
+class JavaTimeCronDateTimeRegressionSpec extends AnyFlatSpec, Matchers:
   "Cron" should "not advance to the next day" in {
     val from = LocalDateTime.parse("2017-02-18T16:39:42.541")
 

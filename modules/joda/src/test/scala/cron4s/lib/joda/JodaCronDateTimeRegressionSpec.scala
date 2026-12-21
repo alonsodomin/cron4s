@@ -24,7 +24,7 @@ import org.scalatest.matchers.should.Matchers
 /**
   * Created by alonsodomin on 24/02/2017.
   */
-class JodaCronDateTimeRegressionSpec extends AnyFlatSpec with Matchers:
+class JodaCronDateTimeRegressionSpec extends AnyFlatSpec, Matchers:
   "Cron" should "not advance to the next day" in {
     val from = LocalDateTime.parse("2017-02-18T16:39:42.541")
 

@@ -41,13 +41,13 @@ trait TestSettings extends Configuration:
     else PropertyCheckConfiguration(minSuccessful = 1, sizeRange = 1)
 
 trait Cron4sLawSuite
-    extends AnyFunSuite
-    with Matchers
-    with ScalaCheckDrivenPropertyChecks
-    with FunSuiteDiscipline
-    with TestSettings
-    with AllInstances
-    with AllSyntax:
+    extends AnyFunSuite,
+      Matchers,
+      ScalaCheckDrivenPropertyChecks,
+      FunSuiteDiscipline,
+      TestSettings,
+      AllInstances,
+      AllSyntax:
   override val generatorDrivenConfig: PropertyCheckConfiguration =
     defaultPropertyCheckConfig
   given PropertyCheckConfiguration = generatorDrivenConfig
@@ -56,12 +56,12 @@ trait SlowCron4sLawSuite extends Cron4sLawSuite:
   override val generatorDrivenConfig: PropertyCheckConfiguration =
     slowPropertyCheckConfig
 
-abstract class Cron4sPropSpec extends AnyPropSpec with TestSettings:
+abstract class Cron4sPropSpec extends AnyPropSpec, TestSettings:
   override val generatorDrivenConfig: PropertyCheckConfiguration =
     defaultPropertyCheckConfig
   given PropertyCheckConfiguration = generatorDrivenConfig
 
-abstract class SlowCron4sPropSpec extends AnyPropSpec with TestSettings:
+abstract class SlowCron4sPropSpec extends AnyPropSpec, TestSettings:
   override val generatorDrivenConfig: PropertyCheckConfiguration =
     slowPropertyCheckConfig
   given PropertyCheckConfiguration = generatorDrivenConfig

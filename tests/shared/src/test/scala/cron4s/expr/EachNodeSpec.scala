@@ -24,7 +24,7 @@ import cron4s.CronField
 /**
   * Created by alonsodomin on 31/07/2016.
   */
-class EachNodeSpec extends Cron4sLawSuite with ArbitraryEachNode:
+class EachNodeSpec extends Cron4sLawSuite, ArbitraryEachNode:
   import CronField.*
 
   checkAll("Each[Second]", FieldExprTests[EachNode, Second].expr)

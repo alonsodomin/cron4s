@@ -18,9 +18,9 @@ And now you will need some imports:
 
 ```scala mdoc:silent
 import cron4s.CronExpr
-import cron4s.doobie._
-import doobie._
-import doobie.implicits._
+import cron4s.doobie.*
+import doobie.*
+import doobie.implicits.*
 ```
 
 Now define a case class that represents your database data (and which should contain a cron expression):

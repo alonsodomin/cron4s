@@ -26,10 +26,10 @@ import cron4s.CronField
   * Created by alonsodomin on 29/08/2016.
   */
 abstract class IsDateTimeTestKit[DateTime: IsDateTime: Eq](name: String)
-    extends Cron4sLawSuite
-    with ArbitraryCronFieldValues
-    with ArbitraryCronField
-    with DateTimeTestKitBase[DateTime]:
+    extends Cron4sLawSuite,
+      ArbitraryCronFieldValues,
+      ArbitraryCronField,
+      DateTimeTestKitBase[DateTime]:
   import CronField.*
 
   checkAll(s"IsDateTime[$name, Second]", IsDateTimeTests[DateTime].dateTime[Second])

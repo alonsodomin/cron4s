@@ -24,5 +24,5 @@ import org.scalatestplus.scalacheck.ScalaCheckDrivenPropertyChecks
 /**
   * Created by alonsodomin on 04/02/2017.
   */
-trait ValidatorPropSpec extends ScalaCheckDrivenPropertyChecks with Matchers with NodeGenerators:
+trait ValidatorPropSpec extends ScalaCheckDrivenPropertyChecks, Matchers, NodeGenerators:
   this: AnyPropSpecLike =>

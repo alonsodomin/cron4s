@@ -20,7 +20,7 @@ import cron4s.testkit.discipline.EnumeratedTests
 import cron4s.testkit.gen.ArbitraryCronUnits
 import cron4s.testkit.Cron4sLawSuite
 
-class CronUnitSpec extends Cron4sLawSuite with ArbitraryCronUnits:
+class CronUnitSpec extends Cron4sLawSuite, ArbitraryCronUnits:
   import CronField.*
 
   checkAll("CronUnit[Second]", EnumeratedTests[CronUnit[Second]].enumerated)

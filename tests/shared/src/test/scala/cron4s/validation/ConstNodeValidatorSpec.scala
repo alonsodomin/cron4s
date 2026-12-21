@@ -24,7 +24,7 @@ import cron4s.testkit.Cron4sPropSpec
 /**
   * Created by alonsodomin on 29/12/2016.
   */
-class ConstNodeValidatorSpec extends Cron4sPropSpec with ValidatorPropSpec:
+class ConstNodeValidatorSpec extends Cron4sPropSpec, ValidatorPropSpec:
   import CronField.*
 
   private def check[F <: CronField: CronUnit](using

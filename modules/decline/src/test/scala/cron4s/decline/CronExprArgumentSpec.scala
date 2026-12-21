@@ -21,7 +21,7 @@ import cron4s.expr.CronExpr
 import cron4s.testkit.*
 import cron4s.testkit.gen.CronGenerators
 
-class CronExprArgumentSpec extends SlowCron4sLawSuite with CronGenerators:
+class CronExprArgumentSpec extends SlowCron4sLawSuite, CronGenerators:
   val argument: Argument[CronExpr] = Argument[CronExpr]
 
   test("default metavar says is a cron expression") {

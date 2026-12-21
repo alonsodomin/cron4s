@@ -22,9 +22,9 @@ import org.joda.time.{DateTime, LocalDate, LocalDateTime, LocalTime}
 /**
   * Created by alonsodomin on 04/02/2017.
   */
-class JodaDateTimeSpec  extends IsDateTimeTestKit[DateTime]("DateTime") with JodaDateTimeTestBase
-class JodaLocalDateSpec extends IsDateTimeTestKit[LocalDate]("LocalDate") with JodaLocalDateTestBase
-class JodaLocalTimeSpec extends IsDateTimeTestKit[LocalTime]("LocalTime") with JodaLocalTimeTestBase
+class JodaDateTimeSpec  extends IsDateTimeTestKit[DateTime]("DateTime"), JodaDateTimeTestBase
+class JodaLocalDateSpec extends IsDateTimeTestKit[LocalDate]("LocalDate"), JodaLocalDateTestBase
+class JodaLocalTimeSpec extends IsDateTimeTestKit[LocalTime]("LocalTime"), JodaLocalTimeTestBase
 class JodaLocalDateTimeSpec
-    extends IsDateTimeTestKit[LocalDateTime]("LocalDateTime")
-    with JodaLocalDateTimeTestBase
+    extends IsDateTimeTestKit[LocalDateTime]("LocalDateTime"),
+      JodaLocalDateTimeTestBase

@@ -17,5 +17,5 @@
 import cron4s.expr.NodeConversions
 import cron4s.syntax.AllSyntax
 
-package object cron4s extends AllSyntax with NodeConversions:
+package object cron4s extends AllSyntax, NodeConversions:
   type CronExpr = expr.CronExpr

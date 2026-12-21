@@ -24,7 +24,7 @@ import cron4s.CronField
 /**
   * Created by alonsodomin on 31/07/2016.
   */
-class ConstNodeSpec extends Cron4sLawSuite with ArbitraryConstNode:
+class ConstNodeSpec extends Cron4sLawSuite, ArbitraryConstNode:
   import CronField.*
 
   checkAll("Const[Second]", FieldExprTests[ConstNode, Second].expr)

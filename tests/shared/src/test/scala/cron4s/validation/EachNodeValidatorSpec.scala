@@ -22,7 +22,7 @@ import cron4s.testkit.gen.*
 import cron4s.testkit.Cron4sPropSpec
 import org.scalacheck.*
 
-class EachNodeValidatorSpec extends Cron4sPropSpec with ValidatorPropSpec with ArbitraryEachNode:
+class EachNodeValidatorSpec extends Cron4sPropSpec, ValidatorPropSpec, ArbitraryEachNode:
   import CronField.*
 
   private def check[F <: CronField: CronUnit](using

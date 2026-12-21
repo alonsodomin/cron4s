@@ -11,9 +11,9 @@ been created to be able to calculate the following or previous moment in time to
 a given one. To see is in action, let's start with our own basic imports:
 
 ```scala mdoc:silent
-import java.time._
-import cron4s._
-import cron4s.lib.javatime._
+import java.time.*
+import cron4s.*
+import cron4s.lib.javatime.*
 ```
 
 And an already parsed CRON expression:
