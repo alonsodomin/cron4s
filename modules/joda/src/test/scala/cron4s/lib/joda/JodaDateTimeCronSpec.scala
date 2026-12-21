@@ -26,4 +26,5 @@ class JodaDateTimeCronSpec  extends DateTimeCronTestKit[DateTime] with JodaDateT
 class JodaLocalDateCronSpec extends DateTimeCronTestKit[LocalDate] with JodaLocalDateTestBase
 class JodaLocalTimeCronSpec extends DateTimeCronTestKit[LocalTime] with JodaLocalTimeTestBase
 class JodaLocalDateTimeCronSpec
-    extends DateTimeCronTestKit[LocalDateTime] with JodaLocalDateTimeTestBase
+    extends DateTimeCronTestKit[LocalDateTime]
+    with JodaLocalDateTimeTestBase

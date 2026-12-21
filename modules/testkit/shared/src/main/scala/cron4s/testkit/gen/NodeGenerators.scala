@@ -17,16 +17,16 @@
 package cron4s.testkit.gen
 
 import cron4s.{CronField, CronUnit}
-import cron4s.expr._
-import cron4s.base._
-import org.scalacheck._
-import cron4s.syntax.all.toExprOps
+import cron4s.base.*
+import cron4s.expr.*
 import cron4s.syntax.all.toEnumeratedOps
+import cron4s.syntax.all.toExprOps
+import org.scalacheck.*
 
 /**
   * Created by alonsodomin on 28/08/2016.
   */
-trait NodeGenerators extends ArbitraryCronUnits with NodeConversions {
+trait NodeGenerators extends ArbitraryCronUnits with NodeConversions:
   private def filterImpliedElems[F <: CronField](
       xs: List[EnumerableNode[F]]
   ): List[EnumerableNode[F]] =
@@ -34,7 +34,7 @@ trait NodeGenerators extends ArbitraryCronUnits with NodeConversions {
       val alreadyImplied = result.exists(_.impliedBy(node))
       val impliedByOther = result.exists(x => node.impliedBy(x))
 
-      if (!(alreadyImplied || impliedByOther)) node :: result
+      if !(alreadyImplied || impliedByOther) then node :: result
       else result
     }
 
@@ -48,9 +48,8 @@ trait NodeGenerators extends ArbitraryCronUnits with NodeConversions {
       unit: CronUnit[F],
       ev: Enumerated[CronUnit[F]]
   ): Gen[ConstNode[F]] =
-    for {
-      value <- Gen.choose(unit.min, unit.max)
-    } yield ConstNode(value)
+    for value <- Gen.choose(unit.min, unit.max)
+    yield ConstNode(value)
 
   def invalidConstGen[F <: CronField](implicit
       unit: CronUnit[F],
@@ -62,19 +61,19 @@ trait NodeGenerators extends ArbitraryCronUnits with NodeConversions {
       unit: CronUnit[F],
       ev: Enumerated[CronUnit[F]]
   ): Gen[BetweenNode[F]] =
-    for {
+    for
       min <- Gen.choose(unit.min, (unit.max / 2) - 1)
       max <- Gen.choose(unit.max / 2, unit.max)
-    } yield BetweenNode(ConstNode(min), ConstNode(max))
+    yield BetweenNode(ConstNode(min), ConstNode(max))
 
   def invalidBetweenGen[F <: CronField](implicit
       unit: CronUnit[F],
       ev: Enumerated[CronUnit[F]]
   ): Gen[BetweenNode[F]] =
-    for {
+    for
       min <- invalidConstGen[F]
       max <- invalidConstGen[F]
-    } yield BetweenNode(min, max)
+    yield BetweenNode(min, max)
 
   def enumerableGen[F <: CronField](implicit
       unit: CronUnit[F],
@@ -130,10 +129,10 @@ trait NodeGenerators extends ArbitraryCronUnits with NodeConversions {
   private def everyGen0[F <: CronField](
       baseGen: Gen[DivisibleNode[F]]
   )(implicit unit: CronUnit[F]): Gen[EveryNode[F]] =
-    for {
+    for
       base <- baseGen
       freq <- Gen.choose(1, base.range.length) retryUntil (n => base.range.size % n == 0)
-    } yield EveryNode(base, freq)
+    yield EveryNode(base, freq)
 
   def everyGen[F <: CronField](implicit
       unit: CronUnit[F],
@@ -150,11 +149,11 @@ trait NodeGenerators extends ArbitraryCronUnits with NodeConversions {
       constGen[F].map(const2Field),
       betweenGen[F].map(between2Field),
       severalGen[F].map { xs =>
-        if (xs.values.length > 1) several2Field(xs)
+        if xs.values.length > 1 then several2Field(xs)
         else enumerable2Field(xs.values.head)
       },
       everyGen[F].map { x =>
-        if (x.freq == 1) divisible2Field(x.base)
+        if x.freq == 1 then divisible2Field(x.base)
         else every2Field(x)
       }
     )
@@ -169,12 +168,12 @@ trait NodeGenerators extends ArbitraryCronUnits with NodeConversions {
       constGen[F].map(const2FieldWithAny),
       betweenGen[F].map(between2FieldWithAny),
       severalGen[F].map { xs =>
-        if (xs.values.length > 1) several2FieldWithAny(xs)
+        if xs.values.length > 1 then several2FieldWithAny(xs)
         else field2FieldWithAny(enumerable2Field(xs.values.head))
       },
       everyGen[F].map { x =>
-        if (x.freq == 1) field2FieldWithAny(divisible2Field(x.base))
+        if x.freq == 1 then field2FieldWithAny(divisible2Field(x.base))
         else every2FieldWithAny(x)
       }
     )
-}
+end NodeGenerators

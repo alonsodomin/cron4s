@@ -17,19 +17,16 @@
 package cron4s.lib
 
 import cats.{Eq, Show}
-import cats.instances.double._
-
+import cats.instances.double.*
 import cron4s.datetime.IsDateTime
-
-import moment._
+import moment.*
 
 /**
   * Created by alonsodomin on 11/04/2017.
   */
-package object momentjs {
+package object momentjs:
   implicit val momentjsEq: Eq[Date] = Eq.by(_.unix())
 
   implicit val momentjsShow: Show[Date] = Show.show(_.toISOString())
 
   implicit val momentjsInstance: IsDateTime[Date] = new MomentJSInstance
-}

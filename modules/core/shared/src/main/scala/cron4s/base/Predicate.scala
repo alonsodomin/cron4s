@@ -18,13 +18,13 @@ package cron4s.base
 
 import cats.{Monoid, MonoidK}
 import cats.Contravariant
-
-import cron4s.syntax.predicate._
+import cron4s.syntax.predicate.*
 
 /**
   * Created by alonsodomin on 02/01/2016.
   */
-trait Predicate[A] extends (A => Boolean) { self =>
+trait Predicate[A] extends (A => Boolean):
+  self =>
 
   def apply(a: A): Boolean
 
@@ -35,36 +35,28 @@ trait Predicate[A] extends (A => Boolean) { self =>
   def ||(m: => Predicate[A]): Predicate[A] = or(m)
 
   def unary_! : Predicate[A] = not(self)
-}
 
-object Predicate {
+object Predicate:
   def apply[A](f: A => Boolean): Predicate[A] =
-    new Predicate[A] {
+    new Predicate[A]:
       def apply(a: A): Boolean = f(a)
-    }
 
-  implicit val contravariant: Contravariant[Predicate] = new Contravariant[Predicate] {
+  implicit val contravariant: Contravariant[Predicate] = new Contravariant[Predicate]:
     def contramap[A, B](fa: Predicate[A])(f: B => A): Predicate[B] =
       Predicate(b => fa(f(b)))
-  }
 
-  object conjunction {
-    implicit val monoidK: MonoidK[Predicate] = new MonoidK[Predicate] {
+  object conjunction:
+    implicit val monoidK: MonoidK[Predicate] = new MonoidK[Predicate]:
       def empty[A]: Predicate[A] = always(true)
 
       def combineK[A](x: Predicate[A], y: Predicate[A]): Predicate[A] = x && y
-    }
 
     implicit def monoid[A]: Monoid[Predicate[A]] = monoidK.algebra[A]
-  }
 
-  object disjunction {
-    implicit val monoidK: MonoidK[Predicate] = new MonoidK[Predicate] {
+  object disjunction:
+    implicit val monoidK: MonoidK[Predicate] = new MonoidK[Predicate]:
       def empty[A]: Predicate[A] = always(false)
 
       def combineK[A](x: Predicate[A], y: Predicate[A]): Predicate[A] = x || y
-    }
 
     implicit def monoid[A]: Monoid[Predicate[A]] = monoidK.algebra[A]
-  }
-}

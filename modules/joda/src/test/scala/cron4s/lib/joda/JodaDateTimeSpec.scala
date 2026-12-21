@@ -26,4 +26,5 @@ class JodaDateTimeSpec  extends IsDateTimeTestKit[DateTime]("DateTime") with Jod
 class JodaLocalDateSpec extends IsDateTimeTestKit[LocalDate]("LocalDate") with JodaLocalDateTestBase
 class JodaLocalTimeSpec extends IsDateTimeTestKit[LocalTime]("LocalTime") with JodaLocalTimeTestBase
 class JodaLocalDateTimeSpec
-    extends IsDateTimeTestKit[LocalDateTime]("LocalDateTime") with JodaLocalDateTimeTestBase
+    extends IsDateTimeTestKit[LocalDateTime]("LocalDateTime")
+    with JodaLocalDateTimeTestBase

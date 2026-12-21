@@ -16,20 +16,19 @@
 
 package cron4s.testkit.laws
 
-import cats.laws._
-
-import cron4s.CronField
+import cats.laws.*
 import cron4s.datetime.{DateTimeCron, IsDateTime}
-import cron4s.syntax.cron._
+import cron4s.syntax.cron.*
+import cron4s.CronField
 
 /**
   * Created by alonsodomin on 29/01/2017.
   */
-trait DateTimeCronLaws[E, DateTime] {
+trait DateTimeCronLaws[E, DateTime]:
   implicit def DT: IsDateTime[DateTime]
   implicit def TC: DateTimeCron[E]
 
-  def matchAny(e: E, dt: DateTime): IsEq[Boolean] = {
+  def matchAny(e: E, dt: DateTime): IsEq[Boolean] =
     val fieldValues =
       e.supportedFields.flatMap(DT.get(dt, _).toOption)
 
@@ -42,9 +41,8 @@ trait DateTimeCronLaws[E, DateTime] {
       .exists { case (range, value) => range.contains(value) }
 
     e.anyOf(dt) <-> existsAny
-  }
 
-  def matchAll(e: E, dt: DateTime): IsEq[Boolean] = {
+  def matchAll(e: E, dt: DateTime): IsEq[Boolean] =
     val fieldValues =
       e.supportedFields.flatMap(DT.get(dt, _).toOption)
 
@@ -57,7 +55,6 @@ trait DateTimeCronLaws[E, DateTime] {
       .forall { case (range, value) => range.contains(value) }
 
     e.allOf(dt) <-> containsAll
-  }
 
   def forwards(e: E, from: DateTime): IsEq[Option[DateTime]] =
     e.next(from) <-> e.step(from, 1)
@@ -67,15 +64,13 @@ trait DateTimeCronLaws[E, DateTime] {
 
   def supportedFieldsEquality(e: E): IsEq[List[CronField]] =
     supportedFields[E] <-> e.supportedFields
-}
+end DateTimeCronLaws
 
-object DateTimeCronLaws {
+object DateTimeCronLaws:
   def apply[E, DateTime](implicit
       dt0: IsDateTime[DateTime],
       TC0: DateTimeCron[E]
   ): DateTimeCronLaws[E, DateTime] =
-    new DateTimeCronLaws[E, DateTime] {
+    new DateTimeCronLaws[E, DateTime]:
       implicit def DT: IsDateTime[DateTime] = dt0
       implicit def TC: DateTimeCron[E]      = TC0
-    }
-}

@@ -16,19 +16,18 @@
 
 package cron4s.expr
 
-import cron4s.CronField._
-import cron4s.testkit.Cron4sLawSuite
 import cron4s.testkit.discipline.FieldExprTests
 import cron4s.testkit.gen.ArbitraryBetweenNode
+import cron4s.testkit.Cron4sLawSuite
+import cron4s.CronField.*
 
 /**
   * Created by alonsodomin on 31/07/2016.
   */
-class BetweenNodeSpec extends Cron4sLawSuite with ArbitraryBetweenNode {
+class BetweenNodeSpec extends Cron4sLawSuite with ArbitraryBetweenNode:
   checkAll("Between[Second]", FieldExprTests[BetweenNode, Second].expr)
   checkAll("Between[Minute]", FieldExprTests[BetweenNode, Minute].expr)
   checkAll("Between[Hour]", FieldExprTests[BetweenNode, Hour].expr)
   checkAll("Between[DayOfMonth]", FieldExprTests[BetweenNode, DayOfMonth].expr)
   checkAll("Between[Month]", FieldExprTests[BetweenNode, Month].expr)
   checkAll("Between[DayOfWeek]", FieldExprTests[BetweenNode, DayOfWeek].expr)
-}

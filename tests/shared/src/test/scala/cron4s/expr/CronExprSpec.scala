@@ -16,18 +16,16 @@
 
 package cron4s.expr
 
-import cats.syntax.show._
-
-import cron4s._
-
-import org.scalatest.matchers.should.Matchers
+import cats.syntax.show.*
+import cron4s.*
 import org.scalatest.flatspec.AnyFlatSpec
+import org.scalatest.matchers.should.Matchers
 
 /**
   * Created by alonsodomin on 07/08/2016.
   */
-class CronExprSpec extends AnyFlatSpec, Matchers, NodeConversions {
-  import CronField._
+class CronExprSpec extends AnyFlatSpec, Matchers, NodeConversions:
+  import CronField.*
 
   val secondExpr: SecondsNode         = ConstNode[Second](15)
   val minuteExpr: MinutesNode         = ConstNode[Minute](10)
@@ -83,4 +81,4 @@ class CronExprSpec extends AnyFlatSpec, Matchers, NodeConversions {
 
     datePart.toString shouldBe "12 6 ?"
   }
-}
+end CronExprSpec

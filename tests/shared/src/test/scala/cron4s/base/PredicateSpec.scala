@@ -16,23 +16,21 @@
 
 package cron4s.base
 
-import cats.Eq
 import cats.laws.discipline.{ContravariantTests, MonoidKTests}
-
+import cats.Eq
 import cron4s.syntax.predicate.*
-import cron4s.testkit.Cron4sLawSuite
 import cron4s.testkit.discipline.PredicateTests
-
+import cron4s.testkit.Cron4sLawSuite
 import org.scalacheck.*
 
 /**
   * Created by alonsodomin on 04/08/2016.
   */
-class PredicateSpec extends Cron4sLawSuite {
-  import Arbitrary._
+class PredicateSpec extends Cron4sLawSuite:
+  import Arbitrary.*
 
   implicit lazy val arbitraryPredicate: Arbitrary[Predicate[Int]] = Arbitrary[Predicate[Int]] {
-    for { x <- arbitrary[Int] } yield equalTo(x)
+    for x <- arbitrary[Int] yield equalTo(x)
   }
 
   implicit val predicateEq: Eq[Predicate[Int]] = Eq.by[Predicate[Int], Boolean](_.apply(0))
@@ -58,4 +56,3 @@ class PredicateSpec extends Cron4sLawSuite {
   property("always") = forAll(alwaysPredicates) {
     case (matcher, returnVal, value) => matcher(value) == returnVal
   }*/
-}

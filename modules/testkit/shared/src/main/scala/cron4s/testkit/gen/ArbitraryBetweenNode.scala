@@ -17,14 +17,13 @@
 package cron4s.testkit.gen
 
 import cron4s.expr.BetweenNode
-import cron4s.CronField._
-
+import cron4s.CronField.*
 import org.scalacheck.Arbitrary
 
 /**
   * Created by alonsodomin on 28/08/2016.
   */
-trait ArbitraryBetweenNode extends NodeGenerators {
+trait ArbitraryBetweenNode extends NodeGenerators:
   implicit lazy val arbitraryBetweenSecond: Arbitrary[BetweenNode[Second]] = Arbitrary(
     betweenGen[Second]
   )
@@ -41,4 +40,3 @@ trait ArbitraryBetweenNode extends NodeGenerators {
   implicit lazy val arbitraryBetweenDayOfWeek: Arbitrary[BetweenNode[DayOfWeek]] = Arbitrary(
     betweenGen[DayOfWeek]
   )
-}

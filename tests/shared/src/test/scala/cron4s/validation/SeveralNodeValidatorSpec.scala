@@ -17,20 +17,20 @@
 package cron4s.validation
 
 import cron4s.{CronField, CronUnit, InvalidField}
-import cron4s.expr.{EnumerableNode, SeveralNode}
 import cron4s.base.Enumerated
+import cron4s.expr.{EnumerableNode, SeveralNode}
 import cron4s.testkit.SlowCron4sPropSpec
 
 /**
   * Created by alonsodomin on 29/12/2016.
   */
-class SeveralNodeValidatorSpec extends SlowCron4sPropSpec with ValidatorPropSpec {
-  import CronField._
+class SeveralNodeValidatorSpec extends SlowCron4sPropSpec with ValidatorPropSpec:
+  import CronField.*
 
   private def check[F <: CronField](implicit
       unit: CronUnit[F],
       ev: Enumerated[CronUnit[F]]
-  ): Unit = {
+  ): Unit =
     val severalValidator = NodeValidator[SeveralNode[F]]
     val elemValidator    = NodeValidator[EnumerableNode[F]]
 
@@ -49,7 +49,6 @@ class SeveralNodeValidatorSpec extends SlowCron4sPropSpec with ValidatorPropSpec
         severalValidator.validate(node) should contain allElementsOf expectedMemberErrors
       }
     }
-  }
 
   check[Second]
   check[Minute]
@@ -57,4 +56,4 @@ class SeveralNodeValidatorSpec extends SlowCron4sPropSpec with ValidatorPropSpec
   check[DayOfMonth]
   check[Month]
   check[DayOfWeek]
-}
+end SeveralNodeValidatorSpec

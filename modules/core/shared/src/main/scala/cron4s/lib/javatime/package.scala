@@ -16,17 +16,16 @@
 
 package cron4s.lib
 
-import java.time._
-import java.time.temporal.Temporal
-
 import cats.{Eq, Show}
-
 import cron4s.datetime.IsDateTime
+
+import java.time.*
+import java.time.temporal.Temporal
 
 /**
   * Created by alonsodomin on 11/12/2016.
   */
-package object javatime {
+package object javatime:
 
   implicit lazy val javaLocalDateEq: Eq[LocalDate] =
     Eq.fromUniversalEquals[LocalDate]
@@ -50,4 +49,3 @@ package object javatime {
 
   implicit def javaTemporalInstance[DT <: Temporal]: IsDateTime[DT] =
     new JavaTemporalInstance[DT]
-}

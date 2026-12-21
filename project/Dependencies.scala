@@ -1,11 +1,11 @@
-import sbt._
-import Keys._
-
 import org.portablescala.sbtplatformdeps.PlatformDepsPlugin.autoImport._
-import sbtcrossproject.CrossPlugin.autoImport.{crossProject, CrossType, _}
-import scalajscrossproject.ScalaJSCrossPlugin.autoImport._
 import org.scalajs.sbtplugin.ScalaJSPlugin.autoImport.scalaJSVersion
+import sbt._
+import sbtcrossproject.CrossPlugin.autoImport.{crossProject, CrossType, _}
 import scalajsbundler.sbtplugin.ScalaJSBundlerPlugin.autoImport.npmDependencies
+import scalajscrossproject.ScalaJSCrossPlugin.autoImport._
+
+import Keys._
 
 object Dependencies {
   object version {

@@ -17,19 +17,20 @@
 package cron4s
 package parsing
 
-import org.scalatestplus.scalacheck.ScalaCheckDrivenPropertyChecks
-import cron4s.testkit.Cron4sPropSpec
-import cron4s.expr.*
 import cats.parse.Parser as P
+import cron4s.expr.*
+import cron4s.testkit.Cron4sPropSpec
+import org.scalatestplus.scalacheck.ScalaCheckDrivenPropertyChecks
 
 abstract class BaseParserSpec
-    extends Cron4sPropSpec, ScalaCheckDrivenPropertyChecks, InputGenerators {
+    extends Cron4sPropSpec,
+      ScalaCheckDrivenPropertyChecks,
+      InputGenerators:
 
   protected def verifyParsed[F <: CronField, N <: Node[F]](parser: P[N], input: String)(
       verify: N => Boolean
-  ): Boolean = {
+  ): Boolean =
     parser.parse(input).fold(_ => false, (_, result) => verify(result))
-  }
 
   // Utility methods to help with type inference
 
@@ -57,7 +58,7 @@ abstract class BaseParserSpec
       verify: (ConstNode[F], String) => Boolean
   ): Boolean =
     verifyParsed(parser, input) { expr =>
-      if (expr.values.toList.size == expected.size) {
+      if expr.values.toList.size == expected.size then
         val matches = expr.values.toList.zip(expected).map {
           case (part, Left(value)) if part.isInstanceOf[ConstNode[F]] =>
             verify(part.asInstanceOf[ConstNode[F]], value)
@@ -68,7 +69,6 @@ abstract class BaseParserSpec
         }
 
         !matches.contains(false)
-      } else false
+      else false
     }
-
-}
+end BaseParserSpec

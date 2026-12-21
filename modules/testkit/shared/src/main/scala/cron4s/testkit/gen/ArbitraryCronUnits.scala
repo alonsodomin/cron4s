@@ -16,15 +16,14 @@
 
 package cron4s.testkit.gen
 
-import cron4s.CronField._
+import cron4s.CronField.*
 import cron4s.CronUnit
-
-import org.scalacheck._
+import org.scalacheck.*
 
 /**
   * Created by alonsodomin on 28/08/2016.
   */
-trait ArbitraryCronUnits {
+trait ArbitraryCronUnits:
   implicit lazy val arbitrarySecondsUnit: Arbitrary[CronUnit[Second]] = Arbitrary(
     Gen.const(CronUnit[Second])
   )
@@ -43,4 +42,3 @@ trait ArbitraryCronUnits {
   implicit lazy val arbitraryDaysOfWeekUnit: Arbitrary[CronUnit[DayOfWeek]] = Arbitrary(
     Gen.const(CronUnit[DayOfWeek])
   )
-}

@@ -16,22 +16,19 @@
 
 package cron4s.testkit.discipline
 
-import cats.Foldable
-import cats.laws.discipline.*
 import cats.implicits.*
-
+import cats.laws.discipline.*
+import cats.Foldable
 import cron4s.base.Predicate
 import cron4s.testkit.laws.PredicateLaws
-
 import org.scalacheck.Arbitrary
 import org.scalacheck.Prop.*
-
 import org.typelevel.discipline.Laws
 
 /**
   * Created by alonsodomin on 10/04/2017.
   */
-object PredicateTests extends Laws {
+object PredicateTests extends Laws:
   def predicate[F[_]: Foldable, A](implicit
       arbPred: Arbitrary[Predicate[A]],
       arbFold: Arbitrary[F[Predicate[A]]],
@@ -47,4 +44,3 @@ object PredicateTests extends Laws {
       "someMatch"   -> forAll(PredicateLaws.someMatch[F, A]),
       "allMatch"    -> forAll(PredicateLaws.allMatch[F, A])
     )
-}

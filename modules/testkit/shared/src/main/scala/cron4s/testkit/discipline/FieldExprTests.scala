@@ -16,20 +16,18 @@
 
 package cron4s.testkit.discipline
 
-import cats.laws.discipline.*
 import cats.implicits.*
-
-import cron4s.CronField
+import cats.laws.discipline.*
 import cron4s.expr.FieldExpr
 import cron4s.testkit.laws.FieldExprLaws
-
+import cron4s.CronField
 import org.scalacheck.Arbitrary
 import org.scalacheck.Prop.*
 
 /**
   * Created by alonsodomin on 28/08/2016.
   */
-trait FieldExprTests[E[_ <: CronField], F <: CronField] extends EnumeratedTests[E[F]] {
+trait FieldExprTests[E[_ <: CronField], F <: CronField] extends EnumeratedTests[E[F]]:
   def laws: FieldExprLaws[E, F]
 
   def expr[EE[_ <: CronField]](implicit
@@ -45,9 +43,8 @@ trait FieldExprTests[E[_ <: CronField], F <: CronField] extends EnumeratedTests[
       "implicationCommutative" -> forAll(laws.implicationCommutative[EE]),
       "implicationEquivalence" -> forAll(laws.implicationEquivalence[EE])
     )
-}
 
-object FieldExprTests {
+object FieldExprTests:
   def apply[E[_ <: CronField], F <: CronField](implicit ev: FieldExpr[E, F]): FieldExprTests[E, F] =
-    new FieldExprTests[E, F] { val laws = FieldExprLaws[E, F] }
-}
+    new FieldExprTests[E, F]:
+      val laws = FieldExprLaws[E, F]

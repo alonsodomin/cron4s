@@ -17,18 +17,17 @@
 package cron4s
 package doobie
 
-import cats.effect.{IO, ContextShift}
-
-import _root_.doobie._
-import _root_.doobie.implicits._
-import _root_.doobie.util.invariant.SecondaryValidationFailed
-
-import org.scalatest.matchers.should.Matchers
+import cats.effect.{ContextShift, IO}
 import org.scalatest.flatspec.AnyFlatSpec
+import org.scalatest.matchers.should.Matchers
 
 import scala.concurrent.ExecutionContext
 
-class DoobieSpec extends AnyFlatSpec with Matchers {
+import _root_.doobie.*
+import _root_.doobie.implicits.*
+import _root_.doobie.util.invariant.SecondaryValidationFailed
+
+class DoobieSpec extends AnyFlatSpec with Matchers:
   implicit val contextShift: ContextShift[IO] =
     IO.contextShift(ExecutionContext.global)
 
@@ -39,7 +38,7 @@ class DoobieSpec extends AnyFlatSpec with Matchers {
     ""
   )
 
-  def insertMeeting(meeting: Meeting) = {
+  def insertMeeting(meeting: Meeting) =
     val createTable = sql"""
        create table meeting(
         meeting_id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -54,11 +53,10 @@ class DoobieSpec extends AnyFlatSpec with Matchers {
       values(${meeting.subject}, ${meeting.description}, ${meeting.frequency})
       """
 
-    for {
+    for
       _  <- createTable.update.run
       id <- insertRecord.update.withUniqueGeneratedKeys[Long]("meeting_id")
-    } yield MeetingId(id)
-  }
+    yield MeetingId(id)
 
   def loadMeeting(meetingId: MeetingId): ConnectionIO[Meeting] =
     sql"select subject, description, frequency from meeting where meeting_id = $meetingId"
@@ -72,10 +70,10 @@ class DoobieSpec extends AnyFlatSpec with Matchers {
       Cron.unsafeParse("0 0 10 ? * mon-fri")
     )
 
-    val tx = for {
+    val tx = for
       meetingId <- insertMeeting(standUpMeeting)
       loaded    <- loadMeeting(meetingId)
-    } yield loaded
+    yield loaded
 
     val loadedMeeting = tx.transact(xa).unsafeRunSync()
     loadedMeeting shouldBe standUpMeeting
@@ -85,4 +83,4 @@ class DoobieSpec extends AnyFlatSpec with Matchers {
     assertThrows[SecondaryValidationFailed[CronExpr]] {
       sql"select '0- 0 30 * * ?'".query[CronExpr].unique.transact(xa).unsafeRunSync()
     }
-}
+end DoobieSpec

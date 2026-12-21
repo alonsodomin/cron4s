@@ -17,19 +17,20 @@
 package cron4s.testkit
 
 import cats.Eq
-
 import cron4s.datetime.IsDateTime
-import cron4s.CronField
 import cron4s.testkit.discipline.IsDateTimeTests
 import cron4s.testkit.gen.{ArbitraryCronField, ArbitraryCronFieldValues}
+import cron4s.CronField
 
 /**
   * Created by alonsodomin on 29/08/2016.
   */
 abstract class IsDateTimeTestKit[DateTime: IsDateTime: Eq](name: String)
-    extends Cron4sLawSuite with ArbitraryCronFieldValues with ArbitraryCronField
-    with DateTimeTestKitBase[DateTime] {
-  import CronField._
+    extends Cron4sLawSuite
+    with ArbitraryCronFieldValues
+    with ArbitraryCronField
+    with DateTimeTestKitBase[DateTime]:
+  import CronField.*
 
   checkAll(s"IsDateTime[$name, Second]", IsDateTimeTests[DateTime].dateTime[Second])
   checkAll(s"IsDateTime[$name, Minute]", IsDateTimeTests[DateTime].dateTime[Minute])
@@ -37,4 +38,3 @@ abstract class IsDateTimeTestKit[DateTime: IsDateTime: Eq](name: String)
   checkAll(s"IsDateTime[$name, DayOfMonth]", IsDateTimeTests[DateTime].dateTime[DayOfMonth])
   checkAll(s"IsDateTime[$name, Month]", IsDateTimeTests[DateTime].dateTime[Month])
   checkAll(s"IsDateTime[$name, DayOfWeek]", IsDateTimeTests[DateTime].dateTime[DayOfWeek])
-}

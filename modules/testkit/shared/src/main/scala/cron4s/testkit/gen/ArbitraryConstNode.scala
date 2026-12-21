@@ -16,15 +16,14 @@
 
 package cron4s.testkit.gen
 
-import cron4s.CronField._
 import cron4s.expr.ConstNode
-
+import cron4s.CronField.*
 import org.scalacheck.Arbitrary
 
 /**
   * Created by alonsodomin on 28/08/2016.
   */
-trait ArbitraryConstNode extends NodeGenerators {
+trait ArbitraryConstNode extends NodeGenerators:
   implicit lazy val arbitraryConstSecond: Arbitrary[ConstNode[Second]] = Arbitrary(constGen[Second])
   implicit lazy val arbitraryConstMinute: Arbitrary[ConstNode[Minute]] = Arbitrary(constGen[Minute])
   implicit lazy val arbitraryConstHour: Arbitrary[ConstNode[Hour]]     = Arbitrary(constGen[Hour])
@@ -35,4 +34,3 @@ trait ArbitraryConstNode extends NodeGenerators {
   implicit lazy val arbitraryConstDayOfWeek: Arbitrary[ConstNode[DayOfWeek]] = Arbitrary(
     constGen[DayOfWeek]
   )
-}

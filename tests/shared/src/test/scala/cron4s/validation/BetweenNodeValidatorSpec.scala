@@ -24,13 +24,13 @@ import cron4s.testkit.SlowCron4sPropSpec
 /**
   * Created by alonsodomin on 29/12/2016.
   */
-class BetweenNodeValidatorSpec extends SlowCron4sPropSpec with ValidatorPropSpec {
-  import CronField._
+class BetweenNodeValidatorSpec extends SlowCron4sPropSpec with ValidatorPropSpec:
+  import CronField.*
 
   private def check[F <: CronField](implicit
       unit: CronUnit[F],
       ev: Enumerated[CronUnit[F]]
-  ): Unit = {
+  ): Unit =
     property(s"BetweenNode[${unit.field}] with valid components should pass validation") {
       forAll(betweenGen[F]) { node =>
         NodeValidator[BetweenNode[F]].validate(node) shouldBe List
@@ -42,14 +42,13 @@ class BetweenNodeValidatorSpec extends SlowCron4sPropSpec with ValidatorPropSpec
       s"BetweenNode[${unit.field}] with invalid components return the accumulated errors of its components"
     ) {
       forAll(invalidBetweenGen[F]) { node =>
-        val constErrors = {
+        val constErrors =
           val beginErrors = NodeValidator[ConstNode[F]].validate(node.begin)
           val endErrors   = NodeValidator[ConstNode[F]].validate(node.end)
 
           beginErrors ::: endErrors
-        }
-        val rangeErrors = {
-          if (node.begin.value >= node.end.value)
+        val rangeErrors =
+          if node.begin.value >= node.end.value then
             List(
               InvalidField(
                 unit.field,
@@ -57,14 +56,13 @@ class BetweenNodeValidatorSpec extends SlowCron4sPropSpec with ValidatorPropSpec
               )
             )
           else List.empty[InvalidField]
-        }
         val expectedErrors = constErrors ::: rangeErrors
 
         NodeValidator[BetweenNode[F]]
           .validate(node) should contain allElementsOf expectedErrors
       }
     }
-  }
+  end check
 
   check[Second]
   check[Minute]
@@ -72,4 +70,4 @@ class BetweenNodeValidatorSpec extends SlowCron4sPropSpec with ValidatorPropSpec
   check[DayOfMonth]
   check[Month]
   check[DayOfWeek]
-}
+end BetweenNodeValidatorSpec

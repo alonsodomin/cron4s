@@ -17,7 +17,6 @@
 package cron4s.lib.momentjs
 
 import cron4s.testkit.IsDateTimeTestKit
-
 import moment.Date
 
 /**

@@ -17,9 +17,9 @@
 package cron4s.expr
 
 import cats.{Eq, Show}
-import cats.implicits._
+import cats.implicits.*
 
-private[cron4s] trait Cron4sInstances {
+private[cron4s] trait Cron4sInstances:
   implicit val CronExprEq: Eq[CronExpr] =
     Eq.instance { (lhs, rhs) =>
       lhs.seconds === rhs.seconds &&
@@ -32,4 +32,3 @@ private[cron4s] trait Cron4sInstances {
 
   implicit val CronExprShow: Show[CronExpr] =
     Show.fromToString[CronExpr]
-}

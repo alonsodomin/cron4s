@@ -16,15 +16,14 @@
 
 package cron4s.validation
 
-import cron4s._
-import cron4s.expr._
+import cron4s.*
+import cron4s.expr.*
+import cron4s.testkit.gen.*
 import cron4s.testkit.Cron4sPropSpec
-import cron4s.testkit.gen._
+import org.scalacheck.*
 
-import org.scalacheck._
-
-class EachNodeValidatorSpec extends Cron4sPropSpec with ValidatorPropSpec with ArbitraryEachNode {
-  import CronField._
+class EachNodeValidatorSpec extends Cron4sPropSpec with ValidatorPropSpec with ArbitraryEachNode:
+  import CronField.*
 
   private def check[F <: CronField](implicit
       unit: CronUnit[F],
@@ -43,4 +42,3 @@ class EachNodeValidatorSpec extends Cron4sPropSpec with ValidatorPropSpec with A
   check[DayOfMonth]
   check[Month]
   check[DayOfWeek]
-}

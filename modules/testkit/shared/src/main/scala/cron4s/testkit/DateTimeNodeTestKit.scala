@@ -17,26 +17,25 @@
 package cron4s.testkit
 
 import cats.Eq
-
-import cron4s._
-import cron4s.expr._
+import cron4s.*
 import cron4s.datetime.IsDateTime
+import cron4s.expr.*
 import cron4s.testkit.discipline.DateTimeNodeTests
-import cron4s.testkit.gen._
+import cron4s.testkit.gen.*
 
 /**
   * Created by alonsodomin on 04/08/2016.
   */
 abstract class DateTimeNodeTestKit[DateTime: IsDateTime: Eq]
-    extends Cron4sLawSuite with DateTimeTestKitBase[DateTime] {
-  import CronField._
+    extends Cron4sLawSuite
+    with DateTimeTestKitBase[DateTime]:
+  import CronField.*
 
-  trait NodeCheck {
+  trait NodeCheck:
     def check(): Unit
-  }
 
-  object each extends NodeCheck with ArbitraryEachNode {
-    def check() = {
+  object each extends NodeCheck with ArbitraryEachNode:
+    def check() =
       checkAll(
         "DateTimeNode[EachNode, Second]",
         DateTimeNodeTests[EachNode, Second, DateTime].dateTime
@@ -58,11 +57,9 @@ abstract class DateTimeNodeTestKit[DateTime: IsDateTime: Eq]
         "DateTimeNode[EachNode, DayOfWeek]",
         DateTimeNodeTests[EachNode, DayOfWeek, DateTime].dateTime
       )
-    }
-  }
 
-  object const extends NodeCheck with ArbitraryConstNode {
-    def check() = {
+  object const extends NodeCheck with ArbitraryConstNode:
+    def check() =
       checkAll(
         "DateTimeNode[ConstNode, Second]",
         DateTimeNodeTests[ConstNode, Second, DateTime].dateTime
@@ -87,11 +84,9 @@ abstract class DateTimeNodeTestKit[DateTime: IsDateTime: Eq]
         "DateTimeNode[ConstNode, DayOfWeek]",
         DateTimeNodeTests[ConstNode, DayOfWeek, DateTime].dateTime
       )
-    }
-  }
 
-  object between extends NodeCheck with ArbitraryBetweenNode {
-    def check() = {
+  object between extends NodeCheck with ArbitraryBetweenNode:
+    def check() =
       checkAll(
         "DateTimeNode[BetweenNode, Second]",
         DateTimeNodeTests[BetweenNode, Second, DateTime].dateTime
@@ -116,11 +111,9 @@ abstract class DateTimeNodeTestKit[DateTime: IsDateTime: Eq]
         "DateTimeNode[BetweenNode, DayOfWeek]",
         DateTimeNodeTests[BetweenNode, DayOfWeek, DateTime].dateTime
       )
-    }
-  }
 
-  object several extends NodeCheck with ArbitrarySeveralNode {
-    def check() = {
+  object several extends NodeCheck with ArbitrarySeveralNode:
+    def check() =
       checkAll(
         "DateTimeNode[SeveralNode, Second]",
         DateTimeNodeTests[SeveralNode, Second, DateTime].dateTime
@@ -145,11 +138,9 @@ abstract class DateTimeNodeTestKit[DateTime: IsDateTime: Eq]
         "DateTimeNode[SeveralNode, DayOfWeek]",
         DateTimeNodeTests[SeveralNode, DayOfWeek, DateTime].dateTime
       )
-    }
-  }
 
-  object every extends NodeCheck with ArbitraryEveryNode {
-    def check() = {
+  object every extends NodeCheck with ArbitraryEveryNode:
+    def check() =
       checkAll(
         "DateTimeNode[EveryNode, Second]",
         DateTimeNodeTests[EveryNode, Second, DateTime].dateTime
@@ -174,8 +165,6 @@ abstract class DateTimeNodeTestKit[DateTime: IsDateTime: Eq]
         "DateTimeNode[EveryNode, DayOfWeek]",
         DateTimeNodeTests[EveryNode, DayOfWeek, DateTime].dateTime
       )
-    }
-  }
 
-  for (node <- Seq(each, const, between, several, every)) node.check()
-}
+  for node <- Seq(each, const, between, several, every) do node.check()
+end DateTimeNodeTestKit

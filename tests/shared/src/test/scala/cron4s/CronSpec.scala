@@ -17,21 +17,20 @@
 package cron4s
 
 import cats.data.NonEmptyList
-
-import cron4s.expr._
-
-import org.scalatest.matchers.should.Matchers
+import cron4s.expr.*
 import org.scalatest.flatspec.AnyFlatSpec
+import org.scalatest.matchers.should.Matchers
 import org.scalatest.prop.TableDrivenPropertyChecks
+import org.scalatest.prop.TableFor3
 
 import scala.util.{Failure, Success}
-import org.scalatest.prop.TableFor3
-import CronField._
+
+import CronField.*
 
 /**
   * Created by alonsodomin on 12/04/2017.
   */
-object CronSpec extends TableDrivenPropertyChecks {
+object CronSpec extends TableDrivenPropertyChecks:
 
   final val AllEachExpr  = "* * * * * *"
   final val AnyDaysExpr  = "* * * ? * ?"
@@ -98,10 +97,11 @@ object CronSpec extends TableDrivenPropertyChecks {
     "1 5 4 * * mon-2,sun",
     "0 0 * ? * MON-WED,FRI-SAT"
   )
-}
+end CronSpec
 
-trait CronSpec extends Matchers { this: AnyFlatSpec =>
-  import CronSpec._
+trait CronSpec extends Matchers:
+  this: AnyFlatSpec =>
+  import CronSpec.*
 
   def parser: cron4s.parsing.Parser
   def cron: CronImpl = new CronImpl(parser)
@@ -149,4 +149,4 @@ trait CronSpec extends Matchers { this: AnyFlatSpec =>
       )
     )
   }
-}
+end CronSpec

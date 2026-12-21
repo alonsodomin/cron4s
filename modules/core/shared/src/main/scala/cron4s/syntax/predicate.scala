@@ -17,14 +17,13 @@
 package cron4s.syntax
 
 import cats.{Eq, Foldable, MonoidK}
-import cats.syntax.foldable._
-
+import cats.syntax.foldable.*
 import cron4s.base.Predicate
 
 /**
   * Created by alonsodomin on 29/07/2016.
   */
-trait PredicateSyntax {
+trait PredicateSyntax:
   def always[A](value: => Boolean): Predicate[A] = Predicate(_ => value)
 
   def not[A](m: Predicate[A]): Predicate[A] = Predicate(a => !m(a))
@@ -42,6 +41,5 @@ trait PredicateSyntax {
 
   def asOf[C[_]: Foldable, A](c: C[Predicate[A]])(implicit M: MonoidK[Predicate]): Predicate[A] =
     c.foldLeft(M.empty[A])((a, b) => M.combineK(a, b))
-}
 
 object predicate extends PredicateSyntax

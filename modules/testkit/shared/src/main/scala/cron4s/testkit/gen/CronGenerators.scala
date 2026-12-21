@@ -16,43 +16,41 @@
 
 package cron4s.testkit.gen
 
+import cron4s.expr.*
 import cron4s.CronField
-import cron4s.expr._
-
-import org.scalacheck._
+import org.scalacheck.*
 
 /**
   * Created by alonsodomin on 29/01/2017.
   */
-trait CronGenerators extends NodeGenerators {
+trait CronGenerators extends NodeGenerators:
   private def chooseDaysOfWeek(
       daysOfMonth: DaysOfMonthNode
   ): Gen[DaysOfWeekNode] =
-    daysOfMonth.raw match {
-      case a: AnyNode[_] => nodeGen[CronField.DayOfWeek].map(field2FieldWithAny) // any
+    daysOfMonth.raw match
+      case a: AnyNode[?] => nodeGen[CronField.DayOfWeek].map(field2FieldWithAny) // any
       case _             => anyGen[CronField.DayOfWeek].map(any2FieldWithAny)
-    }
 
-  private val fullCronGen: Gen[CronExpr] = for {
+  private val fullCronGen: Gen[CronExpr] = for
     seconds     <- nodeGen[CronField.Second]
     minutes     <- nodeGen[CronField.Minute]
     hours       <- nodeGen[CronField.Hour]
     daysOfMonth <- nodeWithAnyGen[CronField.DayOfMonth]
     months      <- nodeGen[CronField.Month]
     daysOfWeek  <- chooseDaysOfWeek(daysOfMonth)
-  } yield CronExpr(seconds, minutes, hours, daysOfMonth, months, daysOfWeek)
+  yield CronExpr(seconds, minutes, hours, daysOfMonth, months, daysOfWeek)
 
-  private val timeCronGen: Gen[TimeCronExpr] = for {
+  private val timeCronGen: Gen[TimeCronExpr] = for
     seconds <- nodeGen[CronField.Second]
     minutes <- nodeGen[CronField.Minute]
     hours   <- nodeGen[CronField.Hour]
-  } yield TimeCronExpr(seconds, minutes, hours)
+  yield TimeCronExpr(seconds, minutes, hours)
 
-  private val dateCronGen: Gen[DateCronExpr] = for {
+  private val dateCronGen: Gen[DateCronExpr] = for
     daysOfMonth <- nodeWithAnyGen[CronField.DayOfMonth]
     months      <- nodeGen[CronField.Month]
     daysOfWeek  <- chooseDaysOfWeek(daysOfMonth)
-  } yield DateCronExpr(daysOfMonth, months, daysOfWeek)
+  yield DateCronExpr(daysOfMonth, months, daysOfWeek)
 
   implicit lazy val arbitraryFullCron: Arbitrary[CronExpr] =
     Arbitrary(fullCronGen)
@@ -60,4 +58,4 @@ trait CronGenerators extends NodeGenerators {
     Arbitrary(timeCronGen)
   implicit lazy val arbitraryDateCron: Arbitrary[DateCronExpr] =
     Arbitrary(dateCronGen)
-}
+end CronGenerators

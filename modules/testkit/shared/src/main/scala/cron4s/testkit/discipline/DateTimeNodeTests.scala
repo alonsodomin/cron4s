@@ -16,23 +16,21 @@
 
 package cron4s.testkit.discipline
 
-import cats.Eq
-import cats.laws.discipline.*
 import cats.implicits.*
-
-import cron4s.CronField
+import cats.laws.discipline.*
+import cats.Eq
 import cron4s.datetime.IsDateTime
 import cron4s.expr.FieldExpr
 import cron4s.testkit.laws.DateTimeNodeLaws
-
-import org.scalacheck.Prop.*
+import cron4s.CronField
 import org.scalacheck.*
+import org.scalacheck.Prop.*
 import org.typelevel.discipline.Laws
 
 /**
   * Created by alonsodomin on 28/08/2016.
   */
-trait DateTimeNodeTests[E[_ <: CronField], F <: CronField, DateTime] extends Laws {
+trait DateTimeNodeTests[E[_ <: CronField], F <: CronField, DateTime] extends Laws:
   def laws: DateTimeNodeLaws[E, F, DateTime]
 
   def dateTime(implicit
@@ -47,14 +45,11 @@ trait DateTimeNodeTests[E[_ <: CronField], F <: CronField, DateTime] extends Law
       "backwards" -> forAll(laws.backwards),
       "matchable" -> forAll(laws.matchable)
     )
-}
 
-object DateTimeNodeTests {
+object DateTimeNodeTests:
   def apply[E[_ <: CronField], F <: CronField, DateTime](implicit
       dtEv: IsDateTime[DateTime],
       expr: FieldExpr[E, F]
   ): DateTimeNodeTests[E, F, DateTime] =
-    new DateTimeNodeTests[E, F, DateTime] {
+    new DateTimeNodeTests[E, F, DateTime]:
       val laws = DateTimeNodeLaws[E, F, DateTime]
-    }
-}

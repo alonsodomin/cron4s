@@ -21,7 +21,7 @@ import cron4s.CronField
 /**
   * Created by alonsodomin on 28/12/2016.
   */
-private[cron4s] trait NodeConversions {
+private[cron4s] trait NodeConversions:
   given each2Field[F <: CronField]: Conversion[EachNode[F], FieldNode[F]] =
     (node: EachNode[F]) => new FieldNode(node)
 
@@ -78,4 +78,4 @@ private[cron4s] trait NodeConversions {
 
   given divisible2Field[F <: CronField]: Conversion[DivisibleNode[F], FieldNode[F]] =
     (node: DivisibleNode[F]) => new FieldNode[F](node.raw)
-}
+end NodeConversions

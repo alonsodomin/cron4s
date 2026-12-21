@@ -16,24 +16,23 @@
 
 package cron4s.testkit
 
-import java.time.YearMonth
-
-import cron4s.CronUnit._
-
+import cron4s.CronUnit.*
 import org.scalacheck.{Arbitrary, Gen}
+
+import java.time.YearMonth
 
 /**
   * Created by alonsodomin on 29/08/2016.
   */
-trait DateTimeTestKitBase[DateTime] {
-  protected def genDateTime: Gen[DateTime] = for {
+trait DateTimeTestKitBase[DateTime]:
+  protected def genDateTime: Gen[DateTime] = for
     second     <- Gen.choose(Seconds.min, Seconds.max)
     minute     <- Gen.choose(Minutes.min, Minutes.max)
     hour       <- Gen.choose(Hours.min, Hours.max)
     year       <- Gen.choose(1990, 2020)
     yearMonth  <- Gen.choose(Months.min, Months.max).map(YearMonth.of(year, _))
     dayOfMonth <- Gen.choose(DaysOfMonth.min, yearMonth.lengthOfMonth())
-  } yield createDateTime(second, minute, hour, dayOfMonth, yearMonth.getMonthValue, year)
+  yield createDateTime(second, minute, hour, dayOfMonth, yearMonth.getMonthValue, year)
 
   implicit final lazy val arbitraryDateTime: Arbitrary[DateTime] = Arbitrary(genDateTime)
 
@@ -45,4 +44,3 @@ trait DateTimeTestKitBase[DateTime] {
       month: Int,
       year: Int
   ): DateTime
-}

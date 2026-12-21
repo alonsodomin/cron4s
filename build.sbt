@@ -1,8 +1,9 @@
-import sbtcrossproject.CrossPlugin.autoImport.{CrossType, crossProject}
 import com.typesafe.tools.mima.core._
 import com.typesafe.tools.mima.plugin.MimaPlugin.mimaDefaultSettings
-import scala.xml.transform.{RewriteRule, RuleTransformer}
 import microsites._
+import sbtcrossproject.CrossPlugin.autoImport.{crossProject, CrossType}
+
+import scala.xml.transform.{RewriteRule, RuleTransformer}
 
 lazy val consoleImports =
   settingKey[Seq[String]]("Base imports in the console")
@@ -126,7 +127,7 @@ lazy val coverageSettings = Seq(
   coverageExcludedPackages   := "cron4s\\.bench\\..*"
 )
 
-def mimaSettings(module: String): Seq[Setting[_]] =
+def mimaSettings(module: String): Seq[Setting[?]] =
   Seq(
     mimaPreviousArtifacts := previousStableVersion.value
       .map(organization.value %% s"cron4s-$module" % _)

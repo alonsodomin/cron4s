@@ -17,29 +17,26 @@
 package cron4s.testkit.gen
 
 import cron4s.{CronField, CronUnit}
-import cron4s.testkit.CronFieldValue
 import cron4s.base.Enumerated
-import cron4s.syntax.enumerated._
-
+import cron4s.syntax.enumerated.*
+import cron4s.testkit.CronFieldValue
 import org.scalacheck.{Arbitrary, Gen}
 
 /**
   * Created by alonsodomin on 29/08/2016.
   */
-trait ArbitraryCronFieldValues {
-  import CronField._
-  import CronUnit._
+trait ArbitraryCronFieldValues:
+  import CronField.*
+  import CronUnit.*
 
   def cronFieldValueGen[F <: CronField](
       unit: CronUnit[F]
-  )(implicit ev: Enumerated[CronUnit[F]]): Gen[CronFieldValue[F]] = {
-    val valueGen = unit match {
+  )(implicit ev: Enumerated[CronUnit[F]]): Gen[CronFieldValue[F]] =
+    val valueGen = unit match
       case DaysOfMonth => Gen.choose(1, 28)
       case _           => Gen.choose(unit.min, unit.max)
-    }
 
     valueGen.map(v => CronFieldValue(unit.field, v))
-  }
 
   implicit lazy val arbitrarySecondValue: Arbitrary[CronFieldValue[Second]] =
     Arbitrary(cronFieldValueGen(Seconds))
@@ -53,4 +50,3 @@ trait ArbitraryCronFieldValues {
     Arbitrary(cronFieldValueGen(Months))
   implicit lazy val arbitraryDayOfWeekValue: Arbitrary[CronFieldValue[DayOfWeek]] =
     Arbitrary(cronFieldValueGen(DaysOfWeek))
-}

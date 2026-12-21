@@ -16,12 +16,12 @@
 
 package cron4s.datetime
 
-import cron4s.CronField
+import cron4s.base.*
 import cron4s.expr.FieldExpr
-import cron4s.base._
-import cron4s.syntax.field._
+import cron4s.syntax.field.*
+import cron4s.CronField
 
-trait DateTimeNode[E[_ <: CronField], F <: CronField] {
+trait DateTimeNode[E[_ <: CronField], F <: CronField]:
   implicit def E: FieldExpr[E, F]
 
   /**
@@ -69,16 +69,15 @@ trait DateTimeNode[E[_ <: CronField], F <: CronField] {
   def stepIn[DateTime](
       expr: E[F],
       DT: IsDateTime[DateTime]
-  )(dateTime: DateTime, step: Int): Option[DateTime] = {
-    for {
+  )(dateTime: DateTime, step: Int): Option[DateTime] =
+    for
       current  <- DT.get(dateTime, expr.unit.field).toOption
       newValue <- expr.step(current, step).map(_._1)
       adjusted <- DT.set(dateTime, expr.unit.field, newValue).toOption
-    } yield adjusted
-  }
-}
+    yield adjusted
+end DateTimeNode
 
-object DateTimeNode {
+object DateTimeNode:
   @inline def apply[E[_ <: CronField], F <: CronField](implicit
       ev: DateTimeNode[E, F]
   ): DateTimeNode[E, F] = ev
@@ -86,7 +85,5 @@ object DateTimeNode {
   implicit def derive[E[_ <: CronField], F <: CronField](implicit
       E0: FieldExpr[E, F]
   ): DateTimeNode[E, F] =
-    new DateTimeNode[E, F] {
+    new DateTimeNode[E, F]:
       implicit val E: FieldExpr[E, F] = E0
-    }
-}

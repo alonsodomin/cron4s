@@ -17,20 +17,20 @@
 package cron4s.validation
 
 import cron4s.{CronField, CronUnit, InvalidField}
-import cron4s.expr.ConstNode
 import cron4s.base.Enumerated
+import cron4s.expr.ConstNode
 import cron4s.testkit.Cron4sPropSpec
 
 /**
   * Created by alonsodomin on 29/12/2016.
   */
-class ConstNodeValidatorSpec extends Cron4sPropSpec with ValidatorPropSpec {
-  import CronField._
+class ConstNodeValidatorSpec extends Cron4sPropSpec with ValidatorPropSpec:
+  import CronField.*
 
   private def check[F <: CronField](implicit
       unit: CronUnit[F],
       ev: Enumerated[CronUnit[F]]
-  ): Unit = {
+  ): Unit =
     property(s"ConstNode[${unit.field}] with value within range should pass validation") {
       forAll(constGen[F]) { node =>
         NodeValidator[ConstNode[F]].validate(node) shouldBe List
@@ -47,7 +47,6 @@ class ConstNodeValidatorSpec extends Cron4sPropSpec with ValidatorPropSpec {
         NodeValidator[ConstNode[F]].validate(node) shouldBe List(expectedError)
       }
     }
-  }
 
   check[Second]
   check[Minute]
@@ -55,4 +54,4 @@ class ConstNodeValidatorSpec extends Cron4sPropSpec with ValidatorPropSpec {
   check[DayOfMonth]
   check[Month]
   check[DayOfWeek]
-}
+end ConstNodeValidatorSpec

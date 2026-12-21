@@ -17,15 +17,13 @@
 package cron4s.lib
 
 import cats.{Eq, Show}
-
 import cron4s.datetime.IsDateTime
-
 import org.joda.time.{DateTime, LocalDate, LocalDateTime, LocalTime}
 
 /**
   * Created by alonsodomin on 11/12/2016.
   */
-package object joda {
+package object joda:
   implicit val jodaDateTimeEq: Eq[DateTime]   = Eq.fromUniversalEquals[DateTime]
   implicit val jodaLocalDateEq: Eq[LocalDate] =
     Eq.fromUniversalEquals[LocalDate]
@@ -47,4 +45,3 @@ package object joda {
     new JodaLocalTimeInstance
   implicit val jodaLocalDateTimeInstance: IsDateTime[LocalDateTime] =
     new JodaLocalDateTimeInstance
-}

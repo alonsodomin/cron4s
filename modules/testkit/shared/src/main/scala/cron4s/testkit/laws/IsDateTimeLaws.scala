@@ -16,21 +16,20 @@
 
 package cron4s.testkit.laws
 
+import cats.implicits.*
+import cats.kernel.laws.*
 import cats.Eq
-import cats.kernel.laws._
-import cats.implicits._
-
-import cron4s.CronField
 import cron4s.datetime.IsDateTime
-import cron4s.testkit._
-
+import cron4s.testkit.*
+import cron4s.CronField
 import org.scalacheck.Prop
-import Prop._
+
+import Prop.*
 
 /**
   * Created by alonsodomin on 29/08/2016.
   */
-trait IsDateTimeLaws[DateTime] {
+trait IsDateTimeLaws[DateTime]:
   implicit def DT: IsDateTime[DateTime]
   implicit def eq: Eq[DateTime]
 
@@ -38,35 +37,32 @@ trait IsDateTimeLaws[DateTime] {
     DT.get(dt, field).isRight <-> DT.supportedFields(dt).contains(field)
 
   def immutability[F <: CronField](dt: DateTime, fieldValue: CronFieldValue[F]): Prop =
-    if (DT.supportedFields(dt).contains(fieldValue.field)) {
-      val check = for {
+    if DT.supportedFields(dt).contains(fieldValue.field) then
+      val check = for
         current     <- DT.get(dt, fieldValue.field)
         newDateTime <- DT.set(dt, fieldValue.field, fieldValue.value)
-      } yield
-        if (current === fieldValue.value) Prop.undecided
+      yield
+        if current === fieldValue.value then Prop.undecided
         else Prop(newDateTime =!= dt)
 
       check.fold(Prop.exception(_), identity)
-    } else Prop.proved
+    else Prop.proved
 
   def settable[F <: CronField](dt: DateTime, fieldValue: CronFieldValue[F]): Prop =
-    if (DT.supportedFields(dt).contains(fieldValue.field)) {
-      val check = for {
+    if DT.supportedFields(dt).contains(fieldValue.field) then
+      val check = for
         newDateTime <- DT.set(dt, fieldValue.field, fieldValue.value)
         value       <- DT.get(newDateTime, fieldValue.field)
-      } yield value
+      yield value
 
       check.fold(Prop.exception(_), _ ?= fieldValue.value)
-    } else Prop.proved
-}
+    else Prop.proved
 
-object IsDateTimeLaws {
+object IsDateTimeLaws:
   def apply[DateTime](implicit
       dtEv: IsDateTime[DateTime],
       eqEv: Eq[DateTime]
   ): IsDateTimeLaws[DateTime] =
-    new IsDateTimeLaws[DateTime] {
+    new IsDateTimeLaws[DateTime]:
       implicit val eq: Eq[DateTime]         = eqEv
       implicit val DT: IsDateTime[DateTime] = dtEv
-    }
-}
