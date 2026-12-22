@@ -66,9 +66,17 @@ jobs:
         if: matrix.platform == 'jvm'
         run: sbt clean binCompatCheck
 
+  built:
+    name: Build Passed
+    needs: [build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build passed
+        run: echo "Build passed"
+
   publish:
     name: Publish Artifacts
-    needs: [build]
+    needs: [built]
     if: github.event_name != 'pull_request' && (startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/master')
     env:
       DEV_SHELL_NAME: jdk17
@@ -93,32 +101,10 @@ jobs:
           SONATYPE_USERNAME: ${{ secrets.SONATYPE_USERNAME }}
         run: sbt ci-release
 
-  docs:
+  publish-docs:
     name: Publish Docs
-    needs: [build]
+    needs: [built]
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
-    env:
-      DEV_SHELL_NAME: jdk25
-    defaults:
-      run:
-        shell: direnv exec . bash -e {0}
-    runs-on: ubuntu-latest
     permissions:
       contents: write
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - name: Setup Nix + nix-direnv
-        uses: ./.github/actions/setup-nix-direnv
-
-      - name: Build docs
-        run: sbt docs/docusaurusCreateSite
-
-      - name: Publish docs
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./website/build
+    uses: ./.github/workflows/publish-docs.yml

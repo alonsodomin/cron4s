@@ -1,0 +1,36 @@
+name: Publish Docs
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: write
+
+jobs:
+  publish-docs:
+    name: Publish Docs
+    if: github.ref_type == 'tag' && startsWith(github.ref, 'refs/tags/v')
+    env:
+      DEV_SHELL_NAME: jdk25
+    defaults:
+      run:
+        shell: direnv exec . bash -e {0}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Nix + nix-direnv
+        uses: ./.github/actions/setup-nix-direnv
+
+      - name: Build docs
+        run: sbt docs/docusaurusCreateSite
+
+      - name: Publish docs
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./website/build
