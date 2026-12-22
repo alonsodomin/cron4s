@@ -10,6 +10,7 @@ runs:
         path: |
           ~/.cache/sbt
           ~/.cache/coursier
+          ~/.sbt/boot
           !~/.cache/sbt/v2/proc
         key: sbt-deps-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/*.sbt', '**/project/build.properties', '**/project/**.scala', '**/project/**.sbt') }}
 
