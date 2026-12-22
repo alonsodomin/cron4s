@@ -1,8 +1,17 @@
-import sbtcrossproject.CrossPlugin.autoImport.{CrossType, crossProject}
 import com.typesafe.tools.mima.core._
 import com.typesafe.tools.mima.plugin.MimaPlugin.mimaDefaultSettings
+import sbt.librarymanagement.DependencyResolution
+import sbt.librarymanagement.DependencyResolutionInterface
+import sbt.librarymanagement.License
+import sbt.librarymanagement.ModuleDescriptor
+import sbt.librarymanagement.ModuleDescriptorConfiguration
+import sbt.librarymanagement.UnresolvedWarningConfiguration
+import sbt.librarymanagement.UpdateConfiguration
+import sbt.ProjectMatrixExtra.*
+
 import scala.xml.transform.{RewriteRule, RuleTransformer}
-import microsites._
+
+import _root_.mdoc.{DocusaurusPlugin, MdocPlugin}
 
 lazy val consoleImports =
   settingKey[Seq[String]]("Base imports in the console")
@@ -11,41 +20,46 @@ lazy val consoleImports =
 // Settings
 // =================================================================================
 
-Global / onChangedBuildSource := ReloadOnSourceChanges
+val scala3 = "3.10.1"
 
-inThisBuild(
-  Seq(
-    organization       := "com.github.alonsodomin.cron4s",
-    organizationName   := "Antonio Alonso Dominguez",
-    description        := "CRON expression parser for Scala",
-    startYear          := Some(2017),
-    crossScalaVersions := Seq("2.13.18", "2.12.17", "3.3.6"),
-    homepage           := Some(url("https://github.com/alonsodomin/cron4s")),
-    licenses += ("Apache-2.0", url("https://www.apache.org/licenses/LICENSE-2.0.txt")),
-    scmInfo := Some(
-      ScmInfo(
-        url("https://github.com/alonsodomin/cron4s"),
-        "scm:git:git@github.com:alonsodomin/cron4s.git"
-      )
-    ),
-    developers ++= List(
-      Developer(
-        "alonsodomin",
-        "A. Alonso Dominguez",
-        "work@alonsodomin.me",
-        url("https://github.com/alonsodomin")
-      ),
-      Developer(
-        "i110416",
-        "110416",
-        "contact.110416@gmail.com",
-        url("https://github.com/i10416")
-      )
-    ),
-    libraryDependencySchemes += "org.scala-lang.modules" %% "scala-xml" % VersionScheme.Always,
-    versionScheme                                        := Some("semver-spec")
-  ) ++ GithubWorkflow.settings
+organization     := "com.github.alonsodomin.cron4s"
+organizationName := "Antonio Alonso Dominguez"
+description      := "CRON expression parser for Scala"
+startYear        := Some(2017)
+homepage         := Some(uri("https://github.com/alonsodomin/cron4s"))
+licenses += License("Apache-2.0", uri("https://www.apache.org/licenses/LICENSE-2.0.txt"))
+scmInfo := Some(
+  ScmInfo(
+    uri("https://github.com/alonsodomin/cron4s"),
+    "scm:git:git@github.com:alonsodomin/cron4s.git"
+  )
 )
+developers ++= List(
+  Developer(
+    "alonsodomin",
+    "A. Alonso Dominguez",
+    "work@alonsodomin.me",
+    uri("https://github.com/alonsodomin")
+  ),
+  Developer(
+    "i110416",
+    "110416",
+    "contact.110416@gmail.com",
+    uri("https://github.com/i10416")
+  )
+)
+libraryDependencySchemes += "org.scala-lang.modules" %% "scala-xml" % VersionScheme.Always
+versionScheme                                        := Some("semver-spec")
+evictionErrorLevel                                   := Level.Warn
+
+// sbt-github-actions reads ThisBuild / crossScalaVersions, which defaults to
+// ThisBuild / scalaVersion, so the Scala version stays build-scoped.
+inThisBuild(
+  scalaVersion := scala3
+)
+
+// Workflow generation is global across the build, so it stays build-scoped.
+inThisBuild(GithubWorkflow.settings)
 
 val commonSettings = Def.settings(
   scalacOptions ++= Seq(
@@ -54,68 +68,41 @@ val commonSettings = Def.settings(
     "-feature",
     "-unchecked",
     "-deprecation",
-    "-explaintypes",
-    "-Xfatal-warnings",
+    "-explain",
     "-language:postfixOps",
     "-language:implicitConversions",
     "-language:higherKinds",
-    "-language:existentials"
+    "-language:existentials",
+    "-Werror",
+    "-Wunused:imports",
+    "-Wunused:locals",
+    "-Wunused:implicits",
+    "-Wunused:privates"
   ),
-  scalacOptions ++= (if (scalaVersion.value.startsWith("2.")) {
-                       Seq(
-                         "-Xlint:-unused,_"
-                       )
-                     } else
-                       Seq(
-                         "-Wunused:imports",
-                         "-Wunused:locals",
-                         "-Wunused:implicits",
-                         "-Wunused:privates"
-                       )),
-  scalacOptions ++= {
-    CrossVersion.partialVersion(scalaVersion.value) match {
-      case Some((2, n)) if n == 12 => Seq("-Ypartial-unification")
-      case Some((2, n)) if n > 12  =>
-        Seq("-Xlint:-byname-implicit", "-Ymacro-annotations")
-      case _ => Nil
-    }
-  },
   Compile / console / scalacOptions := scalacOptions.value.filterNot(
-    Set("-Xlint:-unused,_", "-Xfatal-warnings")
+    Set("-Werror")
   ),
   Test / console / scalacOptions := (Compile / console / scalacOptions).value,
-  apiURL                         := Some(url("https://alonsodomin.github.io/cron4s/api/")),
+  apiURL                         := Some(uri("https://alonsodomin.github.io/cron4s/api/")),
   autoAPIMappings                := true,
   Test / parallelExecution       := false,
-  consoleImports                 := Seq("cron4s._"),
+  consoleImports                 := Seq("cron4s.*"),
   console / initialCommands      := consoleImports.value
     .map(s => s"import $s")
     .mkString("\n") + "\n"
-) ++ CompilerPlugins.All
+)
 
 lazy val commonJvmSettings = Seq(
   Test / fork := true
 )
 
 lazy val commonJsSettings = Seq(
-  Global / scalaJSStage := FastOptStage,
-  scalacOptions ++= (if (scalaVersion.value.startsWith("2.")) Seq {
-                       val tagOrHash = {
-                         if (isSnapshot.value)
-                           sys.process.Process("git rev-parse HEAD").lineStream_!.head
-                         else version.value
-                       }
-                       val a = (LocalRootProject / baseDirectory).value.toURI.toString
-                       val g = "https://raw.githubusercontent.com/alonsodomin/cron4s/" + tagOrHash
-                       s"-P:scalajs:mapSourceURI:$a->$g/"
-                     }
-                     else Seq.empty),
   scalaJSLinkerConfig := scalaJSLinkerConfig.value.withModuleKind(ModuleKind.CommonJSModule),
-  jsEnv               := new org.scalajs.jsenv.nodejs.NodeJSEnv()
+  jsEnv               := Def.uncached(new org.scalajs.jsenv.nodejs.NodeJSEnv())
 )
 
 lazy val consoleSettings = Seq(
-  consoleImports ++= Seq("java.time._", "cron4s.lib.javatime._")
+  consoleImports ++= Seq("java.time.*", "cron4s.lib.javatime.*")
 )
 
 lazy val publishSettings = Seq(
@@ -152,107 +139,71 @@ lazy val coverageSettings = Seq(
   coverageExcludedPackages   := "cron4s\\.bench\\..*"
 )
 
-def mimaSettings(module: String): Seq[Setting[_]] =
+def mimaSettings(module: String): Seq[Setting[?]] =
   Seq(
     mimaPreviousArtifacts := previousStableVersion.value
       .map(organization.value %% s"cron4s-$module" % _)
       .toSet,
-    mimaBinaryIssueFilters ++= Seq(
-      // Core Exclusions
-      ProblemFilters.exclude[DirectMissingMethodProblem]("cron4s.ParseFailed.expected"),
-      ProblemFilters.exclude[MissingClassProblem]("cron4s.parser$"),
-      ProblemFilters.exclude[MissingClassProblem]("cron4s.parser"),
-      ProblemFilters.exclude[MissingClassProblem]("cron4s.CronInterpolator$"),
-      ProblemFilters.exclude[DirectMissingMethodProblem]("cron4s.package.Cron4sStringContext"),
-      ProblemFilters.exclude[MissingClassProblem]("cron4s.package$Cron4sStringContext"),
-      ProblemFilters.exclude[MissingClassProblem]("cron4s.CronInterpolator"),
-      ProblemFilters.exclude[InheritedNewAbstractMethodProblem](
-        "cron4s.syntax.AllSyntax.toCronStringInterpolator"
-      ),
-      ProblemFilters
-        .exclude[InheritedNewAbstractMethodProblem]("cron4s.syntax.AllSyntax.embedCronStrings"),
-      ProblemFilters.exclude[InheritedNewAbstractMethodProblem](
-        "cron4s.syntax.AllSyntax.cron4s$syntax$CronStringSyntax$_setter_$embedCronStrings_="
-      ),
-      ProblemFilters.exclude[MissingTypesProblem]("cron4s.ParseFailed$"),
-      ProblemFilters.exclude[DirectMissingMethodProblem]("cron4s.ParseFailed.tupled"),
-      ProblemFilters.exclude[DirectMissingMethodProblem]("cron4s.ParseFailed.curried"),
-      ProblemFilters.exclude[DirectMissingMethodProblem]("cron4s.ParseFailed.msg"),
-      ProblemFilters.exclude[IncompatibleMethTypeProblem]("cron4s.ParseFailed.*"),
-      ProblemFilters.exclude[IncompatibleResultTypeProblem]("cron4s.ParseFailed.*"),
-      ProblemFilters.exclude[IncompatibleResultTypeProblem]("cron4s.parsing.*.handleError"),
-      // Doobie exclusions
-      ProblemFilters.exclude[IncompatibleResultTypeProblem]("cron4s.doobie.package.cronExprMeta"),
-      // Exclussions due to changes in scalatest and cats-testkit
-      ProblemFilters.exclude[Problem]("cron4s.testkit.*")
-    )
+    // The 0.8.2 POMs of some modules depend on cron4s-parserc_3:0.8.2, which was never
+    // published. MiMa only needs the previous artifact's own jar, so tolerate the gap.
+    mimaDependencyResolution := {
+      val resolution = dependencyResolution.value
+      val lenient    = new DependencyResolutionInterface {
+        override def moduleDescriptor(config: ModuleDescriptorConfiguration): ModuleDescriptor =
+          resolution.moduleDescriptor(config)
+        override def update(
+            module: ModuleDescriptor,
+            config: UpdateConfiguration,
+            unresolved: UnresolvedWarningConfiguration,
+            log: sbt.util.Logger
+        ) =
+          resolution.update(module, config.withMissingOk(true), unresolved, log)
+      }
+      DependencyResolution(lenient)
+    }
   )
 
-lazy val docsMappingsAPIDir =
-  settingKey[String]("Name of subdirectory in site target directory for api docs")
+lazy val updateChangelog =
+  taskKey[Unit]("Generate the changelog page from CHANGELOG.md")
 
 lazy val docSettings = Seq(
-  micrositeName                          := "Cron4s",
-  micrositeDescription                   := "Scala CRON Parser",
-  micrositeHighlightTheme                := "atom-one-light",
-  micrositeAuthor                        := "Antonio Alonso Dominguez",
-  micrositeGithubOwner                   := "alonsodomin",
-  micrositeGithubRepo                    := "cron4s",
-  micrositeGitterChannel                 := true,
-  micrositeUrl                           := "https://www.alonsodomin.me",
-  micrositeBaseUrl                       := "/cron4s",
-  micrositeHomepage                      := "https://www.alonsodomin.me/cron4s/",
-  micrositeDocumentationUrl              := "/cron4s/api/cron4s/index.html",
-  micrositeDocumentationLabelDescription := "API Documentation",
-  micrositeExtraMdFiles                  := Map(
-    file("CHANGELOG.md") -> ExtraMdFileConfig(
-      "changelog.md",
-      "page",
-      Map(
-        "title"    -> "Change Log",
-        "section"  -> "changelog",
-        "position" -> "3"
-      )
-    )
+  mdocVariables := Map(
+    "CRON4S_VERSION"       -> version.value,
+    "CIRCE_VERSION"        -> Dependencies.version.circe,
+    "DOOBIE_VERSION"       -> Dependencies.version.doobie,
+    "DECLINE_VERSION"      -> Dependencies.version.decline,
+    "JODA_TIME_VERSION"    -> Dependencies.version.jodaTime,
+    "JODA_CONVERT_VERSION" -> Dependencies.version.jodaConvert,
+    "MOMENTTZ_VERSION"     -> Dependencies.version.momenttz,
+    "MOMENTJS_VERSION"     -> Dependencies.version.momentjs
   ),
-  micrositePushSiteWith := {
-    if (githubIsWorkflowBuild.value) GitHub4s else GHPagesPlugin
+  Test / fork := true,
+  ScalaUnidoc / unidoc / target := (LocalRootProject / baseDirectory).value / "website" / "static" / "api",
+  cleanFiles += (ScalaUnidoc / unidoc / target).value,
+  updateChangelog := {
+    val src  = (LocalRootProject / baseDirectory).value / "CHANGELOG.md"
+    val dest = mdocIn.value / "changelog.md"
+    IO.write(dest, "---\ntitle: Changelog\nsidebar_position: 99\n---\n\n" + IO.read(src))
   },
-  micrositeGithubToken := sys.env.get("GITHUB_TOKEN"),
-  micrositeConfigYaml  := ConfigYml(
-    yamlCustomProperties = Map(
-      "cron4sVersion"      -> version.value,
-      "circeVersion"       -> Dependencies.version.circe,
-      "doobieVersion"      -> Dependencies.version.doobie,
-      "declineVersion"     -> Dependencies.version.decline,
-      "jodaTimeVersion"    -> Dependencies.version.jodaTime,
-      "jodaConvertVersion" -> Dependencies.version.jodaConvert,
-      "momenttzVersion"    -> Dependencies.version.momenttz,
-      "momentjsVersion"    -> Dependencies.version.momentjs
+  docusaurusCreateSite := docusaurusCreateSite
+    .dependsOn(
+      Compile / unidoc,
+      updateChangelog
     )
-  ),
-  mdocIn             := sourceDirectory.value / "main" / "mdoc",
-  Test / fork        := true,
-  docsMappingsAPIDir := "api",
-  addMappingsToSiteDir(
-    ScalaUnidoc / packageDoc / mappings,
-    docsMappingsAPIDir
-  ),
-  ghpagesNoJekyll                            := false,
-  git.remoteRepo                             := "https://github.com/alonsodomin/cron4s.git",
+    .value,
   ScalaUnidoc / unidoc / unidocProjectFilter := inProjects(
-    core.jvm,
-    circe.jvm,
-    decline.jvm,
+    coreJVM,
+    circeJVM,
+    declineJVM,
     doobie,
     joda,
     momentjs,
-    testkit.jvm
+    testkitJVM
   ),
   ScalaUnidoc / unidoc / scalacOptions ++= Seq(
-    "-Xfatal-warnings",
+    "-Werror",
     "-doc-source-url",
-    scmInfo.value.get.browseUrl + "/tree/master€{FILE_PATH}.scala",
+    scmInfo.value.get.browseUrl.toString + "/tree/master€{FILE_PATH}.scala",
     "-sourcepath",
     (LocalRootProject / baseDirectory).value.getAbsolutePath,
     "-groups",
@@ -264,7 +215,7 @@ lazy val docSettings = Seq(
 // Top level modules
 // =================================================================================
 
-lazy val cron4s = (project in file("."))
+lazy val cron4s = rootProject
   .settings(commonSettings)
   .settings(noPublishSettings)
   .aggregate(cron4sJS, cron4sJVM, cron4sNative, docs, bench)
@@ -274,20 +225,18 @@ lazy val cron4sJS = (project in file(".js"))
     name       := "js",
     moduleName := "cron4s-js"
   )
-  .settings(commonSettings: _*)
-  .settings(commonJsSettings: _*)
+  .settings(commonSettings *)
+  .settings(commonJsSettings *)
   .settings(noPublishSettings)
   .enablePlugins(ScalaJSPlugin)
-  .aggregate(core.js, parser.js, atto.js, momentjs, circe.js, decline.js, testkit.js, tests.js)
+  .aggregate(coreJS, momentjs, circeJS, declineJS, testkitJS, testsJS)
   .dependsOn(
-    core.js,
-    parser.js,
-    atto.js,
+    coreJS,
     momentjs,
-    circe.js,
-    decline.js,
-    testkit.js,
-    tests.js % Test
+    circeJS,
+    declineJS,
+    testkitJS,
+    testsJS % Test
   )
 
 lazy val cron4sJVM = (project in file(".jvm"))
@@ -300,24 +249,22 @@ lazy val cron4sJVM = (project in file(".jvm"))
   .settings(consoleSettings)
   .settings(noPublishSettings)
   .aggregate(
-    parser.jvm,
-    core.jvm,
-    atto.jvm,
+    coreJVM,
     joda,
     doobie,
-    circe.jvm,
-    decline.jvm,
-    testkit.jvm,
-    tests.jvm
+    circeJVM,
+    declineJVM,
+    testkitJVM,
+    testsJVM
   )
   .dependsOn(
-    core.jvm,
+    coreJVM,
     joda,
     doobie,
-    circe.jvm,
-    decline.jvm,
-    testkit.jvm,
-    tests.jvm % Test
+    circeJVM,
+    declineJVM,
+    testkitJVM,
+    testsJVM % Test
   )
 
 lazy val cron4sNative = (project in file(".native"))
@@ -328,52 +275,36 @@ lazy val cron4sNative = (project in file(".native"))
   .settings(commonSettings)
   .settings(noPublishSettings)
   .aggregate(
-    core.native,
-    circe.native,
-    decline.native,
-    testkit.native,
-    tests.native
+    coreNative,
+    circeNative,
+    declineNative,
+    testkitNative,
+    testsNative
   )
   .dependsOn(
-    core.native,
-    circe.native,
-    decline.native,
-    testkit.native,
-    tests.native % Test
+    coreNative,
+    circeNative,
+    declineNative,
+    testkitNative,
+    testsNative % Test
   )
 
 lazy val docs = project
-  .enablePlugins(MicrositesPlugin, ScalaUnidocPlugin, GhpagesPlugin)
+  .in(file(".docs"))
+  .enablePlugins(MdocPlugin, DocusaurusPlugin, ScalaUnidocPlugin)
   .settings(
     moduleName := "cron4s-docs"
   )
   .settings(commonSettings)
   .settings(noPublishSettings)
   .settings(docSettings)
-  .dependsOn(core.jvm, parserc.jvm, joda, doobie, circe.jvm, decline.jvm, testkit.jvm)
+  .dependsOn(coreJVM, joda, doobie, circeJVM, declineJVM, testkitJVM)
 
 // =================================================================================
 // Main modules
 // =================================================================================
 
-lazy val parser = (crossProject(JSPlatform, JVMPlatform, NativePlatform) in file("modules/parser"))
-  .enablePlugins(AutomateHeaderPlugin, ScalafmtPlugin, MimaPlugin)
-  .settings(
-    name       := "parser",
-    moduleName := "cron4s-parser"
-  )
-  .settings(commonSettings)
-  .settings(publishSettings)
-  .settings(Dependencies.core)
-  .jsSettings(commonJsSettings)
-  .jsSettings(Dependencies.coreJS)
-  .jvmSettings(commonJvmSettings)
-  .jvmSettings(consoleSettings)
-  .jvmSettings(Dependencies.coreJVM)
-  .jvmSettings(mimaSettings("parser"))
-  .nativeSettings(Dependencies.coreNative)
-
-lazy val core = (crossProject(JSPlatform, JVMPlatform, NativePlatform) in file("modules/core"))
+lazy val core = (projectMatrix in file("modules/core"))
   .enablePlugins(AutomateHeaderPlugin, ScalafmtPlugin, MimaPlugin)
   .settings(
     name       := "core",
@@ -382,52 +313,19 @@ lazy val core = (crossProject(JSPlatform, JVMPlatform, NativePlatform) in file("
   .settings(commonSettings)
   .settings(publishSettings)
   .settings(Dependencies.core)
-  .jsSettings(commonJsSettings)
-  .jsSettings(Dependencies.coreJS)
-  .jsConfigure(_.dependsOn(atto.js))
-  .jvmSettings(commonJvmSettings)
-  .jvmSettings(consoleSettings)
-  .jvmSettings(Dependencies.coreJVM)
-  .jvmSettings(mimaSettings("core"))
-  .jvmConfigure(_.dependsOn(atto.jvm))
-  .nativeSettings(Dependencies.coreNative)
-  .nativeConfigure(_.dependsOn(parserc.native))
-  .dependsOn(parser)
-
-lazy val parserc =
-  (crossProject(JSPlatform, JVMPlatform, NativePlatform) in file("modules/parserc"))
-    .enablePlugins(AutomateHeaderPlugin, ScalafmtPlugin, MimaPlugin)
-    .settings(
-      name       := "parserc",
-      moduleName := "cron4s-parserc"
-    )
-    .settings(commonSettings)
-    .settings(publishSettings)
-    .settings(Dependencies.parserc)
-    .jsSettings(commonJsSettings)
-    .jsSettings(Dependencies.coreJS)
-    .jvmSettings(commonJvmSettings)
-    .jvmSettings(Dependencies.coreJVM)
-    .nativeSettings(Dependencies.coreNative)
-    .dependsOn(parser)
-
-lazy val atto = (crossProject(JSPlatform, JVMPlatform) in file("modules/atto"))
-  .enablePlugins(AutomateHeaderPlugin, ScalafmtPlugin, MimaPlugin)
-  .settings(
-    name       := "atto",
-    moduleName := "cron4s-atto"
+  .jvmPlatform(
+    Seq(scala3),
+    Def.settings(commonJvmSettings, consoleSettings, Dependencies.coreJVM, mimaSettings("core"))
   )
-  .settings(commonSettings)
-  .settings(publishSettings)
-  .settings(Dependencies.atto)
-  .jsSettings(commonJsSettings)
-  .jsSettings(Dependencies.coreJS)
-  .jvmSettings(commonJvmSettings)
-  .jvmSettings(Dependencies.coreJVM)
-  .dependsOn(parser)
+  .jsPlatform(Seq(scala3), Def.settings(commonJsSettings, Dependencies.coreJS))
+  .nativePlatform(Seq(scala3), Def.settings(Dependencies.coreNative))
+
+lazy val coreJVM    = core.jvm(scala3)
+lazy val coreJS     = core.js(scala3)
+lazy val coreNative = core.native(scala3)
 
 lazy val testkit =
-  (crossProject(JSPlatform, JVMPlatform, NativePlatform) in file("modules/testkit"))
+  (projectMatrix in file("modules/testkit"))
     .enablePlugins(AutomateHeaderPlugin, ScalafmtPlugin, MimaPlugin)
     .settings(
       name       := "testkit",
@@ -436,15 +334,20 @@ lazy val testkit =
     .settings(commonSettings)
     .settings(publishSettings)
     .settings(Dependencies.testkit)
-    .jsSettings(commonJsSettings)
-    .jvmSettings(commonJvmSettings)
-    .jvmSettings(consoleSettings)
-    .jvmSettings(Dependencies.coreJVM)
-    .jvmSettings(mimaSettings("testkit"))
-    .nativeSettings(Dependencies.coreNative)
-    .dependsOn(core, parserc)
+    .jvmPlatform(
+      Seq(scala3),
+      Def
+        .settings(commonJvmSettings, consoleSettings, Dependencies.coreJVM, mimaSettings("testkit"))
+    )
+    .jsPlatform(Seq(scala3), Def.settings(commonJsSettings))
+    .nativePlatform(Seq(scala3), Def.settings(Dependencies.coreNative))
+    .dependsOn(core)
 
-lazy val tests = (crossProject(JSPlatform, JVMPlatform, NativePlatform) in file("tests"))
+lazy val testkitJVM    = testkit.jvm(scala3)
+lazy val testkitJS     = testkit.js(scala3)
+lazy val testkitNative = testkit.native(scala3)
+
+lazy val tests = (projectMatrix in file("tests"))
   .enablePlugins(AutomateHeaderPlugin, ScalafmtPlugin)
   .settings(
     name       := "tests",
@@ -452,11 +355,14 @@ lazy val tests = (crossProject(JSPlatform, JVMPlatform, NativePlatform) in file(
   )
   .settings(commonSettings)
   .settings(noPublishSettings)
-  .jsSettings(commonJsSettings)
-  .jsSettings(Dependencies.testsJS)
-  .jvmSettings(commonJvmSettings)
-  .jvmSettings(Dependencies.testsJVM)
+  .jvmPlatform(Seq(scala3), Def.settings(commonJvmSettings, Dependencies.testsJVM))
+  .jsPlatform(Seq(scala3), Def.settings(commonJsSettings, Dependencies.testsJS))
+  .nativePlatform(Seq(scala3))
   .dependsOn(testkit % Test)
+
+lazy val testsJVM    = tests.jvm(scala3)
+lazy val testsJS     = tests.js(scala3)
+lazy val testsNative = tests.native(scala3)
 
 lazy val bench = (project in file("bench"))
   .enablePlugins(AutomateHeaderPlugin, ScalafmtPlugin)
@@ -468,7 +374,7 @@ lazy val bench = (project in file("bench"))
   .settings(noPublishSettings)
   .settings(commonJvmSettings)
   .enablePlugins(JmhPlugin)
-  .dependsOn(core.jvm, parserc.jvm)
+  .dependsOn(coreJVM)
 
 // =================================================================================
 // DateTime library extensions
@@ -479,77 +385,104 @@ lazy val joda = (project in file("modules/joda"))
   .settings(
     name       := "joda",
     moduleName := "cron4s-joda",
-    consoleImports ++= Seq("org.joda.time._", "cron4s.lib.joda._")
+    consoleImports ++= Seq("org.joda.time.*", "cron4s.lib.joda.*")
   )
   .settings(commonSettings)
   .settings(commonJvmSettings)
   .settings(publishSettings)
   .settings(Dependencies.joda)
   .settings(mimaSettings("joda"))
-  .dependsOn(core.jvm, testkit.jvm % Test)
+  .dependsOn(coreJVM, testkitJVM % Test)
+
+lazy val momentjsEnv =
+  taskKey[org.scalajs.jsenv.JSEnv]("Node.js env with moment-timezone installed")
 
 lazy val momentjs = (project in file("modules/momentjs"))
-  .enablePlugins(AutomateHeaderPlugin, ScalaJSPlugin, ScalafmtPlugin, ScalaJSBundlerPlugin)
+  .enablePlugins(AutomateHeaderPlugin, ScalaJSPlugin, ScalafmtPlugin)
   .settings(commonSettings)
   .settings(commonJsSettings)
   .settings(publishSettings)
   .settings(
-    name       := "momentjs",
-    moduleName := "cron4s-momentjs"
+    name        := "momentjs",
+    moduleName  := "cron4s-momentjs",
+    momentjsEnv := Def.uncached {
+      val dir = (Test / crossTarget).value / "npm"
+      val nm  = dir / "node_modules"
+      if (!nm.exists()) {
+        IO.createDirectory(dir)
+        IO.write(
+          dir / "package.json",
+          s"""{"private":true,"dependencies":{"moment-timezone":"${Dependencies.version.momenttz}"}}"""
+        )
+        if (
+          sys.process
+            .Process(Seq("npm", "install", "--silent", "--no-audit", "--no-fund"), dir)
+            .! != 0
+        ) sys.error("npm install failed for momentjs tests")
+      }
+      new org.scalajs.jsenv.nodejs.NodeJSEnv(
+        org.scalajs.jsenv.nodejs.NodeJSEnv
+          .Config()
+          .withEnv(Map("NODE_PATH" -> nm.getAbsolutePath))
+      )
+    },
+    Test / jsEnv := momentjsEnv.value
   )
   .settings(Dependencies.momentjs)
-  .dependsOn(core.js, testkit.js % Test)
+  .dependsOn(coreJS, testkitJS % Test)
 
 // =================================================================================
 // Extension modules
 // =================================================================================
 
 lazy val circe =
-  (crossProject(JSPlatform, JVMPlatform, NativePlatform).crossType(CrossType.Pure) in file(
-    "modules/circe"
-  ))
+  (projectMatrix in file("modules/circe"))
     .enablePlugins(AutomateHeaderPlugin, ScalafmtPlugin, MimaPlugin)
     .settings(
       name       := "circe",
       moduleName := "cron4s-circe",
-      consoleImports ++= Seq("cron4s.circe._", "io.circe._", "io.circe.syntax._")
+      consoleImports ++= Seq("cron4s.circe.*", "io.circe.*", "io.circe.syntax.*")
     )
     .settings(commonSettings)
     .settings(publishSettings)
     .settings(Dependencies.circe)
     .settings(mimaSettings("circe"))
-    .jvmSettings(commonJvmSettings)
-    .jvmSettings(Dependencies.coreJVM)
-    .jsSettings(commonJsSettings)
-    .nativeSettings(Dependencies.coreNative)
-    .dependsOn(core, parserc, testkit % Test)
+    .jvmPlatform(Seq(scala3), Def.settings(commonJvmSettings, Dependencies.coreJVM))
+    .jsPlatform(Seq(scala3), Def.settings(commonJsSettings))
+    .nativePlatform(Seq(scala3), Def.settings(Dependencies.coreNative))
+    .dependsOn(core, testkit % Test)
+
+lazy val circeJVM    = circe.jvm(scala3)
+lazy val circeJS     = circe.js(scala3)
+lazy val circeNative = circe.native(scala3)
 
 lazy val decline =
-  (crossProject(JSPlatform, JVMPlatform, NativePlatform).crossType(CrossType.Pure) in file(
-    "modules/decline"
-  ))
+  (projectMatrix in file("modules/decline"))
     .enablePlugins(AutomateHeaderPlugin, ScalafmtPlugin, MimaPlugin)
     .settings(
       name       := "decline",
       moduleName := "cron4s-decline",
-      consoleImports ++= Seq("cron4s.decline._", "com.monovore.decline._")
+      consoleImports ++= Seq("cron4s.decline.*", "com.monovore.decline.*")
     )
     .settings(commonSettings)
     .settings(publishSettings)
     .settings(Dependencies.decline)
     .settings(mimaSettings("decline"))
-    .jvmSettings(commonJvmSettings)
-    .jvmSettings(Dependencies.coreJVM)
-    .jsSettings(commonJsSettings)
-    .nativeSettings(Dependencies.coreNative)
-    .dependsOn(core, parserc, testkit % Test)
+    .jvmPlatform(Seq(scala3), Def.settings(commonJvmSettings, Dependencies.coreJVM))
+    .jsPlatform(Seq(scala3), Def.settings(commonJsSettings))
+    .nativePlatform(Seq(scala3), Def.settings(Dependencies.coreNative))
+    .dependsOn(core, testkit % Test)
+
+lazy val declineJVM    = decline.jvm(scala3)
+lazy val declineJS     = decline.js(scala3)
+lazy val declineNative = decline.native(scala3)
 
 lazy val doobie = (project in file("modules/doobie"))
   .enablePlugins(AutomateHeaderPlugin, ScalafmtPlugin, MimaPlugin)
   .settings(
     name       := "doobie",
     moduleName := "cron4s-doobie",
-    consoleImports ++= Seq("cron4s.doobie._", "doobie._", "doobie.implicits._")
+    consoleImports ++= Seq("cron4s.doobie.*", "doobie.*", "doobie.implicits.*")
   )
   .settings(commonSettings)
   .settings(publishSettings)
@@ -557,7 +490,7 @@ lazy val doobie = (project in file("modules/doobie"))
   .settings(mimaSettings("doobie"))
   .settings(Dependencies.doobie)
   .settings(Dependencies.coreJVM)
-  .dependsOn(core.jvm, parserc.jvm, testkit.jvm % Test)
+  .dependsOn(coreJVM, testkitJVM % Test)
 
 // =================================================================================
 // Utility command aliases
@@ -572,6 +505,7 @@ addCommandAlias("testJVM", "cron4sJVM/test")
 addCommandAlias("testJS", "cron4sJS/test")
 addCommandAlias("testNative", "cron4sNative/test")
 addCommandAlias("binCompatCheck", "cron4sJVM/mimaReportBinaryIssues")
+addCommandAlias("validateDocs", "docs/mdoc")
 addCompoundCommandAlias("validateJVM")(
   "coverage",
   "testJVM",
@@ -587,6 +521,7 @@ addCompoundCommandAlias("validate")(
   "validateJVM",
   "validateNative",
   "validateBench",
+  "validateDocs",
   "binCompatCheck"
 )
 addCompoundCommandAlias("rebuild")("clean", "validate")

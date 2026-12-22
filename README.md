@@ -1,17 +1,13 @@
 # Cron4s
 
-[![Join the chat at https://gitter.im/alonsodomin/cron4s](https://badges.gitter.im/alonsodomin/cron4s.svg)](https://gitter.im/alonsodomin/cron4s?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge&utm_content=badge)
-[![License](http://img.shields.io/:license-Apache%202-blue.svg)](http://www.apache.org/licenses/LICENSE-2.0.txt)
 [![Build Status](https://github.com/alonsodomin/cron4s/actions/workflows/ci.yml/badge.svg)](https://github.com/alonsodomin/cron4s/actions)
-
-[![cron4s-core Scala version support](https://index.scala-lang.org/alonsodomin/cron4s/cron4s-core/latest-by-scala-version.svg?platform=jvm)](https://index.scala-lang.org/alonsodomin/cron4s/cron4s-core)
-[![cron4s-core Scala version support](https://index.scala-lang.org/alonsodomin/cron4s/cron4s-core/latest-by-scala-version.svg?platform=sjs1)](https://index.scala-lang.org/alonsodomin/cron4s/cron4s-core)
-[![cron4s-core Scala version support](https://index.scala-lang.org/alonsodomin/cron4s/cron4s-core/latest-by-scala-version.svg?platform=native0.4)](https://index.scala-lang.org/alonsodomin/cron4s/cron4s-core)
-
+[![License](http://img.shields.io/:license-Apache%202-blue.svg)](http://www.apache.org/licenses/LICENSE-2.0.txt)
+[![Scala.js](https://www.scala-js.org/assets/badges/scalajs-1.23.0.svg)](https://www.scala-js.org)
 [![codecov](https://codecov.io/gh/alonsodomin/cron4s/branch/master/graph/badge.svg)](https://codecov.io/gh/alonsodomin/cron4s)
-[![Mergify Status](https://img.shields.io/endpoint.svg?url=https://api.mergify.com/v1/badges/alonsodomin/cron4s)](https://mergify.com)
 
-Idiomatic Cron expression parsing in Scala and ScalaJS.
+[![cron4s-core Scala version support](https://index.scala-lang.org/alonsodomin/cron4s/cron4s-core/latest.svg)](https://index.scala-lang.org/alonsodomin/cron4s/cron4s-core)
+
+Idiomatic Cron expression parsing in Scala, Scala.js and Scala Native.
 
 ## Documentation
 
@@ -27,28 +23,24 @@ cd cron4s
 sbt test
 ```
 
-The user documentation is built/generated using [`sbt-microsites`](https://47deg.github.io/sbt-microsites/) and requires [Jekyll](https://jekyllrb.com) to be installed in the local machine. To generate and browse the latest docs from master follow these steps from the project's root folder:
+The documentation is built with [mdoc](https://scalameta.org/mdoc/) and [Docusaurus](https://docusaurus.io/) (Node.js + Yarn required). To typecheck the doc examples:
 
 ```bash
-sbt makeMicrosite
-cd docs/target/site
-jekyll serve
+sbt docs/mdoc
 ```
 
-Then make your browser point to <http://127.0.0.1:4000/cron4s> and that's all.
-
-### Cross building
-
-`cron4s` is cross-built and published for several versions of Scala. The different set of versions are configured in the [`build.sbt`](https://github.com/alonsodomin/cron4s/blob/master/build.sbt) file in the `crossScalaVersions` setting. We use the [SBT Github Actions](https://github.com/sbt/sbt-github-actions) plugin to generate Github Actions workflows that are in sync with what has been specified in the `build.sbt` file.
-
-
-Supporting additional Scala versions is a matter of adding a new version to that setting and then make the codebase compile against it whilst preserving backwards compatibility. The easiest way to check that compatibility is triggering a cross build with SBT:
+To preview the site locally:
 
 ```bash
-sbt +test
+sbt "docs/mdoc --watch"    # in one terminal
+cd website && yarn install && yarn start     # in another
 ```
 
-When making changes to the `build.sbt` file, it is highly recommended to run the `sbt githubWorkflowGenerate` command to ensure that the Github Actions workflows are based on the latest updates.
+To build the static site (including API docs):
+
+```bash
+sbt docs/docusaurusCreateSite
+```
 
 ### Repository Automation
 
@@ -62,7 +54,7 @@ There is some sort of automation configured in this repository to ease the manag
 
 This is a non-exhaustive list of other open source projects and libraries that use or are somewhat related to Cron4s. If you have a library that depends on Cron4s you could add it [here](https://github.com/alonsodomin/cron4s/edit/master/README.md):
 
- * [fs2-cron](https://github.com/fthomas/fs2-cron): Create pure functional streams that emit elements based on a given cron schedule.
+ * [fs2-cron](https://codeberg.org/fthomas/fs2-cron): Create pure functional streams that emit elements based on a given cron schedule.
  * [pureconfig-cron4s](https://github.com/pureconfig/pureconfig/tree/master/modules/cron4s): Cron expression parsing support in configuration files.
 
 ## Code Of Conduct

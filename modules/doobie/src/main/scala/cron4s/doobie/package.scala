@@ -19,19 +19,17 @@ package cron4s
 import _root_.doobie.{Meta, Read, Write}
 import _root_.doobie.util.invariant.SecondaryValidationFailed
 
-package object doobie {
-  implicit val cronExprMeta: Meta[CronExpr] =
+package object doobie:
+  given Meta[CronExpr] =
     Meta[String].imap(parseOrException)(_.toString)
 
-  implicit val cronExprWrite: Write[CronExpr] =
+  given Write[CronExpr] =
     Write[String].contramap(_.toString)
 
-  implicit val cronExprRead: Read[CronExpr] =
+  given Read[CronExpr] =
     Read[String].map(parseOrException)
 
   private def parseOrException(str: String): CronExpr =
-    Cron.parse(str) match {
+    Cron.parse(str) match
       case Right(expr) => expr
       case Left(err)   => throw new SecondaryValidationFailed[CronExpr](err.getMessage)
-    }
-}

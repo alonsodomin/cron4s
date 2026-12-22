@@ -2,9 +2,8 @@
 
 ## Build
 
-- **SBT 1.12.9**, cross-builds to **Scala 2.12.17 / 2.13.18 / 3.3.6** on **JVM, JS, Native**
+- **SBT 2.1.4**, builds **Scala 3.10.1** on **JVM, JS, Native**
 - `sbt test` runs all platforms; `sbt testJVM` / `testJS` / `testNative` for a single platform
-- Cross-build all: `sbt +test`
 - **Tests run sequentially** (`parallelExecution := false`)  
 - **JVM tests forked** (`Test / fork := true`); `.jvmopts` sets `-Xms1G -Xmx6G`
 - Coverage threshold: 90% stmt / 80% branch (fails if below)
@@ -44,9 +43,11 @@ sbt fmt             # scalafmtSbt + scalafmt + Test/scalafmt
 
 ## Style
 
-- scalafmt 3.10.7, dialect Scala213 by default (Scala3 for `scala-3/` dirs), `maxColumn = 100`, `style = defaultWithAlign`
-- Compiler plugins per Scala version (see `project/CompilerPlugins.scala`): kind-projector + better-monadic-for on 2.x; macro-paradise on 2.12 only; none on 3.x
-- `-Xfatal-warnings` on by default (relaxed in console)
+- scalafmt 3.11.5, dialect `scala3` everywhere, `maxColumn = 100`, `style = defaultWithAlign`
+- `-Werror` on by default (relaxed in console), plus `-Wunused:imports,locals,implicits,privates`
+- Prefer context bounds (`[A: TC]`) over `using` clauses when the constraint is a single
+  typeclass applied to a single type parameter. Use `using` for multi-parameter typeclasses,
+  constraints on concrete types, and non-typeclass parameters.
 
 ## Benchmarks
 
@@ -59,12 +60,11 @@ Also via `./runBench.sh [name]`.
 ## Docs site
 
 ```sh
-sbt makeMicrosite
-cd docs/target/site && jekyll serve
+sbt "docs/docusaurusCreateSite"
 ```
 
-Requires Jekyll. Uses sbt-microsites.
+Requires Node.js and Yarn (provided by `nix develop`). Uses mdoc and Docusaurus.
 
 ## MiMA
 
-Binary compatibility checked for published modules. Exclusions in `build.sbt:mimaSettings`. Run `sbt binCompatCheck` (aliased to `cron4sJVM/mimaReportBinaryIssues`).
+Binary compatibility checked for published modules. Exclusions in `mima.sbt`. Run `sbt binCompatCheck` (aliased to `cron4sJVM/mimaReportBinaryIssues`).

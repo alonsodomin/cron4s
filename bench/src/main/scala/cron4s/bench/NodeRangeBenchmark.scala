@@ -16,10 +16,9 @@
 
 package cron4s.bench
 
-import cron4s._
-import cron4s.expr._
-
-import org.openjdk.jmh.annotations._
+import cron4s.{*, given}
+import cron4s.expr.*
+import org.openjdk.jmh.annotations.*
 
 /**
   * Sample run
@@ -31,9 +30,9 @@ import org.openjdk.jmh.annotations._
   * iterations (as a rule of thumb), but the more is better.
   */
 @State(Scope.Benchmark)
-class NodeRangeBenchmark {
-  import CronField._
-  import CronUnit._
+class NodeRangeBenchmark extends NodeConversions:
+  import CronField.*
+  import CronUnit.*
 
   val eachNode  = EachNode[Minute]
   val constNode = ConstNode[Minute](30)
@@ -45,17 +44,15 @@ class NodeRangeBenchmark {
 
   // SeveralNode made of constants and ranges, we ensure the arrays have the same number of elements
 
-  val severalConstNode: SeveralNode[Minute] = {
+  val severalConstNode: SeveralNode[Minute] =
     val stepSize                             = Minutes.max / 10
     val minutes: Seq[EnumerableNode[Minute]] =
       (Minutes.min to Minutes.max by stepSize)
-        .map(value => ConstNode[Minute](value))
-        .map(const2Enumerable)
+        .map(value => ConstNode[Minute](value): EnumerableNode[Minute])
 
     SeveralNode.fromSeq(minutes).get
-  }
 
-  val severalBetweenNode: SeveralNode[Minute] = {
+  val severalBetweenNode: SeveralNode[Minute] =
     val unit      = CronUnit[CronField.Minute]
     val chunkSize = unit.max / 10
 
@@ -64,7 +61,6 @@ class NodeRangeBenchmark {
       .map(between2Enumerable)
 
     SeveralNode.fromSeq[Minute](minuteRanges).get
-  }
 
   val everyEachNode           = EveryNode(eachNode, 10)
   val everySeveralConstNode   = EveryNode(severalConstNode, 10)
@@ -93,4 +89,4 @@ class NodeRangeBenchmark {
 
   @Benchmark
   def everySeveralBetweenNodeRange() = everySeveralBetweenNode.range
-}
+end NodeRangeBenchmark

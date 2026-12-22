@@ -16,10 +16,9 @@
 
 package cron4s.bench
 
-import cron4s._
-import cron4s.expr._
-
-import org.openjdk.jmh.annotations._
+import cron4s.{*, given}
+import cron4s.expr.*
+import org.openjdk.jmh.annotations.*
 
 /**
   * Sample run
@@ -31,7 +30,7 @@ import org.openjdk.jmh.annotations._
   * iterations (as a rule of thumb), but the more is better.
   */
 @State(Scope.Benchmark)
-class NodeMatcherBenchmark {
+class NodeMatcherBenchmark extends NodeConversions:
   final val ValueToMatch = 30
 
   val eachNode    = EachNode[CronField.Minute]
@@ -40,12 +39,10 @@ class NodeMatcherBenchmark {
     ConstNode[CronField.Minute](CronUnit.Minutes.min),
     ConstNode[CronField.Minute](CronUnit.Minutes.max)
   )
-  val severalEnumeratedNode = {
-    val minutes = for {
-      value <- CronUnit.Minutes.range
-    } yield const2Enumerable(ConstNode[CronField.Minute](value))
+  val severalEnumeratedNode =
+    val minutes =
+      CronUnit.Minutes.range.map(ConstNode[CronField.Minute](_): EnumerableNode[CronField.Minute])
     SeveralNode.fromSeq(minutes).get
-  }
   val severalBetweenNode: SeveralNode[CronField.Minute] =
     SeveralNode(constNode, betweenNode)
   val everyEachNode = EveryNode(eachNode, 1)
@@ -73,4 +70,4 @@ class NodeMatcherBenchmark {
   @Benchmark
   def matchEveryEachNode(): Boolean =
     everyEachNode.matches(ValueToMatch)
-}
+end NodeMatcherBenchmark

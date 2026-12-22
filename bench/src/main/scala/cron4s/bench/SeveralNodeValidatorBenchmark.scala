@@ -16,13 +16,12 @@
 
 package cron4s.bench
 
-import java.util.concurrent.TimeUnit
-
-import cron4s._
-import cron4s.expr._
+import cron4s.*
+import cron4s.expr.*
 import cron4s.validation.NodeValidator
+import org.openjdk.jmh.annotations.*
 
-import org.openjdk.jmh.annotations._
+import java.util.concurrent.TimeUnit
 
 /**
   * sbt "bench/jmh:run -r 2 -i 20 -w 2 -wi 20 -f 1 -t 1 cron4s.bench.SeveralNodeValidatorBenchmark"
@@ -32,8 +31,8 @@ import org.openjdk.jmh.annotations._
 @State(Scope.Benchmark)
 @BenchmarkMode(Array(Mode.AverageTime))
 @OutputTimeUnit(TimeUnit.MICROSECONDS)
-class SeveralNodeValidatorBenchmark {
-  import CronField._
+class SeveralNodeValidatorBenchmark extends NodeConversions:
+  import CronField.*
 
   val _simpleValid   = SeveralNode(ConstNode[Second](35), ConstNode[Second](40))
   val _simpleInvalid = SeveralNode(ConstNode[Second](61), ConstNode[Second](67))
@@ -107,4 +106,4 @@ class SeveralNodeValidatorBenchmark {
   @Benchmark
   def overlappingRanges(): List[InvalidField] =
     NodeValidator[SeveralNode[Second]].validate(_overlappingRanges)
-}
+end SeveralNodeValidatorBenchmark

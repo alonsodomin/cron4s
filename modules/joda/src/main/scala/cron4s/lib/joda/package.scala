@@ -17,34 +17,31 @@
 package cron4s.lib
 
 import cats.{Eq, Show}
-
 import cron4s.datetime.IsDateTime
-
 import org.joda.time.{DateTime, LocalDate, LocalDateTime, LocalTime}
 
 /**
   * Created by alonsodomin on 11/12/2016.
   */
-package object joda {
-  implicit val jodaDateTimeEq: Eq[DateTime]   = Eq.fromUniversalEquals[DateTime]
-  implicit val jodaLocalDateEq: Eq[LocalDate] =
+package object joda:
+  given Eq[DateTime]  = Eq.fromUniversalEquals[DateTime]
+  given Eq[LocalDate] =
     Eq.fromUniversalEquals[LocalDate]
-  implicit val jodaLocalTimeEq: Eq[LocalTime] =
+  given Eq[LocalTime] =
     Eq.fromUniversalEquals[LocalTime]
-  implicit val jodaLocalDateTimeEq: Eq[LocalDateTime] =
+  given Eq[LocalDateTime] =
     Eq.fromUniversalEquals[LocalDateTime]
 
-  implicit val jodaDateTimeShow: Show[DateTime]           = Show.fromToString
-  implicit val jodaLocalDateShow: Show[LocalDate]         = Show.fromToString
-  implicit val jodaLocalTimeShow: Show[LocalTime]         = Show.fromToString
-  implicit val jodaLocalDateTimeShow: Show[LocalDateTime] = Show.fromToString
+  given Show[DateTime]      = Show.fromToString
+  given Show[LocalDate]     = Show.fromToString
+  given Show[LocalTime]     = Show.fromToString
+  given Show[LocalDateTime] = Show.fromToString
 
-  implicit val jodaDateTimeInstance: IsDateTime[DateTime] =
+  given IsDateTime[DateTime] =
     new JodaDateTimeInstance
-  implicit val jodaLocalDateInstance: IsDateTime[LocalDate] =
+  given IsDateTime[LocalDate] =
     new JodaLocalDateInstance
-  implicit val jodaLocalTimeInstance: IsDateTime[LocalTime] =
+  given IsDateTime[LocalTime] =
     new JodaLocalTimeInstance
-  implicit val jodaLocalDateTimeInstance: IsDateTime[LocalDateTime] =
+  given IsDateTime[LocalDateTime] =
     new JodaLocalDateTimeInstance
-}

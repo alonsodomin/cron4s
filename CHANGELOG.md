@@ -1,5 +1,15 @@
 # Cron4s Change Log
 
+## Unreleased
+
+Breaking changes:
+
+* Drop Scala 2 support.
+* Day of week numbering now starts at `0` for Sunday, matching standard cron convention.
+* Removed [Atto](https://tpolecat.github.io/atto/) and [Scala Parser Combinators](https://github.com/scala/scala-parser-combinators) parser
+  implementations and adopted [`cats-parse`](https://github.com/typelevel/cats-parse). Atto was basically abandoned and
+  didn't support Scala Native.
+
 ## 0.8.0
 
 Breaking changes:
