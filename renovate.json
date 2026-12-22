@@ -21,6 +21,14 @@
       "automerge": true,
       "automergeType": "pr",
       "platformAutomerge": true
+    },
+    {
+      "description": "Group and auto-merge website updates",
+      "matchFileNames": ["website/package.json"],
+      "groupName": "website",
+      "automerge": true,
+      "automergeType": "pr",
+      "platformAutomerge": true
     }
   ]
 }
