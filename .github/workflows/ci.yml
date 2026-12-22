@@ -36,19 +36,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install Nix
-        uses: cachix/install-nix-action@v32
-
-      - name: Setup nix-direnv
-        shell: bash
-        run: |
-          nix profile install nixpkgs#direnv nixpkgs#nix-direnv
-          export PATH="$HOME/.nix-profile/bin:$PATH"
-          echo "$HOME/.nix-profile/bin" >> "$GITHUB_PATH"
-          mkdir -p "$HOME/.config/direnv"
-          echo 'source "$HOME/.nix-profile/share/nix-direnv/direnvrc"' > "$HOME/.config/direnv/direnvrc"
-          direnv allow .
-          direnv exec . true
+      - name: Setup Nix + nix-direnv
+        uses: ./.github/actions/setup-nix-direnv
 
       - name: Lint source code
         run: sbt lint
@@ -93,19 +82,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install Nix
-        uses: cachix/install-nix-action@v32
-
-      - name: Setup nix-direnv
-        shell: bash
-        run: |
-          nix profile install nixpkgs#direnv nixpkgs#nix-direnv
-          export PATH="$HOME/.nix-profile/bin:$PATH"
-          echo "$HOME/.nix-profile/bin" >> "$GITHUB_PATH"
-          mkdir -p "$HOME/.config/direnv"
-          echo 'source "$HOME/.nix-profile/share/nix-direnv/direnvrc"' > "$HOME/.config/direnv/direnvrc"
-          direnv allow .
-          direnv exec . true
+      - name: Setup Nix + nix-direnv
+        uses: ./.github/actions/setup-nix-direnv
 
       - name: Publish library
         env:
@@ -133,19 +111,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install Nix
-        uses: cachix/install-nix-action@v32
-
-      - name: Setup nix-direnv
-        shell: bash
-        run: |
-          nix profile install nixpkgs#direnv nixpkgs#nix-direnv
-          export PATH="$HOME/.nix-profile/bin:$PATH"
-          echo "$HOME/.nix-profile/bin" >> "$GITHUB_PATH"
-          mkdir -p "$HOME/.config/direnv"
-          echo 'source "$HOME/.nix-profile/share/nix-direnv/direnvrc"' > "$HOME/.config/direnv/direnvrc"
-          direnv allow .
-          direnv exec . true
+      - name: Setup Nix + nix-direnv
+        uses: ./.github/actions/setup-nix-direnv
 
       - name: Build docs
         run: sbt docs/docusaurusCreateSite

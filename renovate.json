@@ -3,11 +3,21 @@
   "extends": [
     "config:recommended"
   ],
+  "nix": {
+    "enabled": true
+  },
   "packageRules": [
     {
       "description": "Auto-merge GitHub Actions updates",
       "matchManagers": ["github-actions"],
       "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true,
+      "automergeType": "pr",
+      "platformAutomerge": true
+    },
+    {
+      "description": "Auto-merge Nix flake input updates",
+      "matchManagers": ["nix"],
       "automerge": true,
       "automergeType": "pr",
       "platformAutomerge": true
