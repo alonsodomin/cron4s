@@ -1,0 +1,44 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: [
+    "config:recommended",
+  ],
+  nix: {
+    enabled: true,
+  },
+  packageRules: [
+    {
+      description: "GitHub Actions updates",
+      matchManagers: [
+        "github-actions",
+      ],
+      matchUpdateTypes: [
+        "minor",
+        "patch",
+      ],
+      groupName: "ci",
+      automerge: true,
+      automergeType: "pr",
+      platformAutomerge: true,
+    },
+    {
+      description: "Nix flake input updates",
+      matchManagers: [
+        "nix",
+      ],
+      automerge: true,
+      automergeType: "pr",
+      platformAutomerge: true,
+    },
+    {
+      description: "Website updates",
+      matchFileNames: [
+        "website/package.json",
+      ],
+      groupName: "website",
+      automerge: true,
+      automergeType: "pr",
+      platformAutomerge: true,
+    },
+  ],
+}
