@@ -1,7 +1,7 @@
 import com.typesafe.tools.mima.core._
 import com.typesafe.tools.mima.core.ProblemFilters._
 
-ThisBuild / mimaBinaryIssueFilters ++= Seq.concat(
+mimaBinaryIssueFilters ++= Seq.concat(
   Seq(
     // Core Exclusions
     ProblemFilters.exclude[DirectMissingMethodProblem]("cron4s.ParseFailed.expected"),
