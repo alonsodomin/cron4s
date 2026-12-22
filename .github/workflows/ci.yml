@@ -7,9 +7,6 @@ on:
     branches: [master]
     tags: [v*]
 
-env:
-  DEFAULT_JDK: jdk25
-
 jobs:
   build:
     name: Build and Test
@@ -82,7 +79,7 @@ jobs:
     needs: [built]
     if: github.event_name != 'pull_request' && (startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/master')
     env:
-      DEV_SHELL_NAME: ${{env.DEFAULT_JDK}}
+      DEV_SHELL_NAME: jdk25
     defaults:
       run:
         shell: direnv exec . bash -e {0}
