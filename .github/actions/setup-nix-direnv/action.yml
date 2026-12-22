@@ -1,0 +1,19 @@
+name: Setup Nix + nix-direnv
+description: Installs Nix and configures nix-direnv for this repository's flake
+
+runs:
+  using: composite
+  steps:
+    - name: Install Nix
+      uses: cachix/install-nix-action@v32
+
+    - name: Setup nix-direnv
+      shell: bash
+      run: |
+        nix profile install nixpkgs#direnv nixpkgs#nix-direnv
+        export PATH="$HOME/.nix-profile/bin:$PATH"
+        echo "$HOME/.nix-profile/bin" >> "$GITHUB_PATH"
+        mkdir -p "$HOME/.config/direnv"
+        echo 'source "$HOME/.nix-profile/share/nix-direnv/direnvrc"' > "$HOME/.config/direnv/direnvrc"
+        direnv allow .
+        direnv exec . true

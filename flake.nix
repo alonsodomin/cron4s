@@ -15,28 +15,40 @@
         "aarch64-darwin"
       ];
 
-      perSystem = { pkgs, ... }: {
-        devShells.default = pkgs.mkShell {
-          JAVA_HOME = "${pkgs.temurin-bin-17}";
+      perSystem = { pkgs, ... }:
+        let
+          mkDevShell = jdk:
+            pkgs.mkShell {
+              JAVA_HOME = "${jdk}";
 
-          packages =
-            with pkgs;
-            [
-              (sbt.override { jre = temurin-bin-17; }) # CI's default JVM is Temurin 17
-              temurin-bin-17
-              metals
-              nodejs # Scala.js NodeJSEnv, npm and Docusaurus site generation
-              yarn # Docusaurus SBT plugin's package manager
-              clang # Scala Native 0.5 linker (needs LLVM/Clang 16+)
-              zlib
-              git # build.sbt runs `git rev-parse HEAD` for JS source maps
-            ]
-            ++ pkgs.lib.optionals pkgs.stdenv.isLinux [ pkgs.libunwind ];
+              packages =
+                with pkgs;
+                [
+                  (sbt.override { jre = jdk; })
+                  jdk
+                  metals
+                  nodejs # Scala.js NodeJSEnv, npm and Docusaurus site generation
+                  yarn # Docusaurus SBT plugin's package manager
+                  clang # Scala Native 0.5 linker (needs LLVM/Clang 16+)
+                  zlib
+                  git # build.sbt runs `git rev-parse HEAD` for JS source maps
+                ]
+                ++ pkgs.lib.optionals pkgs.stdenv.isLinux [ pkgs.libunwind ];
 
-          shellHook = ''
-            export LLVM_BIN="${pkgs.clang}/bin"
-          '';
+              shellHook = ''
+                export LLVM_BIN="${pkgs.clang}/bin"
+              '';
+            };
+
+          jdk17 = mkDevShell pkgs.temurin-bin-17;
+          jdk21 = mkDevShell pkgs.temurin-bin-21;
+          jdk25 = mkDevShell pkgs.temurin-bin-25;
+        in
+        {
+          devShells = {
+            inherit jdk17 jdk21 jdk25;
+            default = jdk25;
+          };
         };
-      };
     };
 }

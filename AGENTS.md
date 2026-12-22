@@ -21,7 +21,7 @@ sbt fmt             # scalafmtSbt + scalafmt + Test/scalafmt
 
 ## CI & publishing
 
-- **CI workflow is auto-generated** – edit `project/GithubWorkflow.scala`, then run `sbt githubWorkflowGenerate` to regenerate `.github/workflows/ci.yml`. Never edit `ci.yml` by hand.
+- **CI workflow is hand-maintained** – edit `.github/workflows/ci.yml` directly. Jobs run inside a Nix shell: the build matrix selects a `jdk17`/`jdk21`/`jdk25` dev shell through `DEV_SHELL_NAME`, which `.envrc` forwards to the flake (`default` is an alias for `jdk25`).
 - Publishing via `sbt-ci-release`: tags push to Maven Central, master commits → snapshots.
 
 ## Key module layout
