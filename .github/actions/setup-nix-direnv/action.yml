@@ -8,11 +8,9 @@ runs:
       uses: actions/cache@v6
       with:
         path: |
-          ~/.ivy2/cache
-          ~/.sbt
+          ~/.cache/sbt
           ~/.cache/coursier
-          !~/.sbt/*.lock
-          !~/**/ivydata-*.properties
+          !~/.cache/sbt/v2/proc
         key: sbt-deps-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/*.sbt', '**/project/build.properties', '**/project/**.scala', '**/project/**.sbt') }}
 
     - name: Install Nix
