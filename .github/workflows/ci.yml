@@ -7,6 +7,9 @@ on:
     branches: [master]
     tags: [v*]
 
+permissions:
+  actions: write
+
 jobs:
   build:
     name: Build and Test
@@ -107,4 +110,5 @@ jobs:
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
     permissions:
       contents: write
+      actions: write
     uses: ./.github/workflows/publish-docs.yml

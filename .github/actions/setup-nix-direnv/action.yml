@@ -23,6 +23,11 @@ runs:
       with:
         primary-key: nix-${{ runner.os }}-${{ hashFiles('flake.nix', 'flake.lock') }}
         restore-prefixes-first-match: nix-${{ runner.os }}-
+        purge: true
+        purge-prefixes: nix-${{ runner.os }}-
+        purge-created: P14D
+        purge-last-accessed: P14D
+        purge-primary-key: never
 
     - name: Setup nix-direnv
       shell: bash
