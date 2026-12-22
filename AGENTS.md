@@ -2,7 +2,7 @@
 
 ## Build
 
-- **SBT 1.13.2**, builds **Scala 3.10.0** on **JVM, JS, Native**
+- **SBT 2.1.4**, builds **Scala 3.10.1** on **JVM, JS, Native**
 - `sbt test` runs all platforms; `sbt testJVM` / `testJS` / `testNative` for a single platform
 - **Tests run sequentially** (`parallelExecution := false`)  
 - **JVM tests forked** (`Test / fork := true`); `.jvmopts` sets `-Xms1G -Xmx6G`

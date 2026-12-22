@@ -1,7 +1,5 @@
-import org.scalajs.sbtplugin.ScalaJSPlugin.autoImport.scalaJSVersion
 import sbt._
-import sbtcrossproject.CrossPlugin.autoImport.{crossProject, CrossType, _}
-import scalajscrossproject.ScalaJSCrossPlugin.autoImport._
+import sbt.librarymanagement.CrossVersion
 
 import Keys._
 

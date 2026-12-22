@@ -18,7 +18,7 @@ object GithubWorkflow {
       githubWorkflowTargetTags ++= Seq("v*"),
       githubWorkflowPublishTargetBranches := Seq(
         RefPredicate.StartsWith(Ref.Tag("v")),
-        RefPredicate.Equals(Ref.Branch("main"))
+        RefPredicate.Equals(Ref.Branch("master"))
       ),
       githubWorkflowPublish := Seq(
         WorkflowStep.Sbt(
