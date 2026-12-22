@@ -47,7 +47,7 @@ sbt docs/docusaurusCreateSite
 There is some sort of automation configured in this repository to ease the management of some _tedious or repetitive_ tasks:
 
 * **Version upgrades**: The [Scala Steward](https://github.com/fthomas/scala-steward) will be producing pull requests with version upgrades of this library dependencies.
-* **Auto-merge**: [Mergify](https://mergify.io) is installed in this repo to do auto-merge of pull requests that meet a given criteria. This said criteria can be modified in the [.mergify](https://github.com/alonsodomin/cron4s/blob/master/.mergify.yml) at the project's root folder.
+* **Auto-merge**: [Renovate](https://github.com/renovatebot/renovate) opens pull requests for dependency and GitHub Actions updates; minor and patch action updates are auto-merged.
 * **CI Release**: A [Github Actions](https://github.com/alonsodomin/cron4s/actions) workflow has been configured, not just to build the project, but also to be able to release to Maven Central with minimal user interaction. Pushing a tag in the repo with the version number will sign and publish such a release in Maven Central, non-tagged commits to `master` will be published as `SNAPSHOT`.  
 
 ## Related Projects

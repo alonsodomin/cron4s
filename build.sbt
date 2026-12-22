@@ -52,14 +52,9 @@ libraryDependencySchemes += "org.scala-lang.modules" %% "scala-xml" % VersionSch
 versionScheme                                        := Some("semver-spec")
 evictionErrorLevel                                   := Level.Warn
 
-// sbt-github-actions reads ThisBuild / crossScalaVersions, which defaults to
-// ThisBuild / scalaVersion, so the Scala version stays build-scoped.
 inThisBuild(
   scalaVersion := scala3
 )
-
-// Workflow generation is global across the build, so it stays build-scoped.
-inThisBuild(GithubWorkflow.settings)
 
 val commonSettings = Def.settings(
   scalacOptions ++= Seq(
