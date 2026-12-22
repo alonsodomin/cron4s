@@ -64,7 +64,7 @@ jobs:
 
       - name: Binary compatibility
         if: matrix.platform == 'jvm'
-        run: sbt clean binCompatCheck
+        run: sbt "clean;binCompatCheck"
 
   built:
     name: Build Passed
