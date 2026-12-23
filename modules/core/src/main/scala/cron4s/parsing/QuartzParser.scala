@@ -114,9 +114,14 @@ private[cron4s] object QuartzParser extends BaseParser:
       ((b <* slash) ~ positiveNumber.filter(_ > 0)).map: (exp, freq) =>
         EveryNode(exp, freq)
 
+    def maxForBase = ConstNode(CronUnit[F].range.max)
+
     build(
       (several(base): P[DivisibleNode[F]]) |
         (between(base): P[DivisibleNode[F]]) |
+        // https://github.com/alonsodomin/cron4s/issues/490
+        // treat `base` as a divisible node between the given base and its unit's max
+        (base.map(BetweenNode(_, maxForBase)): P[DivisibleNode[F]]) |
         each
     ).backtrack
 
