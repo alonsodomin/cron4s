@@ -16,12 +16,9 @@
 
 package cron4s
 
-import scala.scalajs.js.annotation.JSExportTopLevel
-
 /**
   * The entry point for parsing cron expressions
   *
   * @author Antonio Alonso Dominguez
   */
-@JSExportTopLevel("Cron")
 object Cron extends CronImpl

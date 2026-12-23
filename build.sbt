@@ -310,7 +310,7 @@ lazy val core = (projectMatrix in file("modules/core"))
   .settings(Dependencies.core)
   .jvmPlatform(
     Seq(scala3),
-    Def.settings(commonJvmSettings, consoleSettings, Dependencies.coreJVM, mimaSettings("core"))
+    Def.settings(commonJvmSettings, consoleSettings, mimaSettings("core"))
   )
   .jsPlatform(Seq(scala3), Def.settings(commonJsSettings, Dependencies.coreJS))
   .nativePlatform(Seq(scala3), Def.settings(Dependencies.coreNative))
@@ -332,7 +332,7 @@ lazy val testkit =
     .jvmPlatform(
       Seq(scala3),
       Def
-        .settings(commonJvmSettings, consoleSettings, Dependencies.coreJVM, mimaSettings("testkit"))
+        .settings(commonJvmSettings, consoleSettings, mimaSettings("testkit"))
     )
     .jsPlatform(Seq(scala3), Def.settings(commonJsSettings))
     .nativePlatform(Seq(scala3), Def.settings(Dependencies.coreNative))
@@ -442,7 +442,7 @@ lazy val circe =
     .settings(publishSettings)
     .settings(Dependencies.circe)
     .settings(mimaSettings("circe"))
-    .jvmPlatform(Seq(scala3), Def.settings(commonJvmSettings, Dependencies.coreJVM))
+    .jvmPlatform(Seq(scala3), Def.settings(commonJvmSettings))
     .jsPlatform(Seq(scala3), Def.settings(commonJsSettings))
     .nativePlatform(Seq(scala3), Def.settings(Dependencies.coreNative))
     .dependsOn(core, testkit % Test)
@@ -463,7 +463,7 @@ lazy val decline =
     .settings(publishSettings)
     .settings(Dependencies.decline)
     .settings(mimaSettings("decline"))
-    .jvmPlatform(Seq(scala3), Def.settings(commonJvmSettings, Dependencies.coreJVM))
+    .jvmPlatform(Seq(scala3), Def.settings(commonJvmSettings))
     .jsPlatform(Seq(scala3), Def.settings(commonJsSettings))
     .nativePlatform(Seq(scala3), Def.settings(Dependencies.coreNative))
     .dependsOn(core, testkit % Test)
@@ -484,7 +484,6 @@ lazy val doobie = (project in file("modules/doobie"))
   .settings(commonJvmSettings)
   .settings(mimaSettings("doobie"))
   .settings(Dependencies.doobie)
-  .settings(Dependencies.coreJVM)
   .dependsOn(coreJVM, testkitJVM % Test)
 
 // =================================================================================
