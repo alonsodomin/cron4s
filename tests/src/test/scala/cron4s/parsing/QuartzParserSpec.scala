@@ -217,4 +217,35 @@ class QuartzParserSpec extends BaseParserSpec:
         }
     }
   }
+
+  property("should be able to parse a constant with a step as an every") {
+    verifyParsed(every(minute), "15/5") { expr =>
+      expr.freq == 5 && expr.base.toString == "15-59"
+    }
+  }
+
+  property("should be able to parse a constant with a step in every unit") {
+    verifyParsed(every(second), "30/10")(_.freq == 10)
+    verifyParsed(every(hour), "20/2")(_.freq == 2)
+    verifyParsed(every(dayOfMonth), "10/5")(_.freq == 5)
+    verifyParsed(every(month), "3/3")(_.freq == 3)
+    verifyParsed(every(dayOfWeek), "1/2")(_.freq == 2)
+  }
+
+  property("should be able to parse a named constant with a step") {
+    verifyParsed(every(dayOfWeek), "MON/2")(_.base.toString == "mon-6")
+    verifyParsed(every(month), "JAN/5")(_.base.toString == "jan-12")
+  }
+
+  property("should keep parsing ranges, lists and each before a step") {
+    verifyParsed(every(minute), "15-23/5")(_.base.toString == "15-23")
+    verifyParsed(every(minute), "1,2,3/5")(_.base.toString == "1,2,3")
+    verifyParsed(every(minute), "*/5")(_ => true)
+  }
+
+  property("should reject invalid constant steps") {
+    every(minute).parse("15/0").isLeft &&
+    every(minute).parse("15/").isLeft &&
+    every(minute).parse("70/5").isLeft
+  }
 end QuartzParserSpec
