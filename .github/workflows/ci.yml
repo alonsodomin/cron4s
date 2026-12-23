@@ -69,6 +69,16 @@ jobs:
         if: matrix.platform == 'jvm'
         run: sbt "clean;binCompatCheck"
 
+      # JDK 25 is the only leg that runs all three platforms, so this yields one report per platform
+      - name: Publish test report
+        uses: mikepenz/action-junit-report@v6
+        if: ${{ matrix.jdk == 25 && !cancelled() }}
+        with:
+          report_paths: '**/test-reports/TEST-*.xml'
+          check_name: Tests (${{ matrix.platform }})
+          # Annotates via workflow commands instead of a check run, so no `checks: write` and fork PRs work
+          annotate_only: true
+
   built:
     name: Build Passed
     needs: [build]
