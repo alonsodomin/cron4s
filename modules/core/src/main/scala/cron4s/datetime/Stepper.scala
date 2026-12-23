@@ -30,10 +30,11 @@ private[datetime] final class Stepper[DateTime](DT: IsDateTime[DateTime]):
 
   private val identityReset: ResetPrevFn = Some(_)
 
+  // https://github.com/alonsodomin/cron4s/issues/753
   // A stepped month may not be able to hold the already fixed day-of-month (April has no
   // 31st), so the search moves on to the following months. Satisfiable combinations recur
   // within eight years at the most (the 2096 -> 2104 leap days) and every retry advances at
-  // least one month, so 96 retries are enough.
+  // least one month.
   private final val MaxMonthSearch = 96
 
   private def stepNode[N[_ <: CronField], F <: CronField](stepState: StepST, node: N[F])(using
@@ -103,7 +104,7 @@ private[datetime] final class Stepper[DateTime](DT: IsDateTime[DateTime]):
               @tailrec
               def search(month: Int, yearOffset: Int, skipped: Int): Option[DateTime] =
                 candidate(month, yearOffset) match
-                  case some: Some[DateTime]             => some
+                  case found @ Some(_)                  => found
                   case None if skipped < MaxMonthSearch =>
                     expr.step(month, unitStep) match
                       case Some((next, nextCarry)) =>
