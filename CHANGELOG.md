@@ -1,5 +1,13 @@
 # Cron4s Change Log
 
+## 0.8.3
+
+Bug fixes
+
+* [#753](https://github.com/alonsodomin/cron4s/issues/753): Skip months without fixed day of month ([PR #780](https://github.com/alonsodomin/cron4s/pull/780), backported)
+* [#490](https://github.com/alonsodomin/cron4s/issues/490): Failed parsing on divisions of constants ([PR #781](https://github.com/alonsodomin/cron4s/pull/781), backported)
+* [#654](https://github.com/alonsodomin/cron4s/issues/654): Fix binary incompatibility on the library due to missing JS dependency ([PR #782](https://github.com/alonsodomin/cron4s/pull/782), backported)
+
 ## 0.8.0
 
 Breaking changes:
