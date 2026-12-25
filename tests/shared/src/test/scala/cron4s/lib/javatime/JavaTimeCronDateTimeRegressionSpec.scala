@@ -64,4 +64,16 @@ class JavaTimeCronDateTimeRegressionSpec extends AnyFlatSpec with Matchers {
       cron.next(from).forall(_.isAfter(from)) shouldBe true
     }
   }
+
+  // https://github.com/alonsodomin/cron4s/issues/753
+  "Cron with day of month 31" should "skip months without a 31st" in {
+    val cron = Cron.unsafeParse("0 30 1 31 * ?")
+
+    cron.next(LocalDateTime.of(2019, 3, 31, 1, 30, 0)) shouldBe Some(
+      LocalDateTime.of(2019, 5, 31, 1, 30, 0)
+    )
+    cron.prev(LocalDateTime.of(2019, 5, 31, 1, 30, 0)) shouldBe Some(
+      LocalDateTime.of(2019, 3, 31, 1, 30, 0)
+    )
+  }
 }

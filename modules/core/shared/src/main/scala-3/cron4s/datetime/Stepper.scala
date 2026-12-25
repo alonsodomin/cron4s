@@ -30,6 +30,13 @@ private[datetime] final class Stepper[DateTime](DT: IsDateTime[DateTime]) {
 
   private val identityReset: ResetPrevFn = Some(_)
 
+  // https://github.com/alonsodomin/cron4s/issues/753
+  // A stepped month may not be able to hold the already fixed day-of-month (April has no
+  // 31st), so the search moves on to the following months. Satisfiable combinations recur
+  // within eight years at the most (the 2096 -> 2104 leap days) and every retry advances at
+  // least one month.
+  private final val MaxMonthSearch = 96
+
   private[this] def stepNode[N[_ <: CronField], F <: CronField](stepState: StepST, node: N[F])(
       implicit expr: FieldExpr[N, F]
   ): StepST = {
@@ -81,11 +88,42 @@ private[datetime] final class Stepper[DateTime](DT: IsDateTime[DateTime]) {
     }
   }
 
-  private[this] def stepOverMonth(prev: StepST, expr: MonthsNode): StepST =
-    for {
-      (_, dt, s @ Step(carryOver, dir)) <- stepNode(prev, expr)
-      newDateTime <- DT.plus(dt, carryOver * 12 * dir.sign, DateTimeUnit.Months)
-    } yield (identityReset, newDateTime, s.copy(amount = 0))
+  private[this] def stepOverMonth(prev: StepST, expr: MonthsNode): StepST = {
+    prev.flatMap {
+      case (resetPrevious, from, step) =>
+        val direction = step.direction
+        val sign      = direction.sign
+        val unitStep  = step.copy(amount = 1)
+
+        def candidate(month: Int, yearOffset: Int): Option[DateTime] =
+          DT.set(from, expr.unit.field, month)
+            .toOption
+            .flatMap(dt => DT.plus(dt, yearOffset * 12 * sign, DateTimeUnit.Months))
+            .flatMap(resetPrevious)
+
+        DT.get(from, expr.unit.field).toOption.flatMap { currentMonth =>
+          expr.step(currentMonth, step) match {
+            case None => Some((identityReset, from, step.copy(amount = 0)))
+            case Some((month, carry)) =>
+              @tailrec
+              def search(month: Int, yearOffset: Int, skipped: Int): Option[DateTime] =
+                candidate(month, yearOffset) match {
+                  case found @ Some(_) => found
+                  case None if skipped < MaxMonthSearch =>
+                    expr.step(month, unitStep) match {
+                      case Some((next, nextCarry)) =>
+                        search(next, yearOffset + Math.abs(nextCarry), skipped + 1)
+                      case None => None
+                    }
+                  case None => None
+                }
+
+              search(month, Math.abs(carry), 0)
+                .map(dt => (identityReset, dt, step.copy(amount = 0)))
+          }
+        }
+    }
+  }
 
   private[this] def stepOverDayOfWeek(prev: StepST, expr: DaysOfWeekNode): StepST =
     for {
