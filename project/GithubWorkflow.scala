@@ -10,8 +10,8 @@ object GithubWorkflow {
   def settings =
     Seq(
       githubWorkflowJavaVersions := Seq(
-        JavaSpec(JavaSpec.Distribution.Adopt, "8"),
-        JavaSpec(JavaSpec.Distribution.Adopt, "11"),
+        JavaSpec(JavaSpec.Distribution.Temurin, "8"),
+        JavaSpec(JavaSpec.Distribution.Temurin, "11"),
         DefaultJVM
       ),
       githubWorkflowTargetBranches := Seq("master"),
@@ -41,6 +41,7 @@ object GithubWorkflow {
           )
         },
       githubWorkflowArtifactUpload := false,
+      githubWorkflowIncludeClean   := true,
       githubWorkflowBuild := Seq(
         WorkflowStep.Sbt(
           List("lint"),
