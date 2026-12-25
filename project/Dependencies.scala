@@ -56,11 +56,7 @@ object Dependencies {
     libraryDependencies += "io.github.cquiroz" %%% "scala-java-time" % version.scalaJavaTime
   }
 
-  lazy val coreJVM = Def.settings {
-    libraryDependencies += "org.scala-js" %% "scalajs-stubs" % "1.1.0" % Provided
-  }
-
-  lazy val coreNative = coreJS ++ coreJVM ++ parserc
+  lazy val coreNative = coreJS ++ parserc
 
   lazy val testkit = Def.settings {
     libraryDependencies ++= Seq(

@@ -19,14 +19,12 @@ package cron4s
 import cron4s.parser.Parser
 
 import scala.annotation.nowarn
-import scala.scalajs.js.annotation.JSExportTopLevel
 
 /**
   * The entry point for parsing cron expressions
   *
   * @author Antonio Alonso Dominguez
   */
-@JSExportTopLevel("Cron")
 @nowarn("cat=deprecation")
 object Cron extends CronImpl(parsing.Parser) {
 

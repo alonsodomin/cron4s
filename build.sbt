@@ -370,7 +370,6 @@ lazy val parser = (crossProject(JSPlatform, JVMPlatform, NativePlatform) in file
   .jsSettings(Dependencies.coreJS)
   .jvmSettings(commonJvmSettings)
   .jvmSettings(consoleSettings)
-  .jvmSettings(Dependencies.coreJVM)
   .jvmSettings(mimaSettings("parser"))
   .nativeSettings(Dependencies.coreNative)
 
@@ -388,7 +387,6 @@ lazy val core = (crossProject(JSPlatform, JVMPlatform, NativePlatform) in file("
   .jsConfigure(_.dependsOn(atto.js))
   .jvmSettings(commonJvmSettings)
   .jvmSettings(consoleSettings)
-  .jvmSettings(Dependencies.coreJVM)
   .jvmSettings(mimaSettings("core"))
   .jvmConfigure(_.dependsOn(atto.jvm))
   .nativeSettings(Dependencies.coreNative)
@@ -408,7 +406,6 @@ lazy val parserc =
     .jsSettings(commonJsSettings)
     .jsSettings(Dependencies.coreJS)
     .jvmSettings(commonJvmSettings)
-    .jvmSettings(Dependencies.coreJVM)
     .nativeSettings(Dependencies.coreNative)
     .dependsOn(parser)
 
@@ -424,7 +421,6 @@ lazy val atto = (crossProject(JSPlatform, JVMPlatform) in file("modules/atto"))
   .jsSettings(commonJsSettings)
   .jsSettings(Dependencies.coreJS)
   .jvmSettings(commonJvmSettings)
-  .jvmSettings(Dependencies.coreJVM)
   .dependsOn(parser)
 
 lazy val testkit =
@@ -440,7 +436,6 @@ lazy val testkit =
     .jsSettings(commonJsSettings)
     .jvmSettings(commonJvmSettings)
     .jvmSettings(consoleSettings)
-    .jvmSettings(Dependencies.coreJVM)
     .jvmSettings(mimaSettings("testkit"))
     .nativeSettings(Dependencies.coreNative)
     .dependsOn(core, parserc)
@@ -520,7 +515,6 @@ lazy val circe =
     .settings(Dependencies.circe)
     .settings(mimaSettings("circe"))
     .jvmSettings(commonJvmSettings)
-    .jvmSettings(Dependencies.coreJVM)
     .jsSettings(commonJsSettings)
     .nativeSettings(Dependencies.coreNative)
     .dependsOn(core, parserc, testkit % Test)
@@ -540,7 +534,6 @@ lazy val decline =
     .settings(Dependencies.decline)
     .settings(mimaSettings("decline"))
     .jvmSettings(commonJvmSettings)
-    .jvmSettings(Dependencies.coreJVM)
     .jsSettings(commonJsSettings)
     .nativeSettings(Dependencies.coreNative)
     .dependsOn(core, parserc, testkit % Test)
@@ -557,7 +550,6 @@ lazy val doobie = (project in file("modules/doobie"))
   .settings(commonJvmSettings)
   .settings(mimaSettings("doobie"))
   .settings(Dependencies.doobie)
-  .settings(Dependencies.coreJVM)
   .dependsOn(core.jvm, parserc.jvm, testkit.jvm % Test)
 
 // =================================================================================
