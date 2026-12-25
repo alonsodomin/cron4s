@@ -116,28 +116,30 @@ object CronParser extends Parsers with BaseParser {
     compose(between(base) | base)
   }
 
-  def every(base: Parser[ConstNode]): Parser[EveryNode] = {
+  def every(base: Parser[ConstNode], max: Int): Parser[EveryNode] = {
     def compose(b: Parser[DivisibleNode]) =
       ((b <~ Slash) ~ decimal.filter(_ > 0)) ^^ {
         case exp ~ freq => EveryNode(exp, freq)
       }
 
-    compose(several(base) | between(base) | each)
+    // https://github.com/alonsodomin/cron4s/issues/490
+    // treat `base` as a divisible node between the given base and its unit's max
+    compose(several(base) | between(base) | base.map(b => BetweenNode(b, ConstNode(max))) | each)
   }
 
   // ----------------------------------------
   // AST Parsing & Building
   // ----------------------------------------
 
-  def field(base: Parser[ConstNode]): Parser[NodeWithoutAny] =
-    every(base) |
+  def field(base: Parser[ConstNode], max: Int): Parser[NodeWithoutAny] =
+    every(base, max) |
       several(base) |
       between(base) |
       base |
       each
 
-  def fieldWithAny(base: Parser[ConstNode]): Parser[Node] =
-    every(base) |
+  def fieldWithAny(base: Parser[ConstNode], max: Int): Parser[Node] =
+    every(base, max) |
       several(base) |
       between(base) |
       base |
@@ -146,12 +148,12 @@ object CronParser extends Parsers with BaseParser {
 
   val cron: Parser[CronExpr] = {
     phrase(
-      (field(seconds) <~! blank) ~!
-        (field(minutes) <~! blank) ~!
-        (field(hours) <~! blank) ~!
-        (fieldWithAny(daysOfMonth) <~! blank) ~!
-        (field(months) <~! blank) ~!
-        (fieldWithAny(daysOfWeek))
+      (field(seconds, 59) <~! blank) ~!
+        (field(minutes, 59) <~! blank) ~!
+        (field(hours, 23) <~! blank) ~!
+        (fieldWithAny(daysOfMonth, 31) <~! blank) ~!
+        (field(months, 12) <~! blank) ~!
+        (fieldWithAny(daysOfWeek, 6))
     ) ^^ {
       case sec ~ min ~ hour ~ day ~ month ~ weekDay =>
         CronExpr(sec, min, hour, day, month, weekDay)

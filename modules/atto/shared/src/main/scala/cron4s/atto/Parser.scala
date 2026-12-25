@@ -47,7 +47,8 @@ object Parser extends cron4s.parser.Parser {
 
   private val sexagesimal: AttoParser[Int] = oneOrTwoDigitsPositiveInt.filter(x => x >= 0 && x < 60)
 
-  private val literal: AttoParser[String] = takeWhile1(x => x != ' ' && x != '-' && x != ',')
+  private val literal: AttoParser[String] =
+    takeWhile1(x => x != ' ' && x != '-' && x != ',' && x != '/')
 
   private val hyphen: AttoParser[Char]       = elem(_ == '-', "hyphen")
   private val comma: AttoParser[Char]        = elem(_ == ',', "comma")
@@ -129,27 +130,29 @@ object Parser extends cron4s.parser.Parser {
     compose(between(base) | base)
   }
 
-  private def every(base: AttoParser[ConstNode]): AttoParser[EveryNode] = {
+  private def every(base: AttoParser[ConstNode], max: Int): AttoParser[EveryNode] = {
     def compose(b: => AttoParser[DivisibleNode]) =
       ((b <~ slash) ~ oneOrTwoDigitsPositiveInt.filter(_ > 0)).map {
         case (exp, freq) => EveryNode(exp, freq)
       }
-    compose(several(base) | between(base) | each)
+    // https://github.com/alonsodomin/cron4s/issues/490
+    // treat `base` as a divisible node between the given base and its unit's max
+    compose(several(base) | between(base) | base.map(b => BetweenNode(b, ConstNode(max))) | each)
   }
 
   // ----------------------------------------
   // AST Parsing & Building
   // ----------------------------------------
 
-  private def field(base: AttoParser[ConstNode]): AttoParser[NodeWithoutAny] =
-    every(base) |
+  private def field(base: AttoParser[ConstNode], max: Int): AttoParser[NodeWithoutAny] =
+    every(base, max) |
       several(base) |
       between(base) |
       base |
       each
 
-  private def fieldWithAny(base: AttoParser[ConstNode]): AttoParser[Node] =
-    every(base) |
+  private def fieldWithAny(base: AttoParser[ConstNode], max: Int): AttoParser[Node] =
+    every(base, max) |
       several(base) |
       between(base) |
       base |
@@ -157,12 +160,12 @@ object Parser extends cron4s.parser.Parser {
       any
 
   private val cron: AttoParser[CronExpr] = for {
-    sec     <- field(seconds) <~ blank
-    min     <- field(minutes) <~ blank
-    hour    <- field(hours) <~ blank
-    day     <- fieldWithAny(daysOfMonth) <~ blank
-    month   <- field(months) <~ blank
-    weekDay <- fieldWithAny(daysOfWeek)
+    sec     <- field(seconds, 59) <~ blank
+    min     <- field(minutes, 59) <~ blank
+    hour    <- field(hours, 23) <~ blank
+    day     <- fieldWithAny(daysOfMonth, 31) <~ blank
+    month   <- field(months, 12) <~ blank
+    weekDay <- fieldWithAny(daysOfWeek, 6)
   } yield CronExpr(sec, min, hour, day, month, weekDay)
 
   def parse(e: String): Either[Error, CronExpr] =

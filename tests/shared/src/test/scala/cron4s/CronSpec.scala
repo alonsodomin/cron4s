@@ -75,6 +75,22 @@ object CronSpec extends TableDrivenPropertyChecks {
         "too short expression",
         TooShortExpr,
         ExprTooShort
+      ),
+      (
+        "constant with step equal to field max",
+        "0 59/5 14 * * ?",
+        InvalidCron(
+          NonEmptyList.of(
+            InvalidField(
+              CronField.Minute,
+              "Step '5' does not evenly divide the value '59-59'"
+            ),
+            InvalidField(
+              CronField.Minute,
+              "59 should be less than 59"
+            )
+          )
+        )
       )
     )
 
@@ -146,6 +162,20 @@ trait CronSpec extends Matchers { this: AnyFlatSpec =>
           BetweenNode[DayOfWeek](ConstNode(0), ConstNode(2)),
           BetweenNode[DayOfWeek](ConstNode(4), ConstNode(6))
         )
+      )
+    )
+  }
+
+  // https://github.com/alonsodomin/cron4s/issues/490
+  it should "parse a constant with a step" in {
+    cron("0 15/5 14 * * ?") shouldBe Right(
+      CronExpr(
+        ConstNode[Second](0),
+        EveryNode[Minute](BetweenNode[Minute](ConstNode[Minute](15), ConstNode[Minute](59)), 5),
+        ConstNode[Hour](14),
+        EachNode[DayOfMonth],
+        EachNode[Month],
+        AnyNode[DayOfWeek]
       )
     )
   }

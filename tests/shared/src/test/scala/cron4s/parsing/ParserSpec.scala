@@ -278,4 +278,36 @@ class ParserSpec extends Cron4sPropSpec with ScalaCheckDrivenPropertyChecks with
         }
     }
   }
+
+  // https://github.com/alonsodomin/cron4s/issues/490
+  property("should be able to parse a constant with a step as an every") {
+    verifyParsed(every(minutes, 59), "15/5") { expr =>
+      expr.freq == 5 && expr.base.toString == "15-59"
+    }
+  }
+
+  property("should be able to parse a constant with a step in every unit") {
+    verifyParsed(every(seconds, 59), "30/10")(_.freq == 10)
+    verifyParsed(every(hours, 23), "20/2")(_.freq == 2)
+    verifyParsed(every(daysOfMonth, 31), "10/5")(_.freq == 5)
+    verifyParsed(every(months, 12), "3/3")(_.freq == 3)
+    verifyParsed(every(daysOfWeek, 6), "1/2")(_.freq == 2)
+  }
+
+  property("should be able to parse a named constant with a step") {
+    verifyParsed(every(daysOfWeek, 6), "MON/2")(_.base.toString == "mon-6")
+    verifyParsed(every(months, 12), "jan/5")(_.base.toString == "jan-12")
+  }
+
+  property("should keep parsing ranges, lists and each before a step") {
+    verifyParsed(every(minutes, 59), "15-23/5")(_.base.toString == "15-23")
+    verifyParsed(every(minutes, 59), "1,2,3/5")(_.base.toString == "1,2,3")
+    verifyParsed(every(minutes, 59), "*/5")(_ => true)
+  }
+
+  property("should reject invalid constant steps") {
+    !verifyParsed(every(minutes, 59), "15/0")(_ => true) &&
+    !verifyParsed(every(minutes, 59), "15/")(_ => true) &&
+    !verifyParsed(every(minutes, 59), "70/5")(_ => true)
+  }
 }

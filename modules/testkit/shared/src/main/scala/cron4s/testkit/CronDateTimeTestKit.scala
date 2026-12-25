@@ -93,6 +93,18 @@ abstract class CronDateTimeTestKit[DateTime: IsDateTime: Eq: Show] extends AnyFl
       createDateTime(45, 30, 23, 30, 6, 2017),
       1,
       createDateTime(4, 31, 4, 1, 7, 2017)
+    ),
+    (
+      Cron.unsafeParse("0 15/5 14 * * ?"),
+      createDateTime(0, 0, 14, 1, 8, 2016),
+      1,
+      createDateTime(0, 15, 14, 1, 8, 2016)
+    ),
+    (
+      Cron.unsafeParse("0 15/5 14 * * ?"),
+      createDateTime(0, 55, 14, 1, 8, 2016),
+      1,
+      createDateTime(0, 15, 14, 2, 8, 2016)
     )
   )
 
