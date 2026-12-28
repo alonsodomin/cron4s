@@ -74,4 +74,24 @@ class JavaTimeCronDateTimeRegressionSpec extends AnyFlatSpec, Matchers:
       LocalDateTime.of(2019, 3, 31, 1, 30, 0)
     )
   }
+
+  // https://github.com/alonsodomin/cron4s/issues/158
+  "Cron going backwards" should "not skip months with less than 31 days" in {
+    val daily = Cron.unsafeParse("0 0 0 * * ?")
+
+    daily.prev(LocalDateTime.of(2019, 3, 1, 0, 0, 0)) shouldBe Some(
+      LocalDateTime.of(2019, 2, 28, 0, 0, 0)
+    )
+    daily.prev(LocalDateTime.of(2020, 3, 1, 0, 0, 0)) shouldBe Some(
+      LocalDateTime.of(2020, 2, 29, 0, 0, 0)
+    )
+    daily.prev(LocalDateTime.of(2019, 5, 1, 0, 0, 0)) shouldBe Some(
+      LocalDateTime.of(2019, 4, 30, 0, 0, 0)
+    )
+
+    val february = Cron.unsafeParse("0 0 0 10-31 2 ?")
+    february.prev(LocalDateTime.of(2019, 6, 15, 0, 0, 0)) shouldBe Some(
+      LocalDateTime.of(2019, 2, 28, 0, 0, 0)
+    )
+  }
 end JavaTimeCronDateTimeRegressionSpec
