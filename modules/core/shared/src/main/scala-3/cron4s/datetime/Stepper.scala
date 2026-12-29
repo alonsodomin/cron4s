@@ -62,12 +62,20 @@ private[datetime] final class Stepper[DateTime](DT: IsDateTime[DateTime]) {
     stepState.flatMap {
       case (resetPrevious, from, step) =>
         def resetThis: DateTime => Option[DateTime] = {
-          val resetValue = step.direction match {
-            case Direction.Forward   => node.min
-            case Direction.Backwards => node.max
-          }
+          def setTo(dt: DateTime, value: Int): Option[DateTime] =
+            DT.set(dt, node.unit.field, value).toOption
 
-          resetPrevious.andThen(_.flatMap(DT.set(_, node.unit.field, resetValue).toOption))
+          // https://github.com/alonsodomin/cron4s/issues/158
+          // Going backwards, the last day of the expression may not exist in the month (February
+          // has no 31st), so take the last one that does.
+          def resetValue(dt: DateTime): Option[DateTime] =
+            step.direction match {
+              case Direction.Forward => setTo(dt, node.min)
+              case Direction.Backwards =>
+                node.range.reverseIterator.map(setTo(dt, _)).collectFirst { case Some(res) => res }
+            }
+
+          resetPrevious.andThen(_.flatMap(resetValue))
         }
 
         DT.get(from, node.unit.field).toOption.flatMap { currentValue =>
