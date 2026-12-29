@@ -1,5 +1,11 @@
 # Cron4s Change Log
 
+## 0.8.4
+
+Bug fixes
+
+* [#158](https://github.com/alonsodomin/cron4s/issues/158): Don't skip short months when stepping backwards ([PR #783](https://github.com/alonsodomin/cron4s/pull/783), backported)
+
 ## 0.8.3
 
 Bug fixes
